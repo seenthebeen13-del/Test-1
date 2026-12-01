@@ -5,7 +5,13 @@
 
 $ErrorActionPreference = "Continue"
 function Step($t) { Write-Host ""; Write-Host "== $t" -ForegroundColor Cyan }
-function Have($cmd) { return [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }
+function Have($cmd) {
+  $c = Get-Command $cmd -ErrorAction SilentlyContinue
+  if (-not $c) { return $false }
+  # the Microsoft Store "python.exe" stub in WindowsApps isn't a real install
+  if ($c.Source -like "*\WindowsApps\*") { return $false }
+  return $true
+}
 
 Step "1/5  Checking winget (Windows' built-in installer)"
 if (-not (Have winget)) {
