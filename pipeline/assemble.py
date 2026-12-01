@@ -86,6 +86,30 @@ def whoosh(path):
              "-af", "highpass=f=400,lowpass=f=5000,afade=t=in:d=0.18,afade=t=out:st=0.2:d=0.25,volume=0.5", path])
     return path
 
+AMBIENCE = {   # set -> ffmpeg noise recipe (background bed under the voice)
+    "underwater":     "anoisesrc=c=brown:a=0.9,lowpass=f=420,volume=0.30",
+    "bedroom_night":  "anoisesrc=c=pink:a=0.5,lowpass=f=700,highpass=f=60,volume=0.05",
+    "kitchen_dawn":   "anoisesrc=c=pink:a=0.5,lowpass=f=2200,highpass=f=180,volume=0.04",
+    "kitchen_night":  "anoisesrc=c=pink:a=0.5,lowpass=f=900,highpass=f=80,volume=0.04",
+    "offshore_deck":  "anoisesrc=c=pink:a=0.8,lowpass=f=1100,highpass=f=120,tremolo=f=0.25:d=0.6,volume=0.16",
+    "pool":           "anoisesrc=c=pink:a=0.5,lowpass=f=3000,highpass=f=300,volume=0.05",
+    "porch_sunset":   "anoisesrc=c=pink:a=0.4,lowpass=f=2500,highpass=f=400,volume=0.04",
+    "town":           "anoisesrc=c=pink:a=0.5,lowpass=f=3000,highpass=f=250,volume=0.05",
+    "beach":          "anoisesrc=c=pink:a=0.8,lowpass=f=1400,highpass=f=100,tremolo=f=0.15:d=0.7,volume=0.14",
+    "space":          "anoisesrc=c=brown:a=0.9,lowpass=f=110,volume=0.22",
+}
+SFX = {        # name -> ffmpeg recipe for a short effect
+    "buzz": "sine=f=175:d=0.9,volume=2.0,aeval=val(0)*gt(sin(2*PI*t*3.2)\\,0)",
+    "thud": "sine=f=60:d=0.35,afade=t=out:st=0.05:d=0.3,volume=0.9",
+}
+
+def make_audio(recipe, dur, path):
+    run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", recipe if "d=" in recipe.split(",")[0] else recipe.split(",")[0] + f":d={dur:.3f}",
+         "-af", ",".join(recipe.split(",")[1:] + [f"afade=t=in:d=0.12", f"afade=t=out:st={max(0, dur-0.15):.3f}:d=0.15"]) if "," in recipe else
+                f"afade=t=in:d=0.12,afade=t=out:st={max(0, dur-0.15):.3f}:d=0.15",
+         "-ar", "44100", "-ac", "2", path])
+    return path
+
 def main():
     spec_path, stills, voice_dir, out = sys.argv[1:5]
     spec = json.load(open(spec_path))
@@ -179,6 +203,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if a != b:
             inputs += ["-i", wh]; ms = max(0, int((starts[i-1] - 0.18) * 1000))
             parts.append(f"[{k+1}:a]volume=0.35,adelay={ms}|{ms}[v{k}]"); k += 1
+    if ch.get("ambience", True):
+        for i, shot in enumerate(shots, 1):
+            st_ = shot.get("scene", {}).get("set")
+            if st_ in AMBIENCE:
+                amb = make_audio(AMBIENCE[st_], durs[i-1], os.path.join(work, f"amb_{i:02d}.wav"))
+                inputs += ["-i", amb]; ms = int(starts[i-1] * 1000)
+                parts.append(f"[{k+1}:a]adelay={ms}|{ms}[v{k}]"); k += 1
+            for fx in shot.get("sfx", []):
+                if fx in SFX:
+                    f_ = make_audio(SFX[fx], 0.9, os.path.join(work, f"sfx_{i:02d}_{fx}.wav"))
+                    inputs += ["-i", f_]; ms = int(starts[i-1] * 1000)
+                    parts.append(f"[{k+1}:a]adelay={ms}|{ms}[v{k}]"); k += 1
     labels = "".join(f"[v{j}]" for j in range(k))
     fc = ";".join(parts) + f";{labels}amix=inputs={k}:normalize=0,apad[voice]"
     extra, out_label = [], "[voice]"
