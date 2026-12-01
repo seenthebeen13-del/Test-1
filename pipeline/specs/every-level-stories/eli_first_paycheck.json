@@ -67,7 +67,10 @@
      "lens": 45,
      "fstop": 2.0
     }
-   }
+   },
+   "sfx": [
+    "buzz"
+   ]
   },
   {
    "narration": "but you can't spend it",
@@ -804,7 +807,7 @@
    }
   },
   {
-   "narration": "Full story on the channel.",
+   "narration": "And it all started the night",
    "scene": {
     "set": "end_card",
     "set_args": {
@@ -813,5 +816,6 @@
     }
    }
   }
- ]
+ ],
+ "samples": 64
 }
