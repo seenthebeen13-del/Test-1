@@ -57,6 +57,7 @@ def build():
     sc.eevee.use_motion_blur = False
     return sc
 
+# Reference (cloud CPU, 4 cores, no GPU): 1_fast 22.9 s, 2_current 116.9 s, 3_high 302.6 s per still
 lines = [f"Machine: {platform.node()} | {platform.system()} {platform.release()} | Blender {bpy.app.version_string}"]
 gpu = None
 for name, engine, samples, k in LEVELS:
@@ -70,7 +71,15 @@ for name, engine, samples, k in LEVELS:
     else:
         sc.eevee.taa_render_samples = samples
     sc.render.filepath = os.path.join(OUT, name + ".png")
-    t = time.time(); bpy.ops.render.render(write_still=True); dt = time.time() - t
+    t = time.time()
+    try:
+        bpy.ops.render.render(write_still=True)
+    except RuntimeError as e:                  # e.g. a Blender build without the denoiser: retry without it
+        if engine == "CYCLES" and "Denoiser" in str(e):
+            sc.cycles.use_denoising = False; t = time.time(); bpy.ops.render.render(write_still=True)
+        else:
+            lines.append(f"{name:18s} FAILED: {e}"); print(lines[-1], flush=True); continue
+    dt = time.time() - t
     per_short = dt * 14 / 60
     lines.append(f"{name:18s} {engine:14s} samples={samples:<4d} {1080*k}x{1920*k}  {dt:7.1f} s/still  (~{per_short:.0f} min per 14-shot Short)")
     print(lines[-1], flush=True)
