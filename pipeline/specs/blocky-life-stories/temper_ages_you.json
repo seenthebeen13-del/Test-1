@@ -91,40 +91,7 @@
       "expr": "frown"
      }
     ],
-    "props": [
-     {
-      "type": "box",
-      "name": "glasses_l",
-      "pos": [
-       -0.13,
-       1.27,
-       1.98
-      ],
-      "size": [
-       0.17,
-       0.02,
-       0.12
-      ],
-      "color": "#1B1B1B",
-      "bevel": 0.02
-     },
-     {
-      "type": "box",
-      "name": "glasses_r",
-      "pos": [
-       0.13,
-       1.27,
-       1.98
-      ],
-      "size": [
-       0.17,
-       0.02,
-       0.12
-      ],
-      "color": "#1B1B1B",
-      "bevel": 0.02
-     }
-    ],
+    "props": [],
     "camera": {
      "pos": [
       0.1,
@@ -166,46 +133,14 @@
     ],
     "props": [
      {
-      "type": "box",
-      "name": "glasses_l",
-      "pos": [
-       -0.13,
-       1.27,
-       1.98
-      ],
-      "size": [
-       0.17,
-       0.02,
-       0.12
-      ],
-      "color": "#1B1B1B",
-      "bevel": 0.02
-     },
-     {
-      "type": "box",
-      "name": "glasses_r",
-      "pos": [
-       0.13,
-       1.27,
-       1.98
-      ],
-      "size": [
-       0.17,
-       0.02,
-       0.12
-      ],
-      "color": "#1B1B1B",
-      "bevel": 0.02
-     },
-     {
       "type": "text",
       "text": "AGE 12",
       "pos": [
-       0.9,
+       0.15,
        1.2,
-       2.5
+       2.62
       ],
-      "size": 0.22,
+      "size": 0.2,
       "color": "#FFE27A",
       "emit": 2.0
      }
@@ -474,10 +409,10 @@
       "text": "+5 YEARS",
       "pos": [
        0,
-       0.6,
-       2.55
+       0.9,
+       2.3
       ],
-      "size": 0.22,
+      "size": 0.18,
       "color": "#FF6B6B",
       "emit": 2.0
      },
@@ -541,36 +476,22 @@
     ],
     "props": [
      {
-      "type": "box",
-      "name": "glasses_l",
+      "type": "light",
+      "light": "AREA",
+      "name": "warm_fill",
       "pos": [
-       -0.13,
-       0.6699999999999999,
-       1.98
+       -0.8,
+       -0.8,
+       2.4
       ],
-      "size": [
-       0.17,
-       0.02,
-       0.12
+      "rot": [
+       75,
+       0,
+       -30
       ],
-      "color": "#1B1B1B",
-      "bevel": 0.02
-     },
-     {
-      "type": "box",
-      "name": "glasses_r",
-      "pos": [
-       0.13,
-       0.6699999999999999,
-       1.98
-      ],
-      "size": [
-       0.17,
-       0.02,
-       0.12
-      ],
-      "color": "#1B1B1B",
-      "bevel": 0.02
+      "energy": 45,
+      "color": "#FFD8A8",
+      "size": 1.0
      }
     ],
     "camera": {
@@ -647,40 +568,7 @@
       "expr": "shock"
      }
     ],
-    "props": [
-     {
-      "type": "box",
-      "name": "glasses_l",
-      "pos": [
-       -0.83,
-       1.27,
-       1.98
-      ],
-      "size": [
-       0.17,
-       0.02,
-       0.12
-      ],
-      "color": "#1B1B1B",
-      "bevel": 0.02
-     },
-     {
-      "type": "box",
-      "name": "glasses_r",
-      "pos": [
-       -0.57,
-       1.27,
-       1.98
-      ],
-      "size": [
-       0.17,
-       0.02,
-       0.12
-      ],
-      "color": "#1B1B1B",
-      "bevel": 0.02
-     }
-    ],
+    "props": [],
     "camera": {
      "pos": [
       0.2,
@@ -709,7 +597,7 @@
        "skin": "light",
        "shirt": "#B56A8E",
        "pants": "#4A3A4A",
-       "hair": "#E6E6E6"
+       "hair": "#B8B8B8"
       },
       "pos": [
        -0.5,
@@ -737,40 +625,7 @@
       "expr": "neutral"
      }
     ],
-    "props": [
-     {
-      "type": "box",
-      "name": "glasses_l",
-      "pos": [
-       0.42000000000000004,
-       0.6699999999999999,
-       1.98
-      ],
-      "size": [
-       0.17,
-       0.02,
-       0.12
-      ],
-      "color": "#1B1B1B",
-      "bevel": 0.02
-     },
-     {
-      "type": "box",
-      "name": "glasses_r",
-      "pos": [
-       0.68,
-       0.6699999999999999,
-       1.98
-      ],
-      "size": [
-       0.17,
-       0.02,
-       0.12
-      ],
-      "color": "#1B1B1B",
-      "bevel": 0.02
-     }
-    ],
+    "props": [],
     "camera": {
      "pos": [
       0.1,
@@ -790,7 +645,10 @@
   {
    "narration": "Every calm breath gives a day back.",
    "scene": {
-    "set": "kitchen_dawn",
+    "set": "town",
+    "set_args": {
+     "time": "evening"
+    },
     "cast": [
      {
       "name": "Grandma",
@@ -799,26 +657,27 @@
        "skin": "light",
        "shirt": "#B56A8E",
        "pants": "#4A3A4A",
-       "hair": "#E6E6E6"
+       "hair": "#B8B8B8"
       },
       "pos": [
        0,
-       1.0,
-       0
+       1.6,
+       0.06
       ],
+      "rot": -8,
       "expr": "smile"
      }
     ],
     "camera": {
      "pos": [
-      0.05,
-      -0.9,
+      0.1,
+      -0.8,
       1.95
      ],
      "target": [
       0,
-      1.0,
-      1.88
+      1.6,
+      1.9
      ],
      "lens": 45,
      "fstop": 2.0
@@ -957,7 +816,7 @@
        0,
        2.2
       ],
-      "size": 0.3,
+      "size": 0.2,
       "color": "#FFFFFF",
       "emit": 2.0
      }

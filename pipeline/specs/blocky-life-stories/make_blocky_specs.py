@@ -71,9 +71,8 @@ SHORTS = {
 
 AVA = {"skin": "light", "shirt": "#3FA37A", "pants": "#2E3A4F", "hair": "#D8A64A"}
 AVA_OLD = {**AVA, "hair": "#C9C9C9"}
-GRANDMA = {"skin": "light", "shirt": "#B56A8E", "pants": "#4A3A4A", "hair": "#E6E6E6"}
-GLASSES = lambda x, y, z: [{"type": "box", "name": "glasses_l", "pos": [x - 0.13, y - 0.33, z], "size": [0.17, 0.02, 0.12], "color": "#1B1B1B", "bevel": 0.02},
-                           {"type": "box", "name": "glasses_r", "pos": [x + 0.13, y - 0.33, z], "size": [0.17, 0.02, 0.12], "color": "#1B1B1B", "bevel": 0.02}]
+GRANDMA = {"skin": "light", "shirt": "#B56A8E", "pants": "#4A3A4A", "hair": "#B8B8B8"}
+GLASSES = lambda x, y, z: []      # (solid boxes covered the eyes; gray hair + the age label carry the joke)
 SHORTS["temper_ages_you"] = {
   "title": "In This Town, Losing Your Temper Costs a Year #shorts",
   "description": "Every tantrum ages you a year. Ava is 12 and looks 90. Grandma knows the way back.\n\nAnimated story. Characters and events are made up. #shorts #animation #story",
@@ -84,7 +83,7 @@ SHORTS["temper_ages_you"] = {
    ("Why is Ava 90", {"set": "town", "cast": [B("Ava", AVA_OLD, pos=[0, 1.6, 0.06], rot=-10, expr="frown")], "props": GLASSES(0, 1.6, 1.98),
                       "camera": cam([0.1, -0.9, 1.97], [0, 1.6, 1.9], 45, 2.2)}),
    ("when she's only 12?", {"set": "town", "cast": [B("Ava", AVA_OLD, pos=[0, 1.6, 0.06], rot=-10, expr="shock")], "props": GLASSES(0, 1.6, 1.98) + [
-                            {"type": "text", "text": "AGE 12", "pos": [0.9, 1.2, 2.5], "size": 0.22, "color": "#FFE27A", "emit": 2.0}],
+                            {"type": "text", "text": "AGE 12", "pos": [0.15, 1.2, 2.62], "size": 0.2, "color": "#FFE27A", "emit": 2.0}],
                             "camera": cam([0.3, -1.6, 2.0], [0.2, 1.6, 2.0], 40, 2.4)}),
    ("Monday: her brother eats her cereal.", {"set": "kitchen_dawn", "cast": [B("Ava", AVA, pos=[-0.6, 1.1, 0], rot=25, expr="frown"), B("Leo", KID3, pos=[0.6, 1.0, 0], rot=-25, scale=0.85, expr="smile")],
                                             "props": [{"type": "box", "name": "cereal", "pos": [0.35, 0.45, 1.03], "size": [0.32, 0.12, 0.5], "color": "#E8A13A"}],
@@ -97,10 +96,10 @@ SHORTS["temper_ages_you"] = {
                                                   {"type": "light", "light": "AREA", "name": "screen_glow", "pos": [0, -0.6, 1.8], "rot": [90, 0, 0], "energy": 80, "color": "#7FB2FF", "size": 0.8}],
                                         "camera": cam([0.2, -2.2, 1.7], [0, 1.0, 1.5], 40, 2.4)}),
    ("Five more years.", {"set": "bedroom_night", "cast": [B("Ava", {**AVA, "hair": "#BFAF8E"}, pos=[0, 1.0, 0], rot=-10, expr="shock")],
-                         "props": [{"type": "text", "text": "+5 YEARS", "pos": [0, 0.6, 2.55], "size": 0.22, "color": "#FF6B6B", "emit": 2.0},
+                         "props": [{"type": "text", "text": "+5 YEARS", "pos": [0, 0.9, 2.3], "size": 0.18, "color": "#FF6B6B", "emit": 2.0},
                                    {"type": "light", "light": "AREA", "name": "screen_glow", "pos": [0, -0.6, 1.8], "rot": [90, 0, 0], "energy": 80, "color": "#7FB2FF", "size": 0.8}],
                          "camera": cam([0.1, -1.0, 1.95], [0, 1.0, 1.9], 45, 2.2)}),
-   ("By Friday, her hair is gray.", {"set": "bedroom_night", "cast": [B("Ava", AVA_OLD, pos=[0, 1.0, 0], rot=-10, expr="frown")], "props": GLASSES(0, 1.0, 1.98),
+   ("By Friday, her hair is gray.", {"set": "bedroom_night", "cast": [B("Ava", AVA_OLD, pos=[0, 1.0, 0], rot=-10, expr="frown")], "props": GLASSES(0, 1.0, 1.98) + [{"type": "light", "light": "AREA", "name": "warm_fill", "pos": [-0.8, -0.8, 2.4], "rot": [75, 0, -30], "energy": 45, "color": "#FFD8A8", "size": 1.0}],
                                     "camera": cam([0.1, -1.0, 1.97], [0, 1.0, 1.9], 45, 2.2)}),
    ("Her friends don't recognize her.", {"set": "town", "cast": [B("Ava", AVA_OLD, pos=[-0.7, 1.6, 0.06], rot=30, expr="frown"),
                                                                 B("Max", MAX, pos=[0.6, 1.7, 0.06], rot=-30, expr="shock"), B("Leo", KID3, pos=[1.4, 1.9, 0.06], rot=-30, scale=0.8, expr="shock")],
@@ -108,14 +107,14 @@ SHORTS["temper_ages_you"] = {
    ("Then Grandma tells her the secret.", {"set": "kitchen_dawn", "cast": [B("Grandma", GRANDMA, pos=[-0.5, 1.1, 0], rot=25, expr="smile"),
                                                                           B("Ava", AVA_OLD, pos=[0.55, 1.0, 0], rot=-25, expr="neutral")],
                                           "props": GLASSES(0.55, 1.0, 1.98), "camera": cam([0.1, -2.8, 1.7], [0, 1.0, 1.5], 38, 2.6)}),
-   ("Every calm breath gives a day back.", {"set": "kitchen_dawn", "cast": [B("Grandma", GRANDMA, pos=[0, 1.0, 0], expr="smile")],
-                                           "camera": cam([0.05, -0.9, 1.95], [0, 1.0, 1.88], 45, 2.0)}),
+   ("Every calm breath gives a day back.", {"set": "town", "set_args": {"time": "evening"}, "cast": [B("Grandma", GRANDMA, pos=[0, 1.6, 0.06], rot=-8, expr="smile")],
+                                           "camera": cam([0.1, -0.8, 1.95], [0, 1.6, 1.9], 45, 2.0)}),
    ("Breathe in. Breathe out. Every single day.", {"set": "town", "set_args": {"time": "evening"}, "cast": [B("Ava", {**AVA, "hair": "#D9C9A0"}, pos=[0, 1.6, 0.06], rot=-10, expr="smile")],
                                                   "camera": cam([0.3, -2.4, 1.9], [0, 1.6, 1.8], 40, 2.6)}),
    ("By summer, she's twelve again.", {"set": "town", "cast": [B("Ava", AVA, pos=[0, 1.6, 0.06], rot=-10, expr="smile"),
                                                               B("Max", MAX, pos=[1.1, 1.8, 0.06], rot=-25, expr="smile"), B("Leo", KID3, pos=[-1.1, 1.9, 0.06], rot=20, scale=0.8, expr="smile")],
                                       "camera": cam([0.3, -3.5, 1.5], [0, 2.0, 1.4], 30, 4)}),
-   ("How old would you be right now?", {"set": "town", "set_args": {"time": "evening"}, "props": [{"type": "text", "text": "HOW OLD WOULD YOU BE?", "pos": [0, 0, 2.2], "size": 0.3, "color": "#FFFFFF", "emit": 2.0}],
+   ("How old would you be right now?", {"set": "town", "set_args": {"time": "evening"}, "props": [{"type": "text", "text": "HOW OLD WOULD YOU BE?", "pos": [0, 0, 2.2], "size": 0.2, "color": "#FFFFFF", "emit": 2.0}],
                                        "camera": cam([0, -4, 2.0], [0, 1.5, 2.0], 35, 6)}),
    ("Follow for more stories.", END),
   ],
