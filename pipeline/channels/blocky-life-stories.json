@@ -1,0 +1,11 @@
+{
+  "id": "blocky-life-stories",
+  "name": "Blocky Life Stories",
+  "banner": "Blocky Life Stories",
+  "voice": {"provider": "elevenlabs", "voice_id": "cgSgspJ2msm6clMCkdW9", "voice_name": "Jessica (playful, bright, warm)"},
+  "music": "music/every_level_tension.mp3",
+  "music_volume": 0.12,
+  "caption_style": {"highlight": "&H0055E07A"},
+  "youtube_channel_id": null,
+  "windsor_youtube_account": null
+}

@@ -372,10 +372,89 @@ def beam(a, b, color="#FFE27A", width=0.06):
     return o
 
 
+# ------------------------------------------------------------------ Blocky Life Stories: original toy-block characters
+BLOCKY_SKIN = {"light": "#F6D2B0", "tan": "#E2AE80", "brown": "#B07850", "dark": "#7A4E30"}
+
+
+def blocky(cast):
+    """Rounded toy-block person. Same part names as chars.character so expression() works."""
+    name = cast["name"]; lk = {"skin": "tan", "shirt": "#3D7CC9", "pants": "#2E3A4F", "hair": "#2A1F1A", **cast.get("look", {})}
+    root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
+    sk = mat(f"{name}_skin", hexc(BLOCKY_SKIN.get(lk["skin"], lk["skin"]) if lk["skin"] in BLOCKY_SKIN else lk["skin"]))
+    sh, pa = mat(f"{name}_shirt", hexc(lk["shirt"])), mat(f"{name}_pants", hexc(lk["pants"]))
+    ink, white = mat("ink", hexc(chars.INK)), mat("eye_white", (1, 1, 1))
+    for s_ in (-1, 1):
+        part("cube", f"{name}_leg{s_}", (s_ * 0.14, 0, 0.36), (0.12, 0.13, 0.36), pa, root, bevel=0.05)
+        part("cube", f"{name}_shoe{s_}", (s_ * 0.14, -0.03, 0.05), (0.13, 0.17, 0.06), ink, root, bevel=0.04)
+    part("cube", f"{name}_torso", (0, 0, 1.05), (0.3, 0.17, 0.34), sh, root, bevel=0.07)
+    for s_ in (-1, 1):
+        piv = bpy.data.objects.new(f"{name}_armpivot{s_}", None); bpy.context.collection.objects.link(piv)
+        piv.parent = root; piv.location = (s_ * 0.4, 0, 1.33); piv.rotation_euler = (0, -s_ * 0.06, 0)
+        part("cube", f"{name}_arm{s_}", (0, 0, -0.3), (0.1, 0.11, 0.3), sh, piv, bevel=0.05)
+        part("cube", f"{name}_hand{s_}", (0, 0, -0.64), (0.09, 0.09, 0.07), sk, piv, bevel=0.04)
+    hz = 1.86
+    part("cube", f"{name}_head", (0, 0, hz), (0.34, 0.3, 0.3), sk, root, bevel=0.12)
+    if lk.get("hair"):
+        part("cube", f"{name}_hair", (0, 0.03, hz + 0.27), (0.36, 0.32, 0.08), mat(f"{name}_hair", hexc(lk["hair"])), root, bevel=0.06)
+    for s_ in (-1, 1):
+        part("cube", f"{name}_eyew{s_}", (s_ * 0.13, -0.3, hz + 0.04), (0.075, 0.012, 0.09), white, root, bevel=0.03)
+        part("cube", f"{name}_pupil{s_}", (s_ * 0.13, -0.315, hz + 0.03), (0.04, 0.01, 0.05), ink, root, bevel=0.02)
+        part("cube", f"{name}_brow{s_}", (s_ * 0.13, -0.31, hz + 0.17), (0.07, 0.01, 0.014), ink, root)
+    part("cube", f"{name}_mouth", (0, -0.31, hz - 0.14), (0.07, 0.01, 0.012), ink, root)
+    root["head_z"] = hz
+    root.location = cast.get("pos", (0, 0, 0)); root.rotation_euler = (0, 0, R(cast.get("rot", 0)))
+    s_ = cast.get("scale", 1.0); root.scale = (s_, s_, s_)
+    for side, ang in cast.get("arms", {}).items():
+        bpy.data.objects[f"{name}_armpivot{side}"].rotation_euler = (R(ang[1] if len(ang) > 1 else 0), R(ang[0]), 0)
+    expression(name, cast.get("expr", "neutral"))
+    return root
+
+
+def blocky_dog(pos, rot_z=0, color="#C8955A"):
+    root = bpy.data.objects.new("dog", None); _sc().collection.objects.link(root); root.location = pos; root.rotation_euler = (0, 0, R(rot_z))
+    m = mat("dog_fur", hexc(color)); ink = mat("ink", hexc(chars.INK))
+    part("cube", "dog_body", (0, 0, 0.42), (0.18, 0.38, 0.16), m, root, bevel=0.06)
+    part("cube", "dog_head", (0, -0.45, 0.62), (0.16, 0.16, 0.15), m, root, bevel=0.06)
+    for s_ in (-1, 1):
+        part("cube", f"dog_ear{s_}", (s_ * 0.13, -0.42, 0.8), (0.04, 0.05, 0.08), ink, root, bevel=0.02)
+        part("cube", f"dog_eye{s_}", (s_ * 0.07, -0.62, 0.66), (0.025, 0.01, 0.03), ink, root)
+        for f in (-1, 1):
+            part("cube", f"dog_leg{s_}{f}", (s_ * 0.12, f * 0.26, 0.14), (0.05, 0.05, 0.14), m, root, bevel=0.02)
+    part("cube", "dog_nose", (0, -0.62, 0.58), (0.035, 0.02, 0.025), ink, root)
+    part("cube", "dog_tail", (0, 0.42, 0.62), (0.03, 0.12, 0.03), m, root, rot=(R(40), 0, 0))
+    return root
+
+
+def set_town(time="day"):
+    if time == "evening":
+        _sky("#F2A15C", "#3B2F55"); sun_rot, sun_col, sun_e = (R(78), 0, R(200)), (1.0, 0.7, 0.45), 3.0
+    else:
+        _sky("#5AA7E0", "#CFE8F7", 0.8); sun_rot, sun_col, sun_e = (R(45), R(10), R(150)), (1.0, 0.97, 0.9), 3.5
+    box("grass", (0, 0, -0.05), (60, 60, 0.1), "#5FA845", bevel=0)
+    box("road", (0, 3.2, 0.005), (60, 2.4, 0.02), "#4A4E55", bevel=0)
+    for i in range(12):
+        box(f"road_line{i}", (-15 + i * 2.8, 3.2, 0.02), (1.2, 0.12, 0.01), "#F2E6A0", bevel=0)
+    box("sidewalk", (0, 1.6, 0.03), (60, 0.8, 0.06), "#C9C9C9", bevel=0)
+    rnd = random.Random(21)
+    cols = ["#E8A3A3", "#A3C8E8", "#F2D492", "#B6E0A3", "#D6B3E8"]
+    for i in range(7):
+        x = -9 + i * 3.0; c = cols[i % len(cols)]
+        box(f"house{i}", (x, 6.2, 1.1), (2.4, 2.2, 2.2), c, bevel=0.08)
+        box(f"roof{i}", (x, 6.2, 2.45), (2.7, 2.5, 0.5), "#8A4A3A", bevel=0.1)
+        box(f"door{i}", (x + 0.4, 5.08, 0.6), (0.5, 0.04, 1.1), "#6A4A30", bevel=0.02)
+        box(f"win{i}", (x - 0.55, 5.08, 1.3), (0.55, 0.04, 0.5), "#BFE3F7", bevel=0.01)
+    for i in range(6):
+        x = -8 + i * 3.2 + rnd.uniform(-0.4, 0.4)
+        box(f"trunk{i}", (x, 1.0, 0.6), (0.2, 0.2, 1.2), "#7A5232", bevel=0.03)
+        box(f"leaves{i}", (x, 1.0, 1.55), (0.9, 0.9, 0.9), "#3E8A3A", bevel=0.15)
+    cinematic._light('SUN', "sun", (0, 0, 10), sun_rot, sun_e, sun_col, size=R(2))
+    cinematic._light('AREA', "fill", (-3, -8, 3), (R(70), 0, R(-20)), 260, (0.85, 0.9, 1.0), size=5)
+
+
 SETS = {"bedroom_night": set_bedroom_night, "kitchen_dawn": set_kitchen_dawn, "kitchen_night": set_kitchen_night,
         "underwater": set_underwater, "studio": set_studio, "end_card": set_end_card,
         "offshore_deck": set_offshore_deck, "pool": set_pool, "porch_sunset": set_porch_sunset,
-        "space": set_space, "beach": set_beach}
+        "space": set_space, "beach": set_beach, "town": set_town}
 
 
 # ------------------------------------------------------------------ spec -> scene
@@ -383,7 +462,7 @@ def build_shot(scene):
     s = dict(scene)
     SETS[s.get("set", "studio")](**s.get("set_args", {}))
     for c in s.get("cast", []):
-        person(c)
+        blocky(c) if c.get("style") == "blocky" else person(c)
     for d in ([s["diver"]] if "diver" in s else []) + s.get("divers", []):
         nm = d.get("name", "Eli"); r, hz = diver(name=nm, base=d.get("as", nm))
         r.location = d.get("pos", (0, 0, 0)); r.rotation_euler = tuple(R(a) for a in d.get("rot", (0, 0, 0)))
@@ -421,6 +500,8 @@ def build_shot(scene):
             planet(p["pos"], p["radius"], p.get("color", "#2F6FB5"), p.get("name", "planet"), p.get("land"), p.get("glow"))
         elif kind == "beam":
             beam(p["a"], p["b"], p.get("color", "#FFE27A"), p.get("width", 0.06))
+        elif kind == "dog":
+            blocky_dog(p["pos"], p.get("rot", 0), p.get("color", "#C8955A"))
         elif kind == "light":
             cinematic._light(p.get("light", "AREA"), p.get("name", "extra"), p["pos"], tuple(R(a) for a in p.get("rot", (0, 0, 0))),
                              p.get("energy", 200), hexc(p.get("color", "#FFFFFF")), size=p.get("size", 1))
