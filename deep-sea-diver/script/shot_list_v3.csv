@@ -1,0 +1,155 @@
+shot,start,end,seconds,section,visual,narration,characters
+1,0:00,0:02,2.2,Cold open,"Dark water, diver's light, line pulling tight",Ninety feet down. Line snapped.,Eli
+2,0:02,0:05,3.0,Cold open,Air gauge needle dropping into the red,Air dropping. This is when divers quit.,Eli
+3,0:05,0:09,3.4,Cold open,"Shaking diving helmet, hard cut",Here's how a car wash kid got here.,Eli
+4,0:09,0:11,2.5,Cold open,Title card: Your Life at Every Level of Deep Sea Diver,,None
+5,0:11,0:14,3.0,Backstory,"Eli age 9, empty chair at dinner",My dad left when I was nine.,Eli
+6,0:14,0:17,3.0,Backstory,"Denise in a work uniform, leaving at night",My mom worked nights at a laundromat.,Denise
+7,0:17,0:20,2.6,Backstory,"Baby Maya in a crib, Eli watching her","I watched my little sister, Maya.","Eli, Maya"
+8,0:20,0:23,3.4,Backstory,Eli at 14 hauling scrap metal on the docks,"At fourteen, I hauled scrap off the docks.",Eli
+9,0:23,0:26,2.6,Backstory,"Divers surfacing in the harbor, bubbles",I watched the divers come up.,Eli
+10,0:26,0:29,3.4,Backstory,"A diver climbing onto a boat, laughing",They looked like they had it figured out.,Eli
+11,0:29,0:32,2.6,Backstory,"Eli at 19, washing cars, soaked",Nineteen. Washing cars for minimum wage.,Eli
+12,0:32,0:35,3.0,Backstory,Dive school flyer taped to a pole,Then I saw a diving school flyer.,Eli
+13,0:35,0:38,3.0,School,"Kitchen table, stack of bills, Denise",Mom asked one thing: will it pay?,"Denise, Eli"
+14,0:38,0:40,2.2,School,Eli shrugs,"I said, I'll find out.",Eli
+15,0:40,0:42,2.2,School,"Pool deck, Hank arms crossed",Hank Oduya ran the school.,Hank
+16,0:42,0:44,2.2,School,Hank's old helmet on a shelf,Thirty years of saturation diving.,Hank
+17,0:44,0:47,2.2,School,"Breath-hold test, Eli gasping at the wall",First test: breath-hold. Eli failed.,Eli
+18,0:47,0:50,3.0,School,Hank nodding,Good. Now we know where you start.,Hank
+19,0:50,0:52,2.6,School,"Next lane: Trent, expensive gear, smirking",Next lane: Trent Calloway. Rich family.,Trent
+20,0:52,0:55,2.6,School,Trent flicks water at Eli,He thought Eli was a joke.,Trent
+21,0:55,0:57,2.6,School,Eli's jaw sets,Eli decided to prove him wrong.,Eli
+22,0:57,1:00,2.2,School,"Loan form showing $9,000",He borrowed nine thousand dollars.,Eli
+23,1:00,1:03,3.4,School,Night study under a dim lamp,"Eight months. Pool by day, books by night.",Eli
+24,1:03,1:06,3.0,School,Hank holding up a laminated checklist,"Hank's rule one: the checklist, every time.",Hank
+25,1:06,1:09,2.6,School,Hank close-up,Rule two: you come home alive.,Hank
+26,1:09,1:11,2.6,School,"Certificates handed out, Trent first in line",Trent graduated first. Eli graduated last.,"Trent, Eli"
+27,1:11,1:14,3.0,School,Maya age 9 with a sign: MY BROTHER IS A DIVER,Maya's sign: MY BROTHER IS A DIVER.,Maya
+28,1:14,1:16,2.0,Level one,"Card: Level one, The Harbor",Level one. The harbor.,None
+29,1:16,1:19,3.0,Level one,"Harbor at 4 a.m., cargo ship under floodlights",First job: a cargo ship hull inspection.,Eli
+30,1:19,1:21,2.2,Level one,Pay sheet: about $25 an hour,About twenty-five dollars an hour.,Eli
+31,1:21,1:24,2.6,Level one,"Trent on the same crew, grinning",Trent is on the same crew.,Trent
+32,1:24,1:27,3.0,Level one,"Trent already suited up, tapping his watch","Trent's already suited. He says, hurry up.",Trent
+33,1:27,1:30,3.0,Level one,Eli flipping past the checklist on a clipboard,Eli skips the checklist. Just this once.,Eli
+34,1:30,1:32,2.0,Level one,Eli dropping into black water,He drops in.,Eli
+35,1:32,1:34,2.2,Level one,"Camera strap clip, unlatched",His camera clip isn't locked.,Eli
+36,1:34,1:37,2.6,Level one,Inspection camera sinking into silt,A four-thousand-dollar camera sinks into mud.,None
+37,1:37,1:39,2.6,Level one,"Eli searching blind, hands in the silt",He searches blind for forty minutes.,Eli
+38,1:39,1:42,2.6,Level one,"Supervisor on deck, clock showing 7:30",The ship misses its departure window.,None
+39,1:42,1:44,2.6,Level one,Paystub with a deduction line,They dock him a day's pay.,Eli
+40,1:44,1:47,2.6,Level one,Trent laughing with the crew,Trent tells the story all week.,Trent
+41,1:47,1:49,2.2,Level one,"Eli at home counting cash, short",Rent is short that month.,Eli
+42,1:49,1:52,3.0,Level one,Denise putting on her uniform again,His mom picks up an extra shift.,Denise
+43,1:52,1:54,2.0,Level one,"Eli on the phone, head down",He calls Hank.,"Eli, Hank"
+44,1:54,1:56,2.0,Level one,Hank on the phone,What did you skip?,Hank
+45,1:56,1:58,2.0,Level one,"Eli, ashamed",The checklist.,Eli
+46,1:58,2:01,2.6,Level one,Hank,Then you know what to fix.,Hank
+47,2:01,2:04,3.0,Level one,Eli taping the checklist inside his gear bag,He tapes the checklist inside his bag.,Eli
+48,2:04,2:06,2.0,Level two,"Card: Level two, Offshore",Level two. Offshore.,None
+49,2:06,2:09,3.0,Level two,"Gulf platform, rough sea, supply boat",Six months later: an offshore pipeline crew.,Eli
+50,2:09,2:12,3.0,Level two,Eli running the checklist slowly on deck,He runs the checklist every single dive.,Eli
+51,2:12,2:14,2.2,Level two,"Crew teasing him, rolling eyes",The crew calls him Clipboard.,Eli
+52,2:14,2:17,2.6,Level two,"Trent on the platform, smirking",Trent got here first. Of course.,Trent
+53,2:17,2:20,3.0,Level two,Trent inspecting a pipeline fast,Trent inspects his section in record time.,Trent
+54,2:20,2:22,2.2,Level two,Trent signing a form: ALL CLEAR,He signs it all clear.,Trent
+55,2:22,2:25,3.4,Level two,Eli inspecting the next section slowly,Eli takes his time on the next one.,Eli
+56,2:25,2:28,2.6,Level two,Eli's light catching a thin stream of bubbles,Then he sees bubbles. Tiny ones.,Eli
+57,2:28,2:30,2.6,Level two,Hairline crack in a pipe weld,A hairline crack in the weld.,None
+58,2:30,2:33,2.6,Level two,Eli tracing the crack back along the pipe,It runs back into Trent's section.,Eli
+59,2:33,2:36,3.0,Level two,"Eli on the radio, calm",He reports it. Calm. Just the facts.,Eli
+60,2:36,2:39,3.0,Level two,Repair crew clamping the pipe,They clamp it before it ever leaks.,None
+61,2:39,2:41,2.2,Level two,Supervisor shaking Eli's hand,The supervisor shakes his hand.,Eli
+62,2:41,2:44,2.6,Level two,"Trent staring, embarrassed",Trent doesn't say anything. For once.,Trent
+63,2:44,2:46,2.2,Level two,Bonus check on a table,Eli gets a safety bonus.,Eli
+64,2:46,2:48,2.0,Level two,"Pay sheet, pay roughly doubled",His pay roughly doubles.,Eli
+65,2:48,2:51,2.6,Level two,Eli carrying boxes into a bigger apartment,He moves his mom somewhere bigger.,"Eli, Denise"
+66,2:51,2:53,2.2,Level two,"Denise in her new kitchen, hand on the counter",She keeps touching the counters.,Denise
+67,2:53,2:55,2.0,Level two,"Maya with braces, smiling",Maya finally gets braces.,Maya
+68,2:55,2:58,3.0,Level two,"Eli in a shiny new truck, sunglasses on",Then Eli buys a truck. Too fast.,Eli
+69,2:58,3:00,2.6,Level two,"Hank on the phone, frowning","Hank says, money makes you careless.",Hank
+70,3:00,3:02,2.0,Level three,"Card: Level three, Saturation",Level three. Saturation.,None
+71,3:02,3:05,2.6,Level three,"North Sea, grey waves, dive support vessel",A North Sea job. Twenty-eight days.,Eli
+72,3:05,3:08,2.6,Level three,"Inside a pressurized chamber, bunks, tiny window",He lives in a pressurized chamber.,Eli
+73,3:08,3:11,3.0,Level three,Diving bell lowered on a cable,"Every shift, a bell takes him down.",Eli
+74,3:11,3:13,2.2,Level three,Pay sheet with a large weekly figure,Several thousand dollars a week.,Eli
+75,3:13,3:15,2.6,Level three,Day 19 scratched on the chamber wall,Day nineteen. A message comes in.,Eli
+76,3:15,3:18,2.6,Level three,Denise in a hospital bed,His mom is in the hospital.,Denise
+77,3:18,3:20,2.0,Level three,Eli pressing his hand on the chamber door,He can't leave.,Eli
+78,3:20,3:23,3.4,Level three,Decompression chart: 1 day,Coming up takes a full day. No shortcuts.,None
+79,3:23,3:26,2.2,Level three,"Eli alone, staring at a dark phone",Twenty-four hours of not knowing.,Eli
+80,3:26,3:29,3.0,Level three,"Maya, age 11, recording a voice message",Maya sends a voice message every night.,Maya
+81,3:29,3:32,3.0,Level three,Maya on a phone screen,Mom's okay. She says eat your vegetables.,Maya
+82,3:32,3:35,3.4,Level three,"Eli laughing, wiping his eyes",He laughs for the first time in days.,Eli
+83,3:35,3:38,3.4,Level three,Eli walking into a hospital in work gear,"Day one on land, he goes straight there.",Eli
+84,3:38,3:41,3.0,Level three,"Denise in bed, smiling, holding his hand","She says, you came home alive. Good.",Denise
+85,3:41,3:44,3.0,Level three,Eli opening a college savings account,He opens a college fund for Maya.,"Eli, Maya"
+86,3:44,3:46,2.0,Level three,Bank screen: automatic monthly transfer,"Every month, automatically.",None
+87,3:46,3:48,2.0,Level four,"Card: Level four, The Slip",Level four. The slip.,None
+88,3:48,3:51,3.0,Level four,"Night, a wreck site, near-zero visibility",A pipeline repair beside an old wreck.,Eli
+89,3:51,3:54,2.6,Level four,"Hank in the control room, visitor badge",Hank is aboard as safety consultant.,Hank
+90,3:54,3:56,2.2,Level four,Trent at the standby station,Trent is the standby diver.,Trent
+91,3:56,3:59,3.0,Level four,Trent scrolling his phone,His job: be ready in ninety seconds.,Trent
+92,3:59,4:02,2.6,Level four,Eli's umbilical snagging on wreck metal,Eli's umbilical snags on the wreck.,Eli
+93,4:02,4:04,2.0,Level four,"Line under tension, then snapping",The line snaps.,None
+94,4:04,4:06,2.2,Level four,Air gauge dropping,His main air is gone.,Eli
+95,4:06,4:09,2.6,Level four,Eli reaching for his bailout valve,He switches to his bailout bottle.,Eli
+96,4:09,4:12,3.4,Level four,"Hank on the radio, steady",Hank on the radio: breathe. Count with me.,Hank
+97,4:12,4:14,2.0,Level four,Trent fumbling with his helmet,Trent isn't suited up.,Trent
+98,4:14,4:16,2.0,Level four,Eli cutting himself free with a knife,Eli cuts himself free.,Eli
+99,4:16,4:19,3.0,Level four,"Eli climbing toward the bell, light above",He climbs back to the bell alone.,Eli
+100,4:19,4:22,3.0,Level four,Trent finally in the water,Trent hits the water two minutes late.,Trent
+101,4:22,4:25,2.6,Level four,"Trent on deck, shrugging",He says he had it handled.,Trent
+102,4:25,4:27,2.2,Level four,"Hank, quiet, furious",Hank says nothing. That's worse.,Hank
+103,4:27,4:29,2.0,Level four,Suspension notice with Trent's name,Trent is suspended.,Trent
+104,4:29,4:31,2.6,Level four,"Eli on his bed, hands shaking",Eli doesn't sleep for three nights.,Eli
+105,4:31,4:33,2.0,Level four,Truck with a For Sale sign,He sells the truck.,Eli
+106,4:33,4:36,2.6,Level four,Hank on a bench beside him,"Hank says, now you're a diver.",Hank
+107,4:36,4:38,2.0,Level five,"Card: Level five, Dive Supervisor",Level five. Dive supervisor.,None
+108,4:38,4:41,3.0,Level five,Eli in a headset in a control room,"Eight years in, Eli runs the dive.",Eli
+109,4:41,4:44,2.6,Level five,A bridge pier in a fast river,A bridge pier repair. Strong current.,None
+110,4:44,4:46,2.6,Level five,"Young diver Jonah, nervous",His youngest diver is Jonah. Twenty.,Jonah
+111,4:46,4:49,3.0,Level five,Storm clouds on the horizon,A storm is coming. They're behind schedule.,None
+112,4:49,4:52,3.0,Level five,Eli barking into the radio,Eli pushes Jonah to stay down longer.,"Eli, Jonah"
+113,4:52,4:54,2.0,Level five,Radio waveform spiking,Jonah's breathing gets fast.,Jonah
+114,4:54,4:56,2.2,Level five,"Eli hesitating, schedule in hand",Eli looks at the schedule.,Eli
+115,4:56,4:59,2.2,Level five,Hank's old checklist taped inside the console,Then at Hank's old checklist.,Eli
+116,4:59,5:01,2.6,Level five,Eli keying the radio,He calls the dive. Everyone up.,Eli
+117,5:01,5:03,2.2,Level five,"Jonah surfacing, shaking",Jonah surfaces shaking. He's fine.,Jonah
+118,5:03,5:07,3.4,Level five,"Eli sitting with Jonah on deck, crew watching","Eli apologizes out loud, in front of everyone.","Eli, Jonah"
+119,5:07,5:10,3.0,Level five,Hank on the phone,"Hank says, their breathing beats your schedule.",Hank
+120,5:10,5:13,3.0,Level five,Office door: Trent with a new-hire badge,Then a new hire shows up. Trent.,Trent
+121,5:13,5:15,2.6,Level five,"Trent holding his helmet, nervous",Suspension served. Nervous. Hiding it badly.,Trent
+122,5:15,5:18,2.2,Level five,Eli handing Trent a laminated checklist,Eli hands him the checklist.,"Eli, Trent"
+123,5:18,5:20,2.0,Level five,Trent reading the checklist slowly,Trent reads every line.,Trent
+124,5:20,5:23,3.0,Level five,Trent spotting a frayed hose on Jonah's gear,"Day three, he catches a frayed hose.","Trent, Jonah"
+125,5:23,5:25,2.6,Level five,Eli nodding at Trent,Eli nods. That's all. It's enough.,"Eli, Trent"
+126,5:25,5:27,2.0,Level six,"Card: Level six, Instructor",Level six. Instructor.,None
+127,5:27,5:30,3.0,Level six,New sign: Oduya Dive Academy,Hank retires. He hands Eli the school.,"Hank, Eli"
+128,5:30,5:34,3.4,Level six,"Kid, 19, nervous at the front desk",A kid walks in from a car wash.,None
+129,5:34,5:37,3.0,Level six,Kid holding a crumpled flyer,Same flyer. Same look on his face.,None
+130,5:37,5:39,2.0,Level six,"Tuition sheet, kid's face falling",He can't afford tuition.,None
+131,5:39,5:41,2.0,Level six,Eli and Trent exchanging a look,Eli looks at Trent.,"Eli, Trent"
+132,5:41,5:43,2.0,Level six,Two checks on the desk,They each cover half.,"Eli, Trent"
+133,5:43,5:45,2.6,Level six,"Breath-hold test, kid gasping at the wall",First test: breath-hold. The kid fails.,None
+134,5:45,5:48,3.0,Level six,Eli nodding,Good. Now we know where you start.,Eli
+135,5:48,5:51,3.0,Level six,"Trent coaching the kid, patient",Trent's a better teacher than anyone expected.,Trent
+136,5:51,5:54,2.6,Level six,Trent and Eli shaking hands after class,Trent says sorry. Ten years late.,"Trent, Eli"
+137,5:54,5:57,3.0,Level six,"Eli, half smile","Eli says, you showed up. That counts.",Eli
+138,5:57,5:59,2.2,Level six,"Hank in the bleachers, smiling",Hank watches from the bleachers.,Hank
+139,5:59,6:01,2.0,Retirement,Card: Retirement,"Then, retirement.",None
+140,6:01,6:03,2.0,Retirement,"Eli at 52, gray beard, on a dock",Eli retires at fifty-two.,Eli
+141,6:03,6:06,2.6,Retirement,"Knee brace, slow walk",Knees and lungs say it's time.,Eli
+142,6:06,6:08,2.6,Retirement,Hank on his own fishing boat,Hank finally buys his fishing boat.,Hank
+143,6:08,6:11,3.0,Retirement,"Hank waving Eli aboard, holding a checklist",He makes Eli run the checklist first.,"Hank, Eli"
+144,6:11,6:14,2.6,Retirement,Maya in a nursing graduation gown,Maya graduates nursing school. Debt free.,Maya
+145,6:14,6:17,3.0,Retirement,"College fund statement, marked paid",The fund from that North Sea job.,None
+146,6:17,6:20,3.0,Retirement,Maya hugging Eli,"She says, you were gone a lot.",Maya
+147,6:20,6:22,2.6,Retirement,"Maya, close-up, teary",Then: thank you for coming home.,Maya
+148,6:22,6:26,3.4,Retirement,Small house with a porch at sunset,He buys Mom a house with a porch.,"Eli, Denise"
+149,6:26,6:28,2.2,Retirement,"Denise in a rocking chair, older, smiling",She sits there every evening.,Denise
+150,6:28,6:31,2.6,Retirement,"The car wash kid, now certified, in a helmet",The car wash kid gets certified.,None
+151,6:31,6:33,2.2,Retirement,Eli watching him go under from the dock,Eli watches him go under.,Eli
+152,6:33,6:35,2.5,Retirement,"Underwater, light rippling from above",,None
+153,6:35,6:38,2.6,Close,Text: Which level are you on?,Tell me what you're working toward.,None
+154,6:38,6:41,3.4,Close,Text: Or who's your Trent?,Or who's your Trent? I'll reply to ten.,None
