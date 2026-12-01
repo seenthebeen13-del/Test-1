@@ -39,10 +39,14 @@ def character(name, x=0.0, height=1.0, skin="tan", shirt="#4A7FB5", pants="#2E3A
     torso_h = 0.36*h
     tz = hip_z + 0.12 + torso_h
     part("cube", f"{name}_torso", (0, 0, tz), (0.27*g, 0.18*g, torso_h), sh, root, bevel=0.14)
+    arm_len = 2*torso_h - 0.14
     for s in (-1, 1):
         part("uv_sphere", f"{name}_shoulder{s}", (s*0.27*g, 0, tz+torso_h-0.1), (0.1, 0.1, 0.1), sh, root)
-        part("cylinder", f"{name}_arm{s}", (s*(0.31*g+0.02), 0, tz+0.02), (0.075, 0.075, torso_h-0.06), sh, root, rot=(0, s*0.1, 0), vertices=24)
-        part("uv_sphere", f"{name}_hand{s}", (s*(0.33*g+0.05), 0, tz-torso_h+0.06), (0.075, 0.075, 0.08), sk, root)
+        # pivot at the shoulder so arms can be posed/animated by rotating the pivot
+        piv = bpy.data.objects.new(f"{name}_armpivot{s}", None); bpy.context.collection.objects.link(piv)
+        piv.parent = root; piv.location = (s*(0.31*g+0.02), 0, tz+torso_h-0.08); piv.rotation_euler = (0, -s*0.08, 0)
+        part("cylinder", f"{name}_arm{s}", (0, 0, -arm_len/2), (0.075, 0.075, arm_len/2), sh, piv, vertices=24)
+        part("uv_sphere", f"{name}_hand{s}", (0, 0, -arm_len), (0.075, 0.075, 0.08), sk, piv)
     hz = tz + torso_h + 0.36
     part("uv_sphere", f"{name}_head", (0, 0, hz), (0.34, 0.31, 0.36), sk, root, segments=48, ring_count=24)
     for s in (-1, 1):
@@ -80,6 +84,7 @@ def character(name, x=0.0, height=1.0, skin="tan", shirt="#4A7FB5", pants="#2E3A
         part("uv_sphere", f"{name}_cap", (0, 0.02, hz+0.18), (0.355, 0.33, 0.21), cm, root)
         part("cylinder", f"{name}_brim", (0, -0.3, hz+0.13), (0.22, 0.15, 0.015), cm, root, vertices=32)
     root.location = (x, 0, 0)
+    root["head_z"] = hz
     return root
 
 CAST = {
