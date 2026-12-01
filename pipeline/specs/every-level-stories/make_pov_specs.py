@@ -110,7 +110,7 @@ denise = [
      "props": [{"type": "chair", "pos": [-0.5, 1.8, 0.4], "rot": 20}],
      "camera": cam([1.0, -2.4, 1.9], [0.1, 1.6, 1.5], 40, 2.4)},
     {"set": "porch_sunset", "cast": [{"name": "Denise", "pos": [0, 1.6, 0.4], "expr": "smile", "look": {"shirt": "#7A4FA0", **OLD}}],
-     "camera": cam([0.05, 0.6, 2.25], [0, 1.6, 2.2], 60, 1.8)},
+     "camera": cam([0.05, -0.1, 2.3], [0, 1.6, 2.2], 50, 1.8)},
     END,
 ]
 

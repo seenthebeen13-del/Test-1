@@ -195,10 +195,10 @@ def _sky(top, bottom, strength=1.0):
     cinematic._world(_sc(), top=hexc(top), bottom=hexc(bottom), strength=strength)
 
 
-def _sea(color="#0F3550"):
+def _sea(color="#0A2A40"):
     bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, -0.02)); sea = bpy.context.object; sea.name = "sea"
     m = bpy.data.materials.new("sea"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*hexc(color), 1); b.inputs["Roughness"].default_value = 0.12
+    b.inputs["Base Color"].default_value = (*hexc(color), 1); b.inputs["Roughness"].default_value = 0.35
     wave = nt.nodes.new("ShaderNodeTexWave"); wave.inputs["Scale"].default_value = 0.6; wave.inputs["Distortion"].default_value = 6
     bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.25
     nt.links.new(wave.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
@@ -227,15 +227,22 @@ def set_offshore_deck(time="day"):
 
 def set_pool():
     _sky("#7F97A6", "#56707F", 0.6)
-    box("deck", (0, 0, -0.05), (20, 20, 0.1), "#D9DDE0", bevel=0)
+    # deck around a real pool basin (pool spans x -3..3, y 0..5)
+    for nm, pos, size in (("deck_l", (-6.5, 2.5, -0.05), (7, 20, 0.1)), ("deck_r", (6.5, 2.5, -0.05), (7, 20, 0.1)),
+                          ("deck_f", (0, -5, -0.05), (6, 10, 0.1)), ("deck_b", (0, 8.5, -0.05), (6, 7, 0.1))):
+        box(nm, pos, size, "#D9DDE0", bevel=0)
+    box("pool_basin", (0, 2.5, -1.45), (6, 5, 0.1), "#7FC6E4", bevel=0)
+    for nm, pos, size in (("pool_wall_l", (-3.05, 2.5, -0.75), (0.1, 5, 1.5)), ("pool_wall_r", (3.05, 2.5, -0.75), (0.1, 5, 1.5)),
+                          ("pool_wall_f", (0, -0.05, -0.75), (6.2, 0.1, 1.5)), ("pool_wall_b", (0, 5.05, -0.75), (6.2, 0.1, 1.5))):
+        box(nm, pos, size, "#8FD0EA", bevel=0)
     box("wall_back", (0, 6, 2.5), (20, 0.1, 5), "#B8CBD6", bevel=0)
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 2.5, 0.0)); w = bpy.context.object; w.name = "pool_water"; w.scale = (6, 5, 1)
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 2.5, -0.12)); w = bpy.context.object; w.name = "pool_water"; w.scale = (6, 5, 1)
     m = bpy.data.materials.new("pool_water"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*hexc("#0F6FA8"), 1); b.inputs["Roughness"].default_value = 0.3
     b.inputs["Emission Color"].default_value = (*hexc("#1E9AD6"), 1); b.inputs["Emission Strength"].default_value = 0.6
     w.data.materials.append(m)
     for i in range(5):
-        box(f"lane{i}", (-2.4 + i*1.2, 2.5, 0.02), (0.06, 5, 0.04), "#E23B3B" if i % 2 else "#F4F4F4", bevel=0)
+        box(f"lane{i}", (-2.4 + i*1.2, 2.5, -0.1), (0.06, 5, 0.04), "#E23B3B" if i % 2 else "#F4F4F4", bevel=0)
     for i in range(8):
         part("cylinder", f"ceiling_light{i}", (-3 + (i % 4)*2, 1 + (i // 4)*3, 4.8), (0.3, 0.3, 0.05), mat("ceil", hexc("#FFFFFF")), None, vertices=24)
     cinematic._light('AREA', "ceiling", (0, 2, 4.5), (0, 0, 0), 500, (0.95, 0.98, 1.0), size=6)

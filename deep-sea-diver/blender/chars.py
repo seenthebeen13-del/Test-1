@@ -70,7 +70,7 @@ def character(name, x=0.0, height=1.0, skin="tan", shirt="#4A7FB5", pants="#2E3A
     if hair:
         hm = mat(f"{name}_hair", hexc(hair))
         if hair_style in ("short", "bun", "puffs", "swoop", "curly"):
-            part("uv_sphere", f"{name}_hair", (0, 0.09, hz+0.13), (0.355, 0.32, 0.28), hm, root)   # sits back so the hairline clears the brows
+            part("uv_sphere", f"{name}_hair", (0, 0.06, hz+0.12), (0.36, 0.33, 0.29), hm, root)   # sits back so the hairline clears the brows
         if hair_style == "swoop":
             part("uv_sphere", f"{name}_quiff", (-0.05, -0.13, hz+0.33), (0.25, 0.16, 0.11), hm, root, rot=(0.35, 0, 0.25))
         if hair_style == "bun":
