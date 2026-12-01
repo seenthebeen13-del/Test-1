@@ -30,3 +30,8 @@ What I worked on while you slept. Newest at the bottom.
 ## Update — Trent Short done at 2×; fixes queued
 - 34 s Short assembled. Underwater shots had divers floating out of frame → pipe moved to the seabed and divers stand on it; 6 stills queued for re-render.
 - Denise Short rendering.
+
+## Update — Trent Short final ✅ / Denise fixes queued
+- Trent: underwater shots re-rendered with divers fully in frame; reassembled (34.3 s).
+- Denise: first pass done (31 s). Fixed: real pool basin (water was reading as floor), Hank moved onto the deck, hair placement (short hair looked bald in close-ups), darker sunrise sea, final close-up pulled back. 7 stills re-rendering.
+- Eli: phone shots (fixed text colours) re-rendering.
