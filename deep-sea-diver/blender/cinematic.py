@@ -129,13 +129,8 @@ def _helmet_lamp_beam(root_name="Eli"):
     L.parent = root; L.location = (0.4, -0.25, hz + 0.3); L.rotation_euler = (math.radians(-80), 0, math.radians(-8))
 
 
-def apply(sc, shot, duration_s):
-    # ---- time: 24 -> 30 fps with identical timing
-    sc.render.fps = FPS_TO
-    sc.render.frame_map_old, sc.render.frame_map_new = 4, 5
-    sc.frame_start, sc.frame_end = 1, round(duration_s * FPS_TO)
-
-    # ---- renderer
+def look(sc):
+    """Renderer settings, colour grading and PBR materials. No lights or environment."""
     sc.render.engine = 'BLENDER_EEVEE'
     e = sc.eevee
     e.taa_render_samples = 24
@@ -154,10 +149,17 @@ def apply(sc, shot, duration_s):
         except TypeError:
             continue
 
-    # ---- materials
     for m in list(bpy.data.materials):
         if m.name != "water_volume":
             _principled(m)
+
+
+def apply(sc, shot, duration_s):
+    # ---- time: 24 -> 30 fps with identical timing
+    sc.render.fps = FPS_TO
+    sc.render.frame_map_old, sc.render.frame_map_new = 4, 5
+    sc.frame_start, sc.frame_end = 1, round(duration_s * FPS_TO)
+    look(sc)
 
     # ---- camera depth of field (focus on the existing track-to target)
     cam = sc.camera; tgt = bpy.data.objects.get("cam_target")
