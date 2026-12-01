@@ -21,12 +21,12 @@ def helmet(root, hz):
          rot=(math.radians(90), 0, 0), vertices=16)
     return h
 
-def diver(x=0, z=0):
-    r = chars.character("Eli", **{**chars.CAST["Eli"], "shirt": SUIT, "pants": SUIT})
+def diver(x=0, z=0, name="Eli", base="Eli"):
+    r = chars.character(name, **{**chars.CAST[base], "shirt": SUIT, "pants": SUIT})
     r.location = (x, 0, z)
     for o in r.children_recursive:
-        if o.name.startswith("Eli_hand"): o.data.materials[0] = mat("glove", hexc("#1A1A1A"))
-        if o.name.startswith("Eli_shadow"): o.hide_render = True
+        if o.name.startswith(f"{name}_hand"): o.data.materials[0] = mat("glove", hexc("#1A1A1A"))
+        if o.name.startswith(f"{name}_shadow"): o.hide_render = True
     hz = r["head_z"]
     helmet(r, hz)
     # harness straps in yellow

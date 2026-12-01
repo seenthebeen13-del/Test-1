@@ -1,0 +1,761 @@
+{
+ "id": "denise_is_this_going_to_pay",
+ "channel": "every-level-stories",
+ "title": "Mom Asked If $9,000 Would Pay Off. It Did. #shorts",
+ "description": "Before he borrowed $9,000 he didn't have, his mom asked one question.\n\nFrom Every Level of Deep Sea Diver. Animated fiction; characters and events are made up.\n\n#shorts #animation #storytime",
+ "tags": [
+  "animated story",
+  "mom",
+  "deep sea diver",
+  "every level stories",
+  "it paid off"
+ ],
+ "shots": [
+  {
+   "narration": "Before you borrow $9,000 you don't have,",
+   "scene": {
+    "set": "kitchen_night",
+    "props": [
+     {
+      "type": "paper",
+      "pos": [
+       -0.25,
+       0.35,
+       0.79
+      ],
+      "rot": [
+       -90,
+       0,
+       12
+      ],
+      "size": [
+       0.4,
+       0.55
+      ],
+      "lines": [
+       [
+        "FINAL NOTICE",
+        0.05,
+        "#C8201E"
+       ],
+       [
+        "Amount due",
+        0.035,
+        "#333333"
+       ],
+       [
+        "$412.18",
+        0.07,
+        "#1B1B1B"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "pos": [
+       0.3,
+       0.45,
+       0.8
+      ],
+      "rot": [
+       -90,
+       0,
+       -8
+      ],
+      "size": [
+       0.4,
+       0.55
+      ],
+      "lines": [
+       [
+        "ELECTRIC",
+        0.05,
+        "#1B1B1B"
+       ],
+       [
+        "Past due",
+        0.035,
+        "#C8201E"
+       ],
+       [
+        "$186.40",
+        0.07,
+        "#1B1B1B"
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.3,
+      -0.9,
+      1.9
+     ],
+     "target": [
+      0,
+      0.4,
+      0.8
+     ],
+     "lens": 40,
+     "fstop": 2.4
+    }
+   }
+  },
+  {
+   "narration": "your mom asks why.",
+   "scene": {
+    "set": "kitchen_night",
+    "cast": [
+     {
+      "name": "Denise",
+      "pos": [
+       0,
+       1.25,
+       0
+      ],
+      "expr": "frown",
+      "look": {
+       "shirt": "#3F8F8A"
+      }
+     }
+    ],
+    "props": [
+     {
+      "type": "paper",
+      "pos": [
+       0,
+       0.4,
+       0.79
+      ],
+      "rot": [
+       -90,
+       0,
+       0
+      ],
+      "size": [
+       0.4,
+       0.55
+      ],
+      "lines": [
+       [
+        "FINAL NOTICE",
+        0.05,
+        "#C8201E"
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.4,
+      -1.6,
+      1.75
+     ],
+     "target": [
+      0,
+      1.25,
+      1.65
+     ],
+     "lens": 50,
+     "fstop": 2.0
+    }
+   }
+  },
+  {
+   "narration": "You never forget your answer.",
+   "scene": {
+    "set": "kitchen_night",
+    "props": [
+     {
+      "type": "paper",
+      "pos": [
+       0.05,
+       0.35,
+       0.79
+      ],
+      "rot": [
+       -90,
+       0,
+       -6
+      ],
+      "size": [
+       0.5,
+       0.66
+      ],
+      "lines": [
+       [
+        "COMMERCIAL",
+        0.06,
+        "#0E2A47"
+       ],
+       [
+        "DIVING SCHOOL",
+        0.06,
+        "#0E2A47"
+       ],
+       [
+        "Enroll now",
+        0.04,
+        "#B5241C"
+       ],
+       [
+        "8-month program",
+        0.035,
+        "#333333"
+       ]
+      ]
+     },
+     {
+      "type": "sphere",
+      "name": "Eli_skin",
+      "pos": [
+       0.38,
+       0.2,
+       0.82
+      ],
+      "size": [
+       0.075,
+       0.075,
+       0.06
+      ],
+      "color": "#A9714B"
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.25,
+      -0.6,
+      1.75
+     ],
+     "target": [
+      0.05,
+      0.35,
+      0.8
+     ],
+     "lens": 45,
+     "fstop": 2.0
+    }
+   }
+  },
+  {
+   "narration": "Is this going to pay?",
+   "scene": {
+    "set": "kitchen_night",
+    "cast": [
+     {
+      "name": "Denise",
+      "pos": [
+       0,
+       1.1,
+       0
+      ],
+      "expr": "frown",
+      "look": {
+       "shirt": "#3F8F8A"
+      },
+      "arms": {
+       "1": [
+        35,
+        -80
+       ],
+       "-1": [
+        -35,
+        -80
+       ]
+      }
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.3,
+      -1.8,
+      1.7
+     ],
+     "target": [
+      0,
+      1.1,
+      1.5
+     ],
+     "lens": 45,
+     "fstop": 2.2
+    }
+   }
+  },
+  {
+   "narration": "I'll find out.",
+   "scene": {
+    "set": "kitchen_night",
+    "cast": [
+     {
+      "name": "Eli",
+      "pos": [
+       0,
+       1.0,
+       0
+      ],
+      "rot": -6
+     }
+    ],
+    "camera": {
+     "pos": [
+      -0.3,
+      -1.2,
+      1.97
+     ],
+     "target": [
+      0,
+      1.0,
+      1.92
+     ],
+     "lens": 55,
+     "fstop": 1.8
+    }
+   }
+  },
+  {
+   "narration": "Eight months of failing tests.",
+   "scene": {
+    "set": "pool",
+    "cast": [
+     {
+      "name": "Eli",
+      "pos": [
+       0,
+       2.2,
+       -1.05
+      ],
+      "expr": "shock"
+     },
+     {
+      "name": "Hank",
+      "pos": [
+       1.8,
+       0.2,
+       0
+      ],
+      "rot": -35,
+      "expr": "frown",
+      "arms": {
+       "1": [
+        35,
+        -80
+       ],
+       "-1": [
+        -35,
+        -80
+       ]
+      }
+     }
+    ],
+    "camera": {
+     "pos": [
+      -0.6,
+      -4.2,
+      1.8
+     ],
+     "target": [
+      0.9,
+      1.3,
+      0.9
+     ],
+     "lens": 30,
+     "fstop": 4
+    }
+   }
+  },
+  {
+   "narration": "Night shifts. Night study.",
+   "scene": {
+    "set": "bedroom_night",
+    "cast": [
+     {
+      "name": "Eli",
+      "pos": [
+       0.6,
+       1.3,
+       0
+      ],
+      "rot": -15,
+      "arms": {
+       "1": [
+        0,
+        -60
+       ],
+       "-1": [
+        0,
+        -60
+       ]
+      }
+     }
+    ],
+    "props": [
+     {
+      "type": "box",
+      "name": "desk",
+      "pos": [
+       0.6,
+       0.7,
+       0.75
+      ],
+      "size": [
+       1.4,
+       0.7,
+       0.06
+      ],
+      "color": "#5A4232"
+     },
+     {
+      "type": "box",
+      "name": "book",
+      "pos": [
+       0.55,
+       0.65,
+       0.81
+      ],
+      "size": [
+       0.5,
+       0.35,
+       0.05
+      ],
+      "color": "#2F5D7C"
+     },
+     {
+      "type": "light",
+      "light": "POINT",
+      "name": "desk_lamp",
+      "pos": [
+       1.0,
+       0.6,
+       1.3
+      ],
+      "energy": 60,
+      "color": "#FFD8A0",
+      "size": 0.2
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.2,
+      -1.6,
+      1.8
+     ],
+     "target": [
+      0.6,
+      1.0,
+      1.4
+     ],
+     "lens": 40,
+     "fstop": 2.2
+    }
+   }
+  },
+  {
+   "narration": "Nine thousand dollars of debt.",
+   "scene": {
+    "set": "kitchen_night",
+    "props": [
+     {
+      "type": "paper",
+      "pos": [
+       0,
+       0.35,
+       0.79
+      ],
+      "rot": [
+       -90,
+       0,
+       4
+      ],
+      "size": [
+       0.5,
+       0.7
+      ],
+      "lines": [
+       [
+        "LOAN AGREEMENT",
+        0.05,
+        "#1B1B1B"
+       ],
+       [
+        "Principal",
+        0.035,
+        "#333333"
+       ],
+       [
+        "$9,000.00",
+        0.08,
+        "#1B1B1B"
+       ],
+       [
+        "Signature: E. Walker",
+        0.035,
+        "#1F3A8A"
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.1,
+      -0.45,
+      1.7
+     ],
+     "target": [
+      0,
+      0.35,
+      0.8
+     ],
+     "lens": 45,
+     "fstop": 2.8
+    }
+   }
+  },
+  {
+   "narration": "Then the first paycheck.",
+   "scene": {
+    "set": "bedroom_night",
+    "props": [
+     {
+      "type": "phone",
+      "pos": [
+       0,
+       0,
+       1.5
+      ],
+      "scale": 1.6,
+      "lines": [
+       [
+        "DIRECT DEPOSIT",
+        0.055,
+        "#9FD3F0"
+       ],
+       [
+        "",
+        0.03,
+        "#FFFFFF"
+       ],
+       [
+        "$1,612.40",
+        0.12,
+        "#7CFFB0"
+       ],
+       [
+        "received",
+        0.05,
+        "#C8D2E0"
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -2.6,
+      1.5
+     ],
+     "target": [
+      0,
+      0,
+      1.5
+     ],
+     "lens": 50,
+     "fstop": 4
+    }
+   }
+  },
+  {
+   "narration": "Then offshore.",
+   "scene": {
+    "set": "offshore_deck",
+    "set_args": {
+     "time": "sunrise"
+    },
+    "props": [
+     {
+      "type": "helicopter",
+      "pos": [
+       -2.2,
+       3.4,
+       1.125
+      ],
+      "rot": 20
+     }
+    ],
+    "camera": {
+     "pos": [
+      9,
+      -12,
+      3.5
+     ],
+     "target": [
+      0,
+      2,
+      1.8
+     ],
+     "lens": 35,
+     "fstop": 8
+    }
+   }
+  },
+  {
+   "narration": "Then the money got real.",
+   "scene": {
+    "set": "bedroom_night",
+    "props": [
+     {
+      "type": "phone",
+      "pos": [
+       0,
+       0,
+       1.5
+      ],
+      "scale": 1.6,
+      "lines": [
+       [
+        "BALANCE",
+        0.055,
+        "#C8D2E0"
+       ],
+       [
+        "$24,380",
+        0.12,
+        "#7CFFB0"
+       ],
+       [
+        "+ $3,200 today",
+        0.05,
+        "#9FD3F0"
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -2.6,
+      1.5
+     ],
+     "target": [
+      0,
+      0,
+      1.5
+     ],
+     "lens": 50,
+     "fstop": 4
+    }
+   }
+  },
+  {
+   "narration": "Years later, he buys her a porch.",
+   "scene": {
+    "set": "porch_sunset",
+    "camera": {
+     "pos": [
+      3.5,
+      -7.5,
+      1.6
+     ],
+     "target": [
+      0,
+      2.5,
+      1.6
+     ],
+     "lens": 32,
+     "fstop": 8
+    }
+   }
+  },
+  {
+   "narration": "She never asks again.",
+   "scene": {
+    "set": "porch_sunset",
+    "cast": [
+     {
+      "name": "Denise",
+      "pos": [
+       0.4,
+       1.6,
+       0.4
+      ],
+      "rot": -10,
+      "expr": "smile",
+      "look": {
+       "shirt": "#7A4FA0",
+       "hair": "#B9B4AE"
+      }
+     }
+    ],
+    "props": [
+     {
+      "type": "chair",
+      "pos": [
+       -0.5,
+       1.8,
+       0.4
+      ],
+      "rot": 20
+     }
+    ],
+    "camera": {
+     "pos": [
+      1.0,
+      -2.4,
+      1.9
+     ],
+     "target": [
+      0.1,
+      1.6,
+      1.5
+     ],
+     "lens": 40,
+     "fstop": 2.4
+    }
+   }
+  },
+  {
+   "narration": "It paid.",
+   "scene": {
+    "set": "porch_sunset",
+    "cast": [
+     {
+      "name": "Denise",
+      "pos": [
+       0,
+       1.6,
+       0.4
+      ],
+      "expr": "smile",
+      "look": {
+       "shirt": "#7A4FA0",
+       "hair": "#B9B4AE"
+      }
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.05,
+      0.6,
+      2.25
+     ],
+     "target": [
+      0,
+      1.6,
+      2.2
+     ],
+     "lens": 60,
+     "fstop": 1.8
+    }
+   }
+  },
+  {
+   "narration": "Full story on the channel.",
+   "scene": {
+    "set": "end_card",
+    "set_args": {
+     "line1": "Full story:",
+     "line2": "Every Level of Deep Sea Diver"
+    }
+   }
+  }
+ ]
+}

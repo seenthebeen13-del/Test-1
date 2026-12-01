@@ -14,11 +14,13 @@ FPS, W, H = 30, 1080, 1920
 MIN_SHOT, BREATH, END_HOLD = 1.6, 0.2, 0.8
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-MOVES = [  # zoompan expressions; N = frames in the shot
-    ("1+0.10*on/{N}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),           # slow push in
-    ("1.10-0.10*on/{N}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),        # slow pull out
-    ("1.10", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*(1-on/{N})"),             # drift up
-    ("1.10", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*on/{N}"),                 # drift down
+XFADE = 0.2   # seconds of crossfade between shots
+E = "(3*pow(on/{N},2)-2*pow(on/{N},3))"   # smoothstep easing: starts and ends gently, no jolt at cuts
+MOVES = [  # zoompan expressions; N = frames in the clip
+    ("1+0.09*" + E, "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),            # slow push in
+    ("1.09-0.09*" + E, "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),         # slow pull out
+    ("1.08", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*(1-" + E + ")"),          # drift up
+    ("1.08", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*" + E),                   # drift down
 ]
 
 def run(cmd):
@@ -40,11 +42,12 @@ def main():
     for i, shot in enumerate(spec["shots"], 1):
         d = max(MIN_SHOT, timings.get(i, 0) + BREATH) + (END_HOLD if i == n_shots else 0)
         N = round(d * FPS); d = N / FPS
-        z, x, y = (e.replace("{N}", str(N)) for e in MOVES[(i - 1) % len(MOVES)])
+        NC = N + (round(XFADE * FPS) if i < n_shots else 0)        # clip runs on into the next shot's crossfade
+        z, x, y = (e.replace("{N}", str(NC)) for e in MOVES[(i - 1) % len(MOVES)])
         clip = os.path.join(work, f"clip_{i:02d}.mp4")
         run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", os.path.join(stills, f"s{i}.png"),
-             "-vf", f"scale={W*2}:{H*2},zoompan=z='{z}':x='{x}':y='{y}':d={N}:s={W}x{H}:fps={FPS},format=yuv420p",
-             "-frames:v", str(N), "-c:v", "libx264", "-crf", "17", "-preset", "fast", clip])
+             "-vf", f"scale={W*2}:{H*2}:flags=lanczos,zoompan=z='{z}':x='{x}':y='{y}':d={NC}:s={W}x{H}:fps={FPS},format=yuv420p",
+             "-frames:v", str(NC), "-c:v", "libx264", "-crf", "14", "-preset", "fast", clip])
         clips.append(clip); starts.append(t); durs.append(d); t += d
     total = t
 
@@ -74,10 +77,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """ + "\n".join(ev) + "\n")
 
     # video track
-    lst = os.path.join(work, "clips.txt")
-    open(lst, "w").write("".join(f"file '{c}'\n" for c in clips))
     video = os.path.join(work, "video.mp4")
-    run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-vf", f"ass={ass}", "-c:v", "libx264", "-crf", "18", "-preset", "medium", video])
+    ins = sum((["-i", c] for c in clips), [])
+    chain, prev = [], "[0:v]"
+    for k in range(1, len(clips)):
+        lab = f"[x{k}]"
+        chain.append(f"{prev}[{k}:v]xfade=transition=fade:duration={XFADE}:offset={starts[k]:.4f}{lab}")
+        prev = lab
+    chain.append(f"{prev}ass={ass},format=yuv420p[v]")
+    run(["ffmpeg", "-v", "error", "-y"] + ins + ["-filter_complex", ";".join(chain), "-map", "[v]",
+         "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-r", str(FPS), video])
 
     # audio: each line placed at its shot start, music bed underneath
     inputs, parts = [], []

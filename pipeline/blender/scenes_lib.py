@@ -188,8 +188,129 @@ def set_end_card(channel_name="EVERY LEVEL", sub="STORIES", line1="Full story:",
     camera((0, -6, 0.2), (0, 0, 0.2), lens=40)
 
 
-SETS = {"bedroom_night": set_bedroom_night, "kitchen_dawn": set_kitchen_dawn,
-        "underwater": set_underwater, "studio": set_studio, "end_card": set_end_card}
+
+
+def _sky(top, bottom, strength=1.0):
+    cinematic._world(_sc(), top=hexc(top), bottom=hexc(bottom), strength=strength)
+
+
+def _sea(color="#0F3550"):
+    bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, -0.02)); sea = bpy.context.object; sea.name = "sea"
+    m = bpy.data.materials.new("sea"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*hexc(color), 1); b.inputs["Roughness"].default_value = 0.12
+    wave = nt.nodes.new("ShaderNodeTexWave"); wave.inputs["Scale"].default_value = 0.6; wave.inputs["Distortion"].default_value = 6
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.25
+    nt.links.new(wave.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    sea.data.materials.append(m)
+
+
+def set_offshore_deck(time="day"):
+    if time == "sunrise":
+        _sky("#F2A15C", "#2A2F4A"); sun_rot, sun_col, sun_e = (R(82), 0, R(160)), (1.0, 0.7, 0.45), 3.5
+    else:
+        _sky("#2F6FA8", "#8DB6D4", 0.7); sun_rot, sun_col, sun_e = (R(40), R(10), R(150)), (1.0, 0.96, 0.9), 3.0
+    _sea()
+    box("deck", (0, 2, 1.0), (10, 8, 0.25), "#5C6670", bevel=0.03)
+    for x in (-4, 4):
+        box(f"leg{x}", (x, 2, -0.5), (0.6, 0.6, 3), "#3B434B", bevel=0.02)
+    for i in range(11):
+        box(f"rail{i}", (-5 + i, -1.95, 1.6), (0.06, 0.06, 0.9), YELLOW, bevel=0.01)
+    box("rail_top", (0, -1.95, 2.05), (10, 0.07, 0.07), YELLOW, bevel=0.01)
+    box("crane_base", (3.2, 4.5, 2.2), (0.8, 0.8, 2.2), "#E0B320")
+    box("crane_arm", (1.6, 4.5, 3.4), (3.6, 0.3, 0.3), "#E0B320", rot=(0, -12, 0))
+    part("cylinder", "helipad", (-2.2, 3.4, 1.14), (1.6, 1.6, 0.02), mat("helipad", hexc("#2D3238")), None, vertices=48)
+    text("H", (-2.2, 3.4, 1.17), 1.2, "#F4F4F4", rot=(0, 0, 0))
+    cinematic._light('SUN', "sun", (0, 0, 10), sun_rot, sun_e, sun_col, size=R(2))
+    cinematic._light('AREA', "fill", (-3, -6, 3), (R(70), 0, R(-25)), 300, (0.8, 0.9, 1.0), size=4)
+
+
+def set_pool():
+    _sky("#7F97A6", "#56707F", 0.6)
+    box("deck", (0, 0, -0.05), (20, 20, 0.1), "#D9DDE0", bevel=0)
+    box("wall_back", (0, 6, 2.5), (20, 0.1, 5), "#B8CBD6", bevel=0)
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 2.5, 0.0)); w = bpy.context.object; w.name = "pool_water"; w.scale = (6, 5, 1)
+    m = bpy.data.materials.new("pool_water"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*hexc("#0F6FA8"), 1); b.inputs["Roughness"].default_value = 0.3
+    b.inputs["Emission Color"].default_value = (*hexc("#1E9AD6"), 1); b.inputs["Emission Strength"].default_value = 0.6
+    w.data.materials.append(m)
+    for i in range(5):
+        box(f"lane{i}", (-2.4 + i*1.2, 2.5, 0.02), (0.06, 5, 0.04), "#E23B3B" if i % 2 else "#F4F4F4", bevel=0)
+    for i in range(8):
+        part("cylinder", f"ceiling_light{i}", (-3 + (i % 4)*2, 1 + (i // 4)*3, 4.8), (0.3, 0.3, 0.05), mat("ceil", hexc("#FFFFFF")), None, vertices=24)
+    cinematic._light('AREA', "ceiling", (0, 2, 4.5), (0, 0, 0), 500, (0.95, 0.98, 1.0), size=6)
+    cinematic._light('AREA', "fill", (0, -5, 2), (R(80), 0, 0), 200, (0.85, 0.95, 1.0), size=4)
+
+
+def set_porch_sunset():
+    _sky("#F7A25E", "#3B2F55")
+    box("ground", (0, 0, -0.05), (40, 40, 0.1), "#4D6B3A", bevel=0)
+    box("house", (0, 4, 1.6), (5.5, 3.5, 3.2), "#E8DCC5", bevel=0.02)
+    box("roof", (0, 4, 3.55), (6.2, 4.2, 0.35), "#7A3B2E", bevel=0.05)
+    box("porch", (0, 1.7, 0.2), (5.5, 1.6, 0.4), "#9A7550", bevel=0.02)
+    for x in (-2.6, 2.6):
+        box(f"post{x}", (x, 1.0, 1.6), (0.15, 0.15, 2.8), "#F2EEE6", bevel=0.01)
+    box("porch_roof", (0, 1.6, 3.05), (5.8, 1.9, 0.12), "#7A3B2E", bevel=0.02)
+    box("door", (0.8, 2.24, 1.4), (0.9, 0.06, 1.9), "#5A3A28", bevel=0.01)
+    box("window_l", (-1.4, 2.24, 1.6), (1.0, 0.04, 0.9), "#FFD9A0", bevel=0).data.materials[0] = emissive("warm_window", "#FFC680", 3.0)
+    cinematic._light('SUN', "sunset", (0, 0, 8), (R(80), 0, R(205)), 4.0, (1.0, 0.62, 0.35), size=R(3))
+    cinematic._light('AREA', "fill", (-2, -6, 2), (R(75), 0, R(-20)), 260, (0.7, 0.75, 1.0), size=4)
+
+
+def set_kitchen_night():
+    set_kitchen_dawn()
+    for o in ("dawn_sun",):
+        bpy.data.objects[o].data.energy = 0.0
+    bpy.data.objects["window"].data.materials[0] = emissive("night_glass", "#1B2A4A", 1.0)
+    cinematic._world(_sc(), top=(0.02, 0.025, 0.05), bottom=(0.005, 0.006, 0.012), strength=0.5)
+    bpy.data.objects["pendant_light"].data.energy = 400
+
+
+# ------------------------------------------------------------------ extra props
+def helicopter(pos, rot_z=0):
+    root = bpy.data.objects.new("helicopter", None); _sc().collection.objects.link(root); root.location = pos; root.rotation_euler = (0, 0, R(rot_z))
+    body = mat("heli_body", hexc("#D23A2C")); dark = mat("heli_dark", hexc("#222222")); glass = mat("heli_glass", hexc("#9CC7E8"))
+    part("uv_sphere", "heli_cabin", (0, 0, 1.0), (1.3, 0.8, 0.75), body, root)
+    part("uv_sphere", "heli_glass", (-0.7, 0, 1.15), (0.6, 0.62, 0.5), glass, root)
+    part("cylinder", "heli_tail", (2.0, 0, 1.2), (0.12, 0.12, 1.5), body, root, rot=(0, R(90), 0), vertices=16)
+    part("cube", "heli_fin", (3.4, 0, 1.5), (0.25, 0.04, 0.45), body, root)
+    part("cylinder", "heli_mast", (0, 0, 1.85), (0.08, 0.08, 0.15), dark, root, vertices=12)
+    for a in (0, 90):
+        part("cube", f"heli_rotor{a}", (0, 0, 2.0), (2.8, 0.09, 0.015), dark, root, rot=(0, 0, R(a + 20)))
+    for y in (-0.6, 0.6):
+        part("cube", f"heli_skid{y}", (0, y, 0.1), (1.3, 0.05, 0.05), dark, root, bevel=0.02)
+    return root
+
+
+def pipe(pos, length=8, radius=0.35, color="#4A4F55", rot_z=0):
+    return part("cylinder", "pipe", pos, (radius, radius, length/2), mat("pipe", hexc(color)), None, rot=(0, R(90), R(rot_z)), vertices=40)
+
+
+def paper(pos, lines, rot=(-90, 0, 0), size=(0.6, 0.8)):
+    """A sheet of paper with text lines; rot defaults to lying flat facing up."""
+    root = bpy.data.objects.new("paper", None); _sc().collection.objects.link(root)
+    root.location = pos; root.rotation_euler = tuple(R(a) for a in rot)
+    part("cube", "paper_sheet", (0, 0, 0), (size[0]/2, 0.002, size[1]/2), mat("paper", hexc("#F4F1E8")), root, bevel=0.002)
+    z = size[1]/2 - 0.1
+    for body, tsize, color in lines:
+        t = text(body, (0, 0, 0), tsize, color); t.parent = root; t.location = (0, -0.004, z); t.rotation_euler = (R(90), 0, 0)
+        z -= tsize * 1.7
+    return root
+
+
+def rocking_chair(pos, rot_z=0):
+    root = bpy.data.objects.new("chair", None); _sc().collection.objects.link(root); root.location = pos; root.rotation_euler = (0, 0, R(rot_z))
+    wood = mat("chair_wood", hexc("#6E4A2E"))
+    part("cube", "chair_seat", (0, 0, 0.5), (0.3, 0.3, 0.04), wood, root, bevel=0.02)
+    part("cube", "chair_back", (0, 0.28, 0.95), (0.3, 0.03, 0.45), wood, root, bevel=0.02)
+    for x in (-0.28, 0.28):
+        part("cube", f"rocker{x}", (x, 0, 0.06), (0.03, 0.42, 0.04), wood, root, bevel=0.02)
+        part("cube", f"chair_leg{x}", (x, 0, 0.28), (0.03, 0.03, 0.22), wood, root)
+    return root
+
+
+SETS = {"bedroom_night": set_bedroom_night, "kitchen_dawn": set_kitchen_dawn, "kitchen_night": set_kitchen_night,
+        "underwater": set_underwater, "studio": set_studio, "end_card": set_end_card,
+        "offshore_deck": set_offshore_deck, "pool": set_pool, "porch_sunset": set_porch_sunset}
 
 
 # ------------------------------------------------------------------ spec -> scene
@@ -198,12 +319,13 @@ def build_shot(scene):
     SETS[s.get("set", "studio")](**s.get("set_args", {}))
     for c in s.get("cast", []):
         person(c)
-    if "diver" in s:
-        r, hz = diver(); d = s["diver"]
+    for d in ([s["diver"]] if "diver" in s else []) + s.get("divers", []):
+        nm = d.get("name", "Eli"); r, hz = diver(name=nm, base=d.get("as", nm))
         r.location = d.get("pos", (0, 0, 0)); r.rotation_euler = tuple(R(a) for a in d.get("rot", (0, 0, 0)))
         for side, ang in d.get("arms", {}).items():
-            bpy.data.objects[f"Eli_armpivot{side}"].rotation_euler = (R(ang[1] if len(ang) > 1 else 0), R(ang[0]), 0)
-        if d.get("lamp", True): cinematic._helmet_lamp_beam()
+            bpy.data.objects[f"{nm}_armpivot{side}"].rotation_euler = (R(ang[1] if len(ang) > 1 else 0), R(ang[0]), 0)
+        expression(nm, d.get("expr", "neutral"))
+        if d.get("lamp", True): cinematic._helmet_lamp_beam(nm)
     for p in s.get("props", []):
         kind = p["type"]
         if kind == "box":
@@ -217,6 +339,19 @@ def build_shot(scene):
             text(p["text"], p["pos"], p["size"], p["color"], bold=p.get("bold", True), rot=p.get("rot", (90, 0, 0)), emit=p.get("emit"))
         elif kind == "phone":
             phone(p["pos"], p.get("rot", (0, 0, 0)), p["lines"], scale=p.get("scale", 1.0))
+        elif kind == "helicopter":
+            helicopter(p["pos"], p.get("rot", 0))
+        elif kind == "pipe":
+            pipe(p["pos"], p.get("length", 8), p.get("radius", 0.35), p.get("color", "#4A4F55"), p.get("rot", 0))
+        elif kind == "paper":
+            paper(p["pos"], p["lines"], tuple(p.get("rot", (-90, 0, 0))), tuple(p.get("size", (0.6, 0.8))))
+        elif kind == "chair":
+            rocking_chair(p["pos"], p.get("rot", 0))
+        elif kind == "bubble_stream":
+            rnd = random.Random(7); m = mat("bubble", hexc("#9FD3F0")); x, y, z = p["pos"]
+            for i in range(p.get("count", 14)):
+                r = rnd.uniform(0.012, 0.035)
+                part("uv_sphere", f"stream{i}", (x + rnd.uniform(-0.04, 0.04), y + rnd.uniform(-0.04, 0.04), z + i * p.get("spacing", 0.09)), (r,)*3, m, None, segments=10, ring_count=6)
         elif kind == "light":
             cinematic._light(p.get("light", "AREA"), p.get("name", "extra"), p["pos"], tuple(R(a) for a in p.get("rot", (0, 0, 0))),
                              p.get("energy", 200), hexc(p.get("color", "#FFFFFF")), size=p.get("size", 1))

@@ -54,6 +54,10 @@ def character(name, x=0.0, height=1.0, skin="tan", shirt="#4A7FB5", pants="#2E3A
         part("uv_sphere", f"{name}_eyew{s}", (s*0.12, -0.27, hz+0.04), (0.06, 0.03, 0.075), white, root)
         part("uv_sphere", f"{name}_pupil{s}", (s*0.115, -0.3, hz+0.03), (0.032, 0.015, 0.04), ink, root)
         part("cube", f"{name}_brow{s}", (s*0.12, -0.29, hz+0.16), (0.07, 0.01, 0.014), ink, root, rot=(0, s*brow_tilt, 0))
+    # nose + soft cheeks: small touches that make the faces read as characters, not mannequins
+    part("uv_sphere", f"{name}_nose", (0, -0.335, hz-0.045), (0.042, 0.035, 0.05), sk, root, segments=24, ring_count=12)
+    for s_ in (-1, 1):
+        part("uv_sphere", f"{name}_cheek{s_}", (s_*0.19, -0.27, hz-0.08), (0.06, 0.02, 0.035), mat(f"{name}_blush", tuple(min(1, c*1.25) for c in hexc(SKIN[skin]))), root)
     if mouth == "smile":
         import bmesh
         m = part("torus", f"{name}_mouth", (0, -0.3, hz-0.1), (0.075, 0.02, 0.055), ink, root, rot=(math.radians(90), 0, 0),

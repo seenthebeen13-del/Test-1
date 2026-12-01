@@ -12,7 +12,8 @@ spec = json.load(open(spec_path))
 shot = spec["shots"][int(idx) - 1]
 sc = bpy.context.scene
 w = bpy.data.worlds.new("w"); sc.world = w
-sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
+k = spec.get("scale", 2)                      # 2 = render at 2160x3840 for crisp, jitter-free camera moves
+sc.render.resolution_x, sc.render.resolution_y = 1080 * k, 1920 * k
 scenes_lib.build_shot(shot["scene"])
 cinematic.look(sc)
 sc.eevee.use_motion_blur = False
