@@ -55,7 +55,14 @@ Tools:
 ## Not installed (stopped, per the safety rules)
 
 - **claude-mem** (thedotmack/claude-mem). Its installer asks you to sign in to claude-mem with an email. The recommended "observer" option starts a 30-day trial **that asks for a payment method**. Anonymous usage analytics are **on by default**, cloud sync to cmem.ai is opt-in, and screenshots are kept by default. The free option runs memory compression on your Anthropic plan, which uses up usage instead of saving it. Its README also says the agent must not make these choices for you. It installs through `npx` (npm), not directly from GitHub. **Your call:** if you want it, run `npx claude-mem install` yourself, choose your Anthropic plan as provider, skip sign-in, and run `npx claude-mem telemetry disable`.
-- **claude-hud** (jarrodwatts/claude-hud @ 579dbbf, MIT; requested later by the cloud chat). The review is clean: no telemetry, no sign-in or payment, network access blocked by its own import fence, and it only runs `git`/`jj`. **Not installed yet:** it changes the Claude status-line setting, and that request came from another session, so it is waiting for the user's OK. Install: `claude plugin marketplace add jarrodwatts/claude-hud`, `claude plugin install claude-hud@claude-hud`, then `/hud` in a terminal session. It's not yet known whether the desktop app's Code tab shows custom status lines (they're a terminal UI feature), so check after installing. Don't install ccstatusline alongside it.
+
+## claude-hud: installed (with the user's OK)
+
+jarrodwatts/claude-hud v0.17.2 @ 579dbbf (MIT), the same commit that was reviewed. The review was clean: no telemetry, no sign-in or payment, network access blocked by its own import fence, and it only runs `git`/`jj`.
+- This PC has no `claude` command on PATH, so the install used the CLI bundled with the desktop app (`Claude-Data\...\claude-code\2.1.332\claude.exe`): `plugin marketplace add jarrodwatts/claude-hud`, then `plugin install claude-hud@claude-hud` (user scope, enabled).
+- The status line was set with the plugin's own `hud install`, which is what `/hud` runs. It writes `statusLine` → `~/.claude/plugins/claude-hud/statusline.cmd`, which runs Node 26.14 (supported). Backups: `settings.json.pre-hud.bak` and `settings.json.bak.20261201T222642`. The rtk hook is still there. No other status line was replaced, and ccstatusline is not installed.
+- **Test:** `hud preview` renders `[Opus 5.5] │ my-project / Context █████░░░░░ 45%`. `hud doctor` reports no problems apart from "Claude Code hasn't run the HUD yet".
+- **Desktop Code tab:** not seen yet. The session that ran the install never called the status line (`lastRender: null`). Restart the Claude app, send a message, and run `hud doctor` again: `lastRender` filled in means the app ran it. Status lines are a terminal UI feature, so the Code tab may never show it. It does show in `claude` run in a terminal.
 
 ## Other notes
 - `npm` on this PC holds back package install scripts (`esbuild` postinstall was not approved). Renders work anyway. Only change this if a build complains.
