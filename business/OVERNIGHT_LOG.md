@@ -35,3 +35,8 @@ What I worked on while you slept. Newest at the bottom.
 - Trent: underwater shots re-rendered with divers fully in frame; reassembled (34.3 s).
 - Denise: first pass done (31 s). Fixed: real pool basin (water was reading as floor), Hank moved onto the deck, hair placement (short hair looked bald in close-ups), darker sunrise sea, final close-up pulled back. 7 stills re-rendering.
 - Eli: phone shots (fixed text colours) re-rendering.
+
+## Update — root-cause fix for washed-out water and floors
+- Found why seabeds looked pale, the sunrise sea looked like sand and the pool looked white: the cinematic colour pass was overwriting every hand-built material (sand, sea, pool water, glowing screens) with default grey. Those materials are now protected.
+- Verified: blue pool, deep-blue sea, dark seabed.
+- Re-rendering every affected still: all of Trent's Short, Eli shots 4–5, Denise shots 6 and 10. Then all three Shorts get reassembled.
