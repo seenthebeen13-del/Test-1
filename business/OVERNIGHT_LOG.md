@@ -40,3 +40,13 @@ What I worked on while you slept. Newest at the bottom.
 - Found why seabeds looked pale, the sunrise sea looked like sand and the pool looked white: the cinematic colour pass was overwriting every hand-built material (sand, sea, pool water, glowing screens) with default grey. Those materials are now protected.
 - Verified: blue pool, deep-blue sea, dark seabed.
 - Re-rendering every affected still: all of Trent's Short, Eli shots 4–5, Denise shots 6 and 10. Then all three Shorts get reassembled.
+
+## ✅ Morning summary
+**Ready to review:**
+1. `deep-sea-diver/renders/cold_open_short_v2.mp4`: cinematic cold open with real voice + music. **Ready to post once you approve.**
+2. `deep-sea-diver/renders/pov_shorts_preview/`: Eli (36 s), Trent (34 s), Denise (31 s) POV Shorts at 2× quality with eased moves and crossfades. **Placeholder robotic voice.** Swap in the real voice (ElevenLabs key or ~42 vidIQ credits) and they're ready to post.
+3. `business/what_if_scripts_DRAFT.md`: 3 What If Lab scripts with fact flags, for your approval.
+
+**Fixed overnight:** grey glowing text, washed-out sand/sea/pool (root cause), divers out of frame, hair placement, phone close-ups, dark face shot, pool basin.
+
+**Needs you:** voice service key, the 3 new channels/accounts, approve the cold open post (unlisted or public), approve What If scripts, connect your PC.
