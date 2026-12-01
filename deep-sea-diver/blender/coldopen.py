@@ -204,6 +204,10 @@ elif SHOT == 4:  # Title card
     bubbles(25, (-1.6, 1.6), (-3.2, -1.2), (0.4, 1.0), 1.8, size=(0.03, 0.08))
     camera((0, -6.5, 0.4), (0, 0, 0.4), lens=40)
 
+if os.environ.get("LOOK") == "cinematic":
+    import cinematic
+    cinematic.apply(sc, SHOT, DUR[SHOT])
+
 os.makedirs(OUT, exist_ok=True)
 sc.render.filepath = os.path.join(OUT, f"s{SHOT}_")
 if ONE:
