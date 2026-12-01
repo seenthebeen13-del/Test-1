@@ -2,6 +2,7 @@
 """What If Lab Shorts, using the breakout "for 5 seconds" format (see business/NICHE_RESEARCH.md).
 
 Facts used (well established; still worth a glance before posting):
+  * Earth's centripetal acceleration toward the Sun is ~0.006 m/s^2, so 5 s without it shifts Earth only ~7 cm.
   * Sunlight takes about 8 min 20 s to reach Earth.
   * Changes in gravity also travel at the speed of light (confirmed by gravitational-wave observations).
   * Earth's surface at the equator moves about 1,000 mph (~1,670 km/h).
@@ -36,18 +37,18 @@ SHORTS = {
    ("Sunlight takes about 8 minutes to reach us.", {"set": "space", "props": [SUN, EARTH, {"type": "beam", "a": [-2.2, 20.2, 3.2], "b": [1.0, 9.8, -0.9]},
                                                                              text("8 min 20 s", [0.6, 6, -2.9], 0.8, "#FFE27A")], "camera": SPACE_CAM}),
    ("So the sky stays bright.", {"set": "beach", "cast": [YOU("neutral", pos=(1.2, 0.5, 0.02), rot=-25)], "camera": cam([-1.5, -6, 1.3], [0.5, 2, 1.6], 30, 6)}),
-   ("Gravity is the same story.", {"set": "space", "props": [SUN, EARTH, text("GRAVITY", [0, 6, 2.2], 0.8, "#9FD3F0")], "camera": SPACE_CAM}),
+   ("Gravity is the same story.", {"set": "space", "props": [SUN, EARTH, text("GRAVITY", [0.6, 6, -2.9], 0.8, "#9FD3F0")], "camera": SPACE_CAM}),
    ("Its pull also travels at light speed.", {"set": "space", "props": [SUN, EARTH, {"type": "beam", "a": [-2.2, 20.2, 3.2], "b": [1.0, 9.8, -0.9], "color": "#9FD3F0", "width": 0.04},
-                                                                         text("SPEED OF LIGHT", [0, 6, 2.2], 0.6, "#9FD3F0")], "camera": SPACE_CAM}),
+                                                                         text("SPEED OF LIGHT", [0.6, 6, -2.9], 0.55, "#9FD3F0")], "camera": SPACE_CAM}),
    ("Eight minutes later, everything goes dark.", {"set": "beach", "set_args": {"time": "dark"}, "cast": [YOU("shock", rot=-10)],
                                                   "props": [{"type": "light", "light": "AREA", "name": "dim_fill", "pos": [0.5, -2.5, 2.2], "rot": [70, 0, 0], "energy": 60, "color": "#8FA8FF", "size": 1}],
                                                   "camera": cam([0.4, -3.2, 1.8], [0, 0, 1.6], 45, 2.4)}),
-   ("For five seconds, no sunlight anywhere.", {"set": "space", "props": [SUN_OFF, EARTH, text("0 sunlight", [0, 6, 2.2], 0.7, "#FF6B6B")], "camera": SPACE_CAM}),
+   ("For five seconds, no sunlight anywhere.", {"set": "space", "props": [SUN_OFF, EARTH, text("NO SUNLIGHT", [0.6, 6, -2.9], 0.75, "#FF6B6B")], "camera": SPACE_CAM}),
    ("Then it switches back on.", {"set": "space", "props": [SUN, EARTH], "camera": cam([0, -3, 0.5], [-6, 20, 1.8], 40)}),
    ("Earth barely leaves its orbit.", {"set": "space", "props": [SUN, EARTH, {"type": "beam", "a": [1.6, 9, -1.4], "b": [3.4, 9.6, -1.0], "color": "#7CFFB0", "width": 0.05},
-                                                                text("~0.15 km off course", [0, 6, 2.2], 0.45, "#7CFFB0")], "camera": SPACE_CAM}),
+                                                                text("~7 cm off course", [0.6, 6, -2.9], 0.6, "#7CFFB0")], "camera": SPACE_CAM}),
    ("Five seconds is too short to matter.", {"set": "beach", "cast": [YOU("smile", rot=-15)], "camera": cam([0.6, -3.6, 1.7], [0, 0, 1.5], 40, 2.8)}),
-   ("But what if it never came back?", {"set": "space", "props": [SUN_OFF, EARTH, text("PART 2?", [0, 6, 2.2], 0.9, "#FFE27A")], "camera": SPACE_CAM}),
+   ("But what if it never came back?", {"set": "space", "props": [SUN_OFF, EARTH, text("PART 2?", [0.6, 6, -2.9], 0.9, "#FFE27A")], "camera": SPACE_CAM}),
    ("Follow for part two.", END),
   ],
  },
