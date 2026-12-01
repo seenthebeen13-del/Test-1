@@ -22,3 +22,11 @@ What I worked on while you slept. Newest at the bottom.
 - Rendered in 40 min (14 stills at 2160×3840, then assembled to 1080×1920).
 - **Bug found and fixed:** glowing text on phone screens rendered grey instead of red/green; phone close-ups were also cropped. Fixed in `scenes_lib.py` and the specs. Eli's 5 phone shots are queued for re-render.
 - Trent Short rendering now; Denise next.
+
+## Update — Cinematic cold open DONE ✅
+- `deep-sea-diver/renders/cold_open_short_v2.mp4`: 11.1 s, 30 fps, EEVEE lighting, Brian voiceover + music + captions.
+- This is the version to post as the first test Short (after your approval).
+
+## Update — Trent Short done at 2×; fixes queued
+- 34 s Short assembled. Underwater shots had divers floating out of frame → pipe moved to the seabed and divers stand on it; 6 stills queued for re-render.
+- Denise Short rendering.
