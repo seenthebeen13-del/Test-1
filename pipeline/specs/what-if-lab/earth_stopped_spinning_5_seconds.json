@@ -1,0 +1,1028 @@
+{
+ "id": "earth_stopped_spinning_5_seconds",
+ "channel": "what-if-lab",
+ "title": "What If Earth Stopped Spinning for 5 Seconds? #shorts",
+ "description": "Earth stops for 5 seconds. You don't. Here's what 1,000 mph does to everything.\n\nAnimated science explainer. #shorts #science #whatif",
+ "tags": [
+  "what if",
+  "earth",
+  "rotation",
+  "science",
+  "physics",
+  "animation"
+ ],
+ "shots": [
+  {
+   "narration": "Earth stops spinning for 5 seconds.",
+   "scene": {
+    "set": "space",
+    "props": [
+     {
+      "type": "planet",
+      "name": "earth",
+      "pos": [
+       0,
+       6,
+       0.4
+      ],
+      "radius": 2.4,
+      "color": "#1F5FA8",
+      "land": "#3C8A44"
+     },
+     {
+      "type": "text",
+      "text": "STOP",
+      "pos": [
+       0,
+       3,
+       3.2
+      ],
+      "size": 0.9,
+      "color": "#FF4A3D",
+      "emit": 2.0
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -4,
+      0.8
+     ],
+     "target": [
+      0,
+      6,
+      0.8
+     ],
+     "lens": 32
+    }
+   }
+  },
+  {
+   "narration": "But you don't stop with it.",
+   "scene": {
+    "set": "beach",
+    "cast": [
+     {
+      "name": "You",
+      "as": "Jonah",
+      "look": {
+       "shirt": "#F2B233"
+      },
+      "expr": "shock",
+      "pos": [
+       0,
+       0,
+       0.02
+      ],
+      "rot": -15
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.6,
+      -3.4,
+      1.8
+     ],
+     "target": [
+      0,
+      0,
+      1.6
+     ],
+     "lens": 45,
+     "fstop": 2.4
+    }
+   }
+  },
+  {
+   "narration": "At the equator, you're moving about 1,000 mph.",
+   "scene": {
+    "set": "space",
+    "props": [
+     {
+      "type": "planet",
+      "name": "earth",
+      "pos": [
+       0,
+       6,
+       0.4
+      ],
+      "radius": 2.4,
+      "color": "#1F5FA8",
+      "land": "#3C8A44"
+     },
+     {
+      "type": "beam",
+      "a": [
+       -2.6,
+       4.2,
+       0.4
+      ],
+      "b": [
+       2.6,
+       4.2,
+       0.4
+      ],
+      "color": "#FFE27A",
+      "width": 0.05
+     },
+     {
+      "type": "text",
+      "text": "1,000 mph",
+      "pos": [
+       0,
+       3,
+       3.2
+      ],
+      "size": 0.8,
+      "color": "#FFE27A",
+      "emit": 2.0
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -4,
+      0.8
+     ],
+     "target": [
+      0,
+      6,
+      0.8
+     ],
+     "lens": 32
+    }
+   }
+  },
+  {
+   "narration": "The ground stops. You keep going.",
+   "scene": {
+    "set": "beach",
+    "cast": [
+     {
+      "name": "You",
+      "as": "Jonah",
+      "look": {
+       "shirt": "#F2B233"
+      },
+      "expr": "shock",
+      "pos": [
+       0.6,
+       0.5,
+       0.9
+      ],
+      "rot": -60,
+      "arms": {
+       "1": [
+        -140
+       ],
+       "-1": [
+        140
+       ]
+      }
+     }
+    ],
+    "camera": {
+     "pos": [
+      -0.5,
+      -4.5,
+      1.8
+     ],
+     "target": [
+      0.3,
+      0.5,
+      1.8
+     ],
+     "lens": 35,
+     "fstop": 4
+    }
+   }
+  },
+  {
+   "narration": "Everything not bolted down flies east.",
+   "scene": {
+    "set": "beach",
+    "props": [
+     {
+      "type": "box",
+      "name": "cooler",
+      "pos": [
+       0.6,
+       0.5,
+       1.6
+      ],
+      "size": [
+       0.6,
+       0.4,
+       0.4
+      ],
+      "color": "#D23A2C",
+      "rot": [
+       20,
+       35,
+       10
+      ]
+     },
+     {
+      "type": "cylinder",
+      "name": "umbrella_pole",
+      "pos": [
+       -0.5,
+       1.2,
+       2.2
+      ],
+      "size": [
+       0.03,
+       0.03,
+       0.9
+      ],
+      "color": "#EEEEEE",
+      "rot": [
+       0,
+       70,
+       0
+      ]
+     },
+     {
+      "type": "sphere",
+      "name": "beach_ball",
+      "pos": [
+       1.4,
+       -0.2,
+       2.6
+      ],
+      "size": [
+       0.25,
+       0.25,
+       0.25
+      ],
+      "color": "#F2B233"
+     },
+     {
+      "type": "box",
+      "name": "towel",
+      "pos": [
+       -1.2,
+       0.3,
+       1.2
+      ],
+      "size": [
+       0.9,
+       0.5,
+       0.02
+      ],
+      "color": "#2F77AA",
+      "rot": [
+       30,
+       10,
+       40
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -5,
+      1.6
+     ],
+     "target": [
+      0.2,
+      0.5,
+      1.7
+     ],
+     "lens": 32,
+     "fstop": 5
+    }
+   }
+  },
+  {
+   "narration": "Oceans slam into the coastlines.",
+   "scene": {
+    "set": "beach",
+    "props": [
+     {
+      "type": "cylinder",
+      "name": "wave",
+      "pos": [
+       0,
+       4.2,
+       1.8
+      ],
+      "size": [
+       2.6,
+       2.6,
+       12
+      ],
+      "color": "#1E7FB0",
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "cylinder",
+      "name": "foam",
+      "pos": [
+       0,
+       2.7,
+       4.0
+      ],
+      "size": [
+       0.45,
+       0.45,
+       12
+      ],
+      "color": "#EAF6FF",
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "sphere",
+      "name": "spray0",
+      "pos": [
+       -3.0,
+       2.4,
+       4.3
+      ],
+      "size": [
+       0.35,
+       0.35,
+       0.3
+      ],
+      "color": "#F4FBFF"
+     },
+     {
+      "type": "sphere",
+      "name": "spray1",
+      "pos": [
+       -2.25,
+       2.4,
+       4.55
+      ],
+      "size": [
+       0.35,
+       0.35,
+       0.3
+      ],
+      "color": "#F4FBFF"
+     },
+     {
+      "type": "sphere",
+      "name": "spray2",
+      "pos": [
+       -1.5,
+       2.4,
+       4.8
+      ],
+      "size": [
+       0.35,
+       0.35,
+       0.3
+      ],
+      "color": "#F4FBFF"
+     },
+     {
+      "type": "sphere",
+      "name": "spray3",
+      "pos": [
+       -0.75,
+       2.4,
+       4.3
+      ],
+      "size": [
+       0.35,
+       0.35,
+       0.3
+      ],
+      "color": "#F4FBFF"
+     },
+     {
+      "type": "sphere",
+      "name": "spray4",
+      "pos": [
+       0.0,
+       2.4,
+       4.55
+      ],
+      "size": [
+       0.35,
+       0.35,
+       0.3
+      ],
+      "color": "#F4FBFF"
+     },
+     {
+      "type": "sphere",
+      "name": "spray5",
+      "pos": [
+       0.75,
+       2.4,
+       4.8
+      ],
+      "size": [
+       0.35,
+       0.35,
+       0.3
+      ],
+      "color": "#F4FBFF"
+     },
+     {
+      "type": "sphere",
+      "name": "spray6",
+      "pos": [
+       1.5,
+       2.4,
+       4.3
+      ],
+      "size": [
+       0.35,
+       0.35,
+       0.3
+      ],
+      "color": "#F4FBFF"
+     },
+     {
+      "type": "sphere",
+      "name": "spray7",
+      "pos": [
+       2.25,
+       2.4,
+       4.55
+      ],
+      "size": [
+       0.35,
+       0.35,
+       0.3
+      ],
+      "color": "#F4FBFF"
+     },
+     {
+      "type": "sphere",
+      "name": "spray8",
+      "pos": [
+       3.0,
+       2.4,
+       4.8
+      ],
+      "size": [
+       0.35,
+       0.35,
+       0.3
+      ],
+      "color": "#F4FBFF"
+     },
+     {
+      "type": "box",
+      "name": "towel2",
+      "pos": [
+       -1.2,
+       -0.8,
+       0.04
+      ],
+      "size": [
+       0.8,
+       0.45,
+       0.02
+      ],
+      "color": "#E05A5A"
+     },
+     {
+      "type": "box",
+      "name": "towel",
+      "pos": [
+       0.4,
+       -0.4,
+       0.04
+      ],
+      "size": [
+       0.9,
+       0.5,
+       0.02
+      ],
+      "color": "#2F77AA"
+     }
+    ],
+    "cast": [
+     {
+      "name": "You",
+      "as": "Jonah",
+      "look": {
+       "shirt": "#F2B233"
+      },
+      "expr": "shock",
+      "pos": [
+       0.3,
+       -0.6,
+       0.02
+      ],
+      "rot": 170,
+      "arms": {
+       "1": [
+        -140
+       ],
+       "-1": [
+        140
+       ]
+      }
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -5.5,
+      0.6
+     ],
+     "target": [
+      0,
+      2.0,
+      2.2
+     ],
+     "lens": 26,
+     "fstop": 6
+    }
+   }
+  },
+  {
+   "narration": "The air keeps moving too.",
+   "scene": {
+    "set": "beach",
+    "props": [
+     {
+      "type": "beam",
+      "a": [
+       -6,
+       0.0,
+       1.0
+      ],
+      "b": [
+       6,
+       0.0,
+       1.0
+      ],
+      "color": "#EAF6FF",
+      "width": 0.025
+     },
+     {
+      "type": "beam",
+      "a": [
+       -6,
+       0.6,
+       1.35
+      ],
+      "b": [
+       6,
+       0.6,
+       1.35
+      ],
+      "color": "#EAF6FF",
+      "width": 0.025
+     },
+     {
+      "type": "beam",
+      "a": [
+       -6,
+       1.2,
+       1.7
+      ],
+      "b": [
+       6,
+       1.2,
+       1.7
+      ],
+      "color": "#EAF6FF",
+      "width": 0.025
+     },
+     {
+      "type": "beam",
+      "a": [
+       -6,
+       1.7999999999999998,
+       2.05
+      ],
+      "b": [
+       6,
+       1.7999999999999998,
+       2.05
+      ],
+      "color": "#EAF6FF",
+      "width": 0.025
+     },
+     {
+      "type": "beam",
+      "a": [
+       -6,
+       2.4,
+       2.4
+      ],
+      "b": [
+       6,
+       2.4,
+       2.4
+      ],
+      "color": "#EAF6FF",
+      "width": 0.025
+     },
+     {
+      "type": "beam",
+      "a": [
+       -6,
+       3.0,
+       2.75
+      ],
+      "b": [
+       6,
+       3.0,
+       2.75
+      ],
+      "color": "#EAF6FF",
+      "width": 0.025
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -6,
+      1.8
+     ],
+     "target": [
+      0,
+      1,
+      1.8
+     ],
+     "lens": 32,
+     "fstop": 6
+    }
+   }
+  },
+  {
+   "narration": "Winds faster than any hurricane.",
+   "scene": {
+    "set": "beach",
+    "cast": [
+     {
+      "name": "You",
+      "as": "Jonah",
+      "look": {
+       "shirt": "#F2B233"
+      },
+      "expr": "shock",
+      "pos": [
+       0,
+       0.4,
+       0.02
+      ],
+      "rot": -20,
+      "arms": {
+       "1": [
+        -120
+       ],
+       "-1": [
+        120
+       ]
+      }
+     }
+    ],
+    "props": [
+     {
+      "type": "beam",
+      "a": [
+       -5,
+       -0.4,
+       0.6
+      ],
+      "b": [
+       5,
+       -0.4,
+       0.6
+      ],
+      "color": "#EAF6FF",
+      "width": 0.02
+     },
+     {
+      "type": "beam",
+      "a": [
+       -5,
+       0.09999999999999998,
+       1.0
+      ],
+      "b": [
+       5,
+       0.09999999999999998,
+       1.0
+      ],
+      "color": "#EAF6FF",
+      "width": 0.02
+     },
+     {
+      "type": "beam",
+      "a": [
+       -5,
+       0.6,
+       1.4
+      ],
+      "b": [
+       5,
+       0.6,
+       1.4
+      ],
+      "color": "#EAF6FF",
+      "width": 0.02
+     },
+     {
+      "type": "beam",
+      "a": [
+       -5,
+       1.1,
+       1.8000000000000003
+      ],
+      "b": [
+       5,
+       1.1,
+       1.8000000000000003
+      ],
+      "color": "#EAF6FF",
+      "width": 0.02
+     },
+     {
+      "type": "beam",
+      "a": [
+       -5,
+       1.6,
+       2.2
+      ],
+      "b": [
+       5,
+       1.6,
+       2.2
+      ],
+      "color": "#EAF6FF",
+      "width": 0.02
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.4,
+      -4,
+      1.7
+     ],
+     "target": [
+      0,
+      0.4,
+      1.6
+     ],
+     "lens": 38,
+     "fstop": 3
+    }
+   }
+  },
+  {
+   "narration": "Five seconds later, it spins again.",
+   "scene": {
+    "set": "space",
+    "props": [
+     {
+      "type": "planet",
+      "name": "earth",
+      "pos": [
+       0,
+       6,
+       0.4
+      ],
+      "radius": 2.4,
+      "color": "#1F5FA8",
+      "land": "#3C8A44"
+     },
+     {
+      "type": "text",
+      "text": "SPINNING",
+      "pos": [
+       0,
+       3,
+       3.2
+      ],
+      "size": 0.8,
+      "color": "#7CFFB0",
+      "emit": 2.0
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -4,
+      0.8
+     ],
+     "target": [
+      0,
+      6,
+      0.8
+     ],
+     "lens": 32
+    }
+   }
+  },
+  {
+   "narration": "Too late for most of the planet.",
+   "scene": {
+    "set": "space",
+    "props": [
+     {
+      "type": "planet",
+      "name": "earth",
+      "pos": [
+       0,
+       6,
+       0.4
+      ],
+      "radius": 2.4,
+      "color": "#1F5FA8",
+      "land": "#3C8A44"
+     },
+     {
+      "type": "sphere",
+      "name": "storm0",
+      "pos": [
+       -1.6,
+       3.9,
+       0.2
+      ],
+      "size": [
+       0.6,
+       0.3,
+       0.4
+      ],
+      "color": "#9AA3AD"
+     },
+     {
+      "type": "sphere",
+      "name": "storm1",
+      "pos": [
+       -0.8,
+       3.9,
+       1.1
+      ],
+      "size": [
+       0.6,
+       0.3,
+       0.4
+      ],
+      "color": "#9AA3AD"
+     },
+     {
+      "type": "sphere",
+      "name": "storm2",
+      "pos": [
+       0.0,
+       3.9,
+       0.2
+      ],
+      "size": [
+       0.6,
+       0.3,
+       0.4
+      ],
+      "color": "#9AA3AD"
+     },
+     {
+      "type": "sphere",
+      "name": "storm3",
+      "pos": [
+       0.8000000000000003,
+       3.9,
+       1.1
+      ],
+      "size": [
+       0.6,
+       0.3,
+       0.4
+      ],
+      "color": "#9AA3AD"
+     },
+     {
+      "type": "sphere",
+      "name": "storm4",
+      "pos": [
+       1.6,
+       3.9,
+       0.2
+      ],
+      "size": [
+       0.6,
+       0.3,
+       0.4
+      ],
+      "color": "#9AA3AD"
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -4,
+      0.8
+     ],
+     "target": [
+      0,
+      6,
+      0.8
+     ],
+     "lens": 32
+    }
+   }
+  },
+  {
+   "narration": "Luckily, nothing can stop Earth like that.",
+   "scene": {
+    "set": "beach",
+    "cast": [
+     {
+      "name": "You",
+      "as": "Jonah",
+      "look": {
+       "shirt": "#F2B233"
+      },
+      "expr": "smile",
+      "pos": [
+       0,
+       0,
+       0.02
+      ],
+      "rot": -15
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.6,
+      -3.6,
+      1.7
+     ],
+     "target": [
+      0,
+      0,
+      1.5
+     ],
+     "lens": 40,
+     "fstop": 2.8
+    }
+   }
+  },
+  {
+   "narration": "Should we turn off gravity next?",
+   "scene": {
+    "set": "space",
+    "props": [
+     {
+      "type": "planet",
+      "name": "earth",
+      "pos": [
+       0,
+       6,
+       0.4
+      ],
+      "radius": 2.4,
+      "color": "#1F5FA8",
+      "land": "#3C8A44"
+     },
+     {
+      "type": "text",
+      "text": "GRAVITY OFF?",
+      "pos": [
+       0,
+       3,
+       3.2
+      ],
+      "size": 0.75,
+      "color": "#FFE27A",
+      "emit": 2.0
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -4,
+      0.8
+     ],
+     "target": [
+      0,
+      6,
+      0.8
+     ],
+     "lens": 32
+    }
+   }
+  },
+  {
+   "narration": "Follow for part two.",
+   "scene": {
+    "set": "end_card",
+    "set_args": {
+     "channel_name": "WHAT IF",
+     "sub": "LAB",
+     "line1": "Follow for",
+     "line2": "Part 2"
+    }
+   }
+  }
+ ]
+}

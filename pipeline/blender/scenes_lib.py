@@ -323,9 +323,59 @@ def rocking_chair(pos, rot_z=0):
     return root
 
 
+# ------------------------------------------------------------------ What If Lab sets / props
+def set_space(stars=350, seed=11):
+    cinematic._world(_sc(), top=(0.004, 0.006, 0.02), bottom=(0.0, 0.0, 0.004), strength=1.0)
+    rnd = random.Random(seed); m = emissive("star", "#FFFFFF", 6.0)
+    for i in range(stars):
+        th, ph = rnd.uniform(0, 6.283), rnd.uniform(-1.2, 1.2); r = 60
+        x, y, z = r * math.cos(ph) * math.cos(th), r * math.cos(ph) * math.sin(th) + 20, r * math.sin(ph)
+        part("uv_sphere", f"star{i}", (x, y, z), (rnd.uniform(0.04, 0.12),) * 3, m, None, segments=6, ring_count=4)
+    # soft fill from the camera side so planets lit from behind still read
+    cinematic._light('AREA', "space_fill", (3, -6, 3), (R(70), 0, R(25)), 900, (0.55, 0.7, 1.0), size=6)
+
+
+def set_beach(time="day"):
+    if time == "dark":
+        _sky("#0A0F1E", "#02040A", 0.4); sun_e = 0.0
+    else:
+        _sky("#3E86C8", "#BFE0F2", 0.8); sun_e = 3.5
+    _sea("#0F5A80")
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -2, 0.02)); sand = bpy.context.object; sand.scale = (60, 14, 1)
+    m = bpy.data.materials.new("beach_sand"); m["custom"] = True; m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*hexc("#D8C08A"), 1); b.inputs["Roughness"].default_value = 1.0
+    m.diffuse_color = (*hexc("#D8C08A"), 1); sand.data.materials.append(m)
+    cinematic._light('SUN', "sun", (0, 0, 10), (R(50), 0, R(160)), sun_e, (1.0, 0.95, 0.85), size=R(1.5))
+    cinematic._light('AREA', "fill", (-3, -8, 3), (R(70), 0, R(-20)), 150 if sun_e else 20, (0.8, 0.9, 1.0), size=4)
+
+
+def planet(pos, radius, color, name="planet", land=None, glow=None):
+    m = mat(name + "_m", hexc(color))
+    p = part("uv_sphere", name, pos, (radius,) * 3, m, None, segments=64, ring_count=32)
+    if land:      # a few continents as flattened bumps
+        rnd = random.Random(5)
+        for i in range(7):
+            th, ph = rnd.uniform(0, 6.283), rnd.uniform(-0.9, 0.9)
+            x = pos[0] + radius * 0.93 * math.cos(ph) * math.cos(th); y = pos[1] + radius * 0.93 * math.cos(ph) * math.sin(th); z = pos[2] + radius * 0.93 * math.sin(ph)
+            part("uv_sphere", f"{name}_land{i}", (x, y, z), (radius * 0.35, radius * 0.25, radius * 0.18), mat(name + "_land", hexc(land)), None)
+    if glow:
+        p.data.materials[0] = emissive(name + "_glow", glow, 25.0)
+        L = cinematic._light('POINT', name + "_light", pos, (0, 0, 0), 8000 * radius, hexc(glow), size=radius)
+    return p
+
+
+def beam(a, b, color="#FFE27A", width=0.06):
+    ax, ay, az = a; bx, by, bz = b
+    dx, dy, dz = bx - ax, by - ay, bz - az; L = math.sqrt(dx*dx + dy*dy + dz*dz)
+    o = part("cylinder", "beam", ((ax+bx)/2, (ay+by)/2, (az+bz)/2), (width, width, L/2), emissive("beam_m", color, 8.0), None, vertices=16)
+    o.rotation_euler = (0, math.atan2(math.hypot(dx, dy), dz), math.atan2(dy, dx))
+    return o
+
+
 SETS = {"bedroom_night": set_bedroom_night, "kitchen_dawn": set_kitchen_dawn, "kitchen_night": set_kitchen_night,
         "underwater": set_underwater, "studio": set_studio, "end_card": set_end_card,
-        "offshore_deck": set_offshore_deck, "pool": set_pool, "porch_sunset": set_porch_sunset}
+        "offshore_deck": set_offshore_deck, "pool": set_pool, "porch_sunset": set_porch_sunset,
+        "space": set_space, "beach": set_beach}
 
 
 # ------------------------------------------------------------------ spec -> scene
@@ -367,6 +417,10 @@ def build_shot(scene):
             for i in range(p.get("count", 14)):
                 r = rnd.uniform(0.012, 0.035)
                 part("uv_sphere", f"stream{i}", (x + rnd.uniform(-0.04, 0.04), y + rnd.uniform(-0.04, 0.04), z + i * p.get("spacing", 0.09)), (r,)*3, m, None, segments=10, ring_count=6)
+        elif kind == "planet":
+            planet(p["pos"], p["radius"], p.get("color", "#2F6FB5"), p.get("name", "planet"), p.get("land"), p.get("glow"))
+        elif kind == "beam":
+            beam(p["a"], p["b"], p.get("color", "#FFE27A"), p.get("width", 0.06))
         elif kind == "light":
             cinematic._light(p.get("light", "AREA"), p.get("name", "extra"), p["pos"], tuple(R(a) for a in p.get("rot", (0, 0, 0))),
                              p.get("energy", 200), hexc(p.get("color", "#FFFFFF")), size=p.get("size", 1))

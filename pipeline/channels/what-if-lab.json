@@ -1,0 +1,11 @@
+{
+  "id": "what-if-lab",
+  "name": "What If Lab",
+  "banner": "What If Lab",
+  "voice": {"provider": "elevenlabs", "voice_id": "TX3LPaxmHKxFdv7VOQHJ", "voice_name": "Liam (energetic, social)"},
+  "music": "music/every_level_tension.mp3",
+  "music_volume": 0.14,
+  "caption_style": {"highlight": "&H00FFC83D"},
+  "youtube_channel_id": null,
+  "windsor_youtube_account": null
+}
