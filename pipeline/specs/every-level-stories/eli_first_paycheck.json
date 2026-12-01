@@ -111,6 +111,24 @@
         "#7CFFB0"
        ]
       ]
+     },
+     {
+      "type": "light",
+      "light": "AREA",
+      "name": "screen_glow",
+      "pos": [
+       -0.62,
+       0.25,
+       2.1
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ],
+      "energy": 45,
+      "color": "#7FB2FF",
+      "size": 0.4
      }
     ],
     "camera": {
@@ -253,7 +271,7 @@
      },
      {
       "type": "cylinder",
-      "name": "lens",
+      "name": "insp_glass",
       "pos": [
        0.02,
        0.45,
@@ -264,7 +282,7 @@
        0.09,
        0.08
       ],
-      "color": "#FFF3B0",
+      "color": "#1A2A3A",
       "rot": [
        80,
        0,
