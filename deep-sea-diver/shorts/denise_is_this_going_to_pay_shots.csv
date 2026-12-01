@@ -1,0 +1,16 @@
+shot,start_s,end_s,seconds,visual,narration,characters
+1,0.0,3.0,3.0,"Kitchen table at night, bills stacked under a lamp","Before you borrow $9,000 you don't have,",None
+2,3.0,5.0,2.0,Denise looking up from the bills,your mom asks why.,Denise
+3,5.0,7.2,2.2,Dive school flyer sliding across the table,You never forget your answer.,Eli
+4,7.2,9.4,2.2,"Denise, tired, arms crossed",Is this going to pay?,Denise
+5,9.4,11.4,2.0,"Eli, nineteen, unsure but steady",I'll find out.,Eli
+6,11.4,13.6,2.2,Pool: Eli failing the breath-hold test,Eight months of failing tests.,Eli
+7,13.6,15.6,2.0,Eli studying under a dim lamp after a shift,Night shifts. Night study.,Eli
+8,15.6,17.8,2.2,Loan form with a signature line,Nine thousand dollars of debt.,Eli
+9,17.8,19.8,2.0,Phone: first paycheck alert,Then the first paycheck.,None
+10,19.8,21.8,2.0,Offshore platform at sunrise,Then offshore.,None
+11,21.8,24.0,2.2,Bank app balance climbing,Then the money got real.,None
+12,24.0,27.0,3.0,Small house with a porch at sunset,"Years later, he buys her a porch.","Eli, Denise"
+13,27.0,29.0,2.0,"Denise in a rocking chair, older",She never asks again.,Denise
+14,29.0,31.0,2.0,"Denise close-up, smiling",It paid.,Denise
+15,31.0,33.2,2.2,"End card: Every Level Stories logo, 'Full story: Every Level of Deep Sea Diver'",Full story on the channel.,None
