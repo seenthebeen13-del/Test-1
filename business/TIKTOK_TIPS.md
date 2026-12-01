@@ -1,6 +1,6 @@
-# TikTok research: 33 videos, every tip, and what we do about it
+# TikTok research: 34 videos, every tip, and what we do about it
 
-All 33 videos are covered below. How I watched them: for each video, the full spoken transcript (TikTok's captions, or my own transcription when there were none), the caption text, and a frame sheet of 18–42 frames across the whole video. Raw notes and frames are in the session scratchpad, not in this public repo.
+All 34 videos are covered below. How I watched them: for each video, the full spoken transcript (TikTok's captions, or my own transcription when there were none), the caption text, and a frame sheet of 18–42 frames across the whole video. Raw notes and frames are in the session scratchpad, not in this public repo.
 
 Verdicts: ✅ **DO** (install or adopt) · 🟡 **LATER** (useful once something else is in place) · ❌ **SKIP** (with the reason).
 
@@ -72,6 +72,7 @@ Verdicts: ✅ **DO** (install or adopt) · 🟡 **LATER** (useful once something
 | 31 | samdespo | Beginner plugins | Impeccable, Ponytail, Playwright, HyperFrames/Remotion, Grill Me | Same tools as above. The creator prefers Remotion's motion-graphics quality over HyperFrames |
 | 32 | nicksaraev.extra | 5 free repos for 3D with Claude | Three.js (scenes, lights, cameras), Blender (model, rig, render), a "3D Animator" skill (motion capture, lip sync), Ammo.js (real physics), FFmpeg (encode) | ✅ Three.js and FFmpeg are already core; Blender kept for special shots. 🟡 Ammo.js only for physics-heavy What If scenes. ❌ The "3D Animator" skill: I couldn't find a well-known, licensed repo by that name (only small unlicensed copies), so we skip it. Lip sync for our flat cartoon characters can be driven from the voice's word timings we already make |
 | 33 | benkimball.ai | Top 5 Claude skills for YouTube | Outliers (find videos beating their channel → adapt the topic), Packaging (5 scored title+thumbnail pairs → A/B test), Script (hook and retention-focused), Retention (timestamps where viewers leave), Comments → ideas | ✅ **Already installed**: our `/yt-viral`, `/yt-package`, `/yt-script`, `/yt-retention` and `/yt-comment` do exactly these five |
+| 34 | vibecodingiseasy | 11 skills and repos | Grill Me, Superpowers, Office skills (Word/Excel/PowerPoint), Frontend Design, web-app testing, deploy to Vercel, Planning with Files (plans survive a cleared chat), Co-authoring, Skill Creator, "Awesome Claude Skills" list, a collection of video-making prompts | Already have: Superpowers, Office files, Frontend Design, Skill Creator, browser testing. ❌ Vercel, web-app testing and co-authoring (for building websites and docs, not videos). 🟡 Grill Me before big new formats. Our project notes already do the "plan survives a new chat" job |
 
 ---
 
