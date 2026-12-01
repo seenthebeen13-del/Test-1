@@ -44,6 +44,7 @@ def box(name, pos, size, color, bevel=0.02, rot=(0, 0, 0)):
 
 def emissive(name, color, strength):
     m = bpy.data.materials.new(name); m.use_nodes = True
+    m.diffuse_color = (*hexc(color), 1)     # the cinematic pass reads this; without it glowing text turns grey
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*hexc(color), 1)
     b.inputs["Emission Color"].default_value = (*hexc(color), 1); b.inputs["Emission Strength"].default_value = strength

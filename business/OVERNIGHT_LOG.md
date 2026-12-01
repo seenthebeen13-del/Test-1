@@ -17,3 +17,8 @@ What I worked on while you slept. Newest at the bottom.
 
 ## Notes
 - All Shorts use the **robotic placeholder voice** until the voice service key is added. Only the voice track needs redoing then (stills are reused).
+
+## Update — Eli Short done at 2×
+- Rendered in 40 min (14 stills at 2160×3840, then assembled to 1080×1920).
+- **Bug found and fixed:** glowing text on phone screens rendered grey instead of red/green; phone close-ups were also cropped. Fixed in `scenes_lib.py` and the specs. Eli's 5 phone shots are queued for re-render.
+- Trent Short rendering now; Denise next.
