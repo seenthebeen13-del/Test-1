@@ -1,0 +1,799 @@
+{
+ "id": "eli_first_paycheck",
+ "channel": "every-level-stories",
+ "title": "POV: Your First $1,612 Paycheck Isn't For You #shorts",
+ "description": "Your first $1,612 paycheck hits at 4 a.m. \u2014 and it isn't for you.\n\nFrom Every Level of Deep Sea Diver. Animated fiction; characters and events are made up.\n\n#shorts #animation #storytime",
+ "tags": [
+  "animated story",
+  "first paycheck",
+  "deep sea diver",
+  "every level stories",
+  "relatable"
+ ],
+ "shots": [
+  {
+   "narration": "Your first $1,612 paycheck hits at 4 a.m.,",
+   "scene": {
+    "set": "bedroom_night",
+    "props": [
+     {
+      "type": "phone",
+      "pos": [
+       0.35,
+       2.15,
+       0.71
+      ],
+      "rot": [
+       -80,
+       0,
+       8
+      ],
+      "scale": 0.6,
+      "lines": [
+       [
+        "4:02",
+        0.16,
+        "#FFFFFF"
+       ],
+       [
+        "DIRECT DEPOSIT",
+        0.045,
+        "#9FD3F0"
+       ],
+       [
+        "$1,612.40",
+        0.085,
+        "#7CFFB0"
+       ],
+       [
+        "received",
+        0.04,
+        "#C8D2E0"
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.9,
+      1.45,
+      1.25
+     ],
+     "target": [
+      0.35,
+      2.15,
+      0.72
+     ],
+     "lens": 45,
+     "fstop": 2.0
+    }
+   }
+  },
+  {
+   "narration": "but you can't spend it",
+   "scene": {
+    "set": "bedroom_night",
+    "cast": [
+     {
+      "name": "Eli",
+      "pos": [
+       -0.9,
+       1.2,
+       0.25
+      ],
+      "rot": -10,
+      "arms": {
+       "1": [
+        -60,
+        -50
+       ]
+      }
+     }
+    ],
+    "props": [
+     {
+      "type": "phone",
+      "pos": [
+       -0.55,
+       0.62,
+       1.95
+      ],
+      "rot": [
+       -15,
+       0,
+       -15
+      ],
+      "scale": 0.5,
+      "lines": [
+       [
+        "$1,612.40",
+        0.08,
+        "#7CFFB0"
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      -0.75,
+      -0.6,
+      2.25
+     ],
+     "target": [
+      -0.88,
+      1.2,
+      2.2
+     ],
+     "lens": 55,
+     "fstop": 2.2
+    }
+   }
+  },
+  {
+   "narration": "before rent is due. Here's why.",
+   "scene": {
+    "set": "bedroom_night",
+    "props": [
+     {
+      "type": "phone",
+      "pos": [
+       0,
+       0,
+       1.5
+      ],
+      "scale": 1.6,
+      "lines": [
+       [
+        "DECEMBER",
+        0.06,
+        "#C8D2E0"
+       ],
+       [
+        "TOMORROW",
+        0.05,
+        "#FF6B6B"
+       ],
+       [
+        "RENT DUE",
+        0.11,
+        "#FF4A3D"
+       ],
+       [
+        "$1,100",
+        0.09,
+        "#FFFFFF"
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -2.6,
+      1.5
+     ],
+     "target": [
+      0,
+      0,
+      1.5
+     ],
+     "lens": 50,
+     "fstop": 4
+    }
+   }
+  },
+  {
+   "narration": "Eighty hours in black harbor water.",
+   "scene": {
+    "set": "underwater",
+    "diver": {
+     "pos": [
+      0,
+      0.5,
+      -0.6
+     ],
+     "rot": [
+      0,
+      -6,
+      8
+     ],
+     "arms": {
+      "1": [
+       -40
+      ],
+      "-1": [
+       50
+      ]
+     }
+    },
+    "bubbles": 25,
+    "camera": {
+     "pos": [
+      0.6,
+      -4.2,
+      1.0
+     ],
+     "target": [
+      0,
+      0.5,
+      0.9
+     ],
+     "lens": 35,
+     "fstop": 2.8
+    }
+   }
+  },
+  {
+   "narration": "One lost camera. One docked day.",
+   "scene": {
+    "set": "underwater",
+    "set_args": {
+     "density": 0.07
+    },
+    "props": [
+     {
+      "type": "box",
+      "name": "insp_camera",
+      "pos": [
+       0.1,
+       0.6,
+       -1.55
+      ],
+      "size": [
+       0.36,
+       0.26,
+       0.24
+      ],
+      "color": "#2A2A2A",
+      "rot": [
+       10,
+       25,
+       -15
+      ]
+     },
+     {
+      "type": "cylinder",
+      "name": "lens",
+      "pos": [
+       0.02,
+       0.45,
+       -1.5
+      ],
+      "size": [
+       0.09,
+       0.09,
+       0.08
+      ],
+      "color": "#FFF3B0",
+      "rot": [
+       80,
+       0,
+       -15
+      ]
+     },
+     {
+      "type": "sphere",
+      "name": "glove",
+      "pos": [
+       -0.65,
+       0.4,
+       -1.1
+      ],
+      "size": [
+       0.16,
+       0.13,
+       0.12
+      ],
+      "color": "#1A1A1A"
+     },
+     {
+      "type": "cylinder",
+      "name": "Eli_shirt",
+      "pos": [
+       -1.0,
+       0.35,
+       -0.95
+      ],
+      "size": [
+       0.1,
+       0.1,
+       0.4
+      ],
+      "color": "#2F5D7C",
+      "rot": [
+       0,
+       70,
+       0
+      ]
+     }
+    ],
+    "bubbles": 12,
+    "seed": 5,
+    "camera": {
+     "pos": [
+      0.2,
+      -1.6,
+      -0.9
+     ],
+     "target": [
+      0,
+      0.6,
+      -1.5
+     ],
+     "lens": 40,
+     "fstop": 2.0
+    }
+   }
+  },
+  {
+   "narration": "Rent is eleven hundred.",
+   "scene": {
+    "set": "bedroom_night",
+    "props": [
+     {
+      "type": "phone",
+      "pos": [
+       0,
+       0,
+       1.5
+      ],
+      "scale": 1.6,
+      "lines": [
+       [
+        "1,612",
+        0.09,
+        "#C8D2E0"
+       ],
+       [
+        "- 1,100",
+        0.09,
+        "#FF8A80"
+       ],
+       [
+        "",
+        0.04,
+        "#FFFFFF"
+       ],
+       [
+        "= ?",
+        0.15,
+        "#FFFFFF"
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -2.6,
+      1.5
+     ],
+     "target": [
+      0,
+      0,
+      1.5
+     ],
+     "lens": 50,
+     "fstop": 4
+    }
+   }
+  },
+  {
+   "narration": "That leaves five hundred twelve.",
+   "scene": {
+    "set": "bedroom_night",
+    "props": [
+     {
+      "type": "phone",
+      "pos": [
+       0,
+       0,
+       1.5
+      ],
+      "scale": 1.6,
+      "lines": [
+       [
+        "1,612",
+        0.09,
+        "#C8D2E0"
+       ],
+       [
+        "- 1,100",
+        0.09,
+        "#FF8A80"
+       ],
+       [
+        "",
+        0.04,
+        "#FFFFFF"
+       ],
+       [
+        "= 512",
+        0.15,
+        "#7CFFB0"
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -2.6,
+      1.5
+     ],
+     "target": [
+      0,
+      0,
+      1.5
+     ],
+     "lens": 50,
+     "fstop": 4
+    }
+   }
+  },
+  {
+   "narration": "Mom's worked nights since Dad left.",
+   "scene": {
+    "set": "kitchen_dawn",
+    "cast": [
+     {
+      "name": "Denise",
+      "pos": [
+       -1.4,
+       1.2,
+       0
+      ],
+      "rot": 25,
+      "look": {
+       "shirt": "#3F8F8A"
+      }
+     }
+    ],
+    "props": [
+     {
+      "type": "box",
+      "name": "bag",
+      "pos": [
+       -1.85,
+       1.1,
+       0.9
+      ],
+      "size": [
+       0.3,
+       0.15,
+       0.35
+      ],
+      "color": "#5A3E2B"
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.8,
+      -3.2,
+      1.6
+     ],
+     "target": [
+      -1.2,
+      1.0,
+      1.5
+     ],
+     "lens": 40,
+     "fstop": 2.8
+    }
+   }
+  },
+  {
+   "narration": "He buys a box of cereal.",
+   "scene": {
+    "set": "kitchen_dawn",
+    "cast": [
+     {
+      "name": "Eli",
+      "pos": [
+       0.9,
+       1.25,
+       0
+      ],
+      "rot": -20,
+      "arms": {
+       "-1": [
+        0,
+        -70
+       ]
+      }
+     }
+    ],
+    "props": [
+     {
+      "type": "box",
+      "name": "cereal",
+      "pos": [
+       0.2,
+       0.35,
+       1.08
+      ],
+      "size": [
+       0.32,
+       0.12,
+       0.5
+      ],
+      "color": "#E8A13A"
+     },
+     {
+      "type": "text",
+      "text": "CRUNCH",
+      "pos": [
+       0.2,
+       0.28,
+       1.15
+      ],
+      "size": 0.06,
+      "color": "#B5241C"
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.3,
+      -2.3,
+      1.7
+     ],
+     "target": [
+      0.45,
+      0.7,
+      1.45
+     ],
+     "lens": 38,
+     "fstop": 2.2
+    }
+   }
+  },
+  {
+   "narration": "And puts the rest in an envelope.",
+   "scene": {
+    "set": "kitchen_dawn",
+    "props": [
+     {
+      "type": "box",
+      "name": "envelope",
+      "pos": [
+       0,
+       0.3,
+       0.8
+      ],
+      "size": [
+       0.5,
+       0.32,
+       0.015
+      ],
+      "color": "#F4EFE4",
+      "bevel": 0.005,
+      "rot": [
+       0,
+       0,
+       8
+      ]
+     },
+     {
+      "type": "text",
+      "text": "RENT",
+      "pos": [
+       0,
+       0.3,
+       0.812
+      ],
+      "size": 0.09,
+      "color": "#B5241C",
+      "rot": [
+       0,
+       0,
+       8
+      ]
+     },
+     {
+      "type": "sphere",
+      "name": "Eli_skin",
+      "pos": [
+       0.32,
+       0.25,
+       0.83
+      ],
+      "size": [
+       0.075,
+       0.075,
+       0.06
+      ],
+      "color": "#A9714B"
+     },
+     {
+      "type": "box",
+      "name": "cereal",
+      "pos": [
+       -0.5,
+       0.6,
+       1.03
+      ],
+      "size": [
+       0.32,
+       0.12,
+       0.5
+      ],
+      "color": "#E8A13A"
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.4,
+      -0.9,
+      1.6
+     ],
+     "target": [
+      0,
+      0.35,
+      0.82
+     ],
+     "lens": 45,
+     "fstop": 2.0
+    }
+   }
+  },
+  {
+   "narration": "She goes quiet for a long time.",
+   "scene": {
+    "set": "kitchen_dawn",
+    "cast": [
+     {
+      "name": "Denise",
+      "pos": [
+       0,
+       0.9,
+       0
+      ],
+      "look": {
+       "shirt": "#3F8F8A"
+      },
+      "arms": {
+       "1": [
+        0,
+        -80
+       ],
+       "-1": [
+        0,
+        -80
+       ]
+      },
+      "expr": "neutral"
+     }
+    ],
+    "props": [
+     {
+      "type": "box",
+      "name": "envelope",
+      "pos": [
+       0,
+       0.3,
+       0.96
+      ],
+      "size": [
+       0.5,
+       0.015,
+       0.32
+      ],
+      "color": "#F4EFE4",
+      "bevel": 0.005
+     },
+     {
+      "type": "text",
+      "text": "RENT",
+      "pos": [
+       0,
+       0.29,
+       0.96
+      ],
+      "size": 0.09,
+      "color": "#B5241C"
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.6,
+      -2.4,
+      1.61
+     ],
+     "target": [
+      0,
+      0.9,
+      1.31
+     ],
+     "lens": 40,
+     "fstop": 2.4
+    }
+   }
+  },
+  {
+   "narration": "That's enough for the rent.",
+   "scene": {
+    "set": "kitchen_dawn",
+    "cast": [
+     {
+      "name": "Denise",
+      "pos": [
+       0,
+       0.9,
+       0
+      ],
+      "look": {
+       "shirt": "#3F8F8A"
+      },
+      "arms": {
+       "1": [
+        0,
+        -80
+       ],
+       "-1": [
+        0,
+        -80
+       ]
+      },
+      "expr": "tear"
+     }
+    ],
+    "camera": {
+     "pos": [
+      0.05,
+      -1.0,
+      1.76
+     ],
+     "target": [
+      0,
+      0.9,
+      1.71
+     ],
+     "lens": 60,
+     "fstop": 1.8
+    }
+   }
+  },
+  {
+   "narration": "First time in years: enough.",
+   "scene": {
+    "set": "kitchen_dawn",
+    "cast": [
+     {
+      "name": "Eli",
+      "pos": [
+       0,
+       1.0,
+       0
+      ],
+      "rot": -8,
+      "expr": "smile"
+     }
+    ],
+    "camera": {
+     "pos": [
+      -0.3,
+      -1.2,
+      1.97
+     ],
+     "target": [
+      0,
+      1.0,
+      1.92
+     ],
+     "lens": 55,
+     "fstop": 1.8
+    }
+   }
+  },
+  {
+   "narration": "Full story on the channel.",
+   "scene": {
+    "set": "end_card",
+    "set_args": {
+     "line1": "Full story:",
+     "line2": "Every Level of Deep Sea Diver"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "every-level-stories",
+  "name": "Every Level Stories",
+  "banner": "Every Level Stories",
+  "voice": {"provider": "elevenlabs", "voice_id": "nPczCjzI2devNBz1zQrb", "voice_name": "Brian (deep, resonant)"},
+  "music": "music/every_level_tension.mp3",
+  "music_volume": 0.2,
+  "youtube_channel_id": "UCyTl-FaguRc1cRLq8MLPMOA",
+  "windsor_youtube_account": "141145"
+}
