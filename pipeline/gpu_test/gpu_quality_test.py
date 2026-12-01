@@ -4,7 +4,7 @@ Renders the same Every Level scene (Denise close-up in the dawn kitchen) at seve
 quality levels, times each one, and writes a side-by-side comparison so you can see
 what your GPU can do.
 
-Run on your PC (from the repo folder), with Blender 4.x installed:
+Run on your PC (from the repo folder), with Blender 4.x or 5.x installed:
 
   Windows:  "C:\\Program Files\\Blender Foundation\\Blender 4.2\\blender.exe" -b --factory-startup -P pipeline\\gpu_test\\gpu_quality_test.py
   Mac/Linux: blender -b --factory-startup -P pipeline/gpu_test/gpu_quality_test.py
@@ -54,7 +54,7 @@ def build():
     sc.world = bpy.data.worlds.new("w")
     scenes_lib.build_shot(SHOT)
     cinematic.look(sc)
-    sc.eevee.use_motion_blur = False
+    cinematic._try(sc.eevee, "use_motion_blur", False); cinematic._try(sc.render, "use_motion_blur", False)
     return sc
 
 # Reference (cloud CPU, 4 cores, no GPU): 1_fast 22.9 s, 2_current 116.9 s, 3_high 302.6 s per still
@@ -63,7 +63,11 @@ gpu = None
 for name, engine, samples, k in LEVELS:
     sc = build()
     if gpu is None: gpu = enable_gpu(); lines.append(f"GPU for Cycles: {gpu}")
-    sc.render.engine = engine
+    import cinematic
+    if engine == "CYCLES":
+        sc.render.engine = "CYCLES"
+    else:
+        engine = cinematic.set_eevee(sc)
     sc.render.resolution_x, sc.render.resolution_y = 1080 * k, 1920 * k
     if engine == "CYCLES":
         sc.cycles.device = "GPU" if not gpu.startswith("none") else "CPU"

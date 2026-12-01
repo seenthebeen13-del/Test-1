@@ -21,9 +21,15 @@ def _sc():
     return bpy.context.scene
 
 
+_FONT_CANDIDATES = [FONT_BOLD, "C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf",
+                    "/System/Library/Fonts/Supplemental/Arial Bold.ttf"]
+
+
 def _font(path):
-    path = path if os.path.exists(path) else FONT_BOLD
-    return bpy.data.fonts.get(os.path.basename(path)) or bpy.data.fonts.load(path)
+    for p in [path] + _FONT_CANDIDATES:
+        if os.path.exists(p):
+            return bpy.data.fonts.get(os.path.basename(p)) or bpy.data.fonts.load(p)
+    return None      # Blender's built-in font
 
 
 # ------------------------------------------------------------------ primitives
@@ -54,7 +60,8 @@ def emissive(name, color, strength):
 def text(body, pos, size, color, bold=True, rot=(90, 0, 0), emit=None):
     bpy.ops.object.text_add(location=pos, rotation=tuple(R(a) for a in rot)); t = bpy.context.object
     t.data.body = body; t.data.align_x = 'CENTER'; t.data.align_y = 'CENTER'; t.data.size = size
-    t.data.font = _font(FONT_BOLD if bold else FONT_REG)
+    f = _font(FONT_BOLD if bold else FONT_REG)
+    if f: t.data.font = f
     t.data.materials.append(emissive(f"txt_{color}_{len(bpy.data.materials)}", color, emit) if emit else mat(f"txt_{color}", hexc(color)))
     return t
 

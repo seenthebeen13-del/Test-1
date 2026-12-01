@@ -9,6 +9,25 @@ import bpy, math
 FPS_FROM, FPS_TO = 24, 30
 
 
+def _try(obj, attr, value):
+    """Set a render setting only if this Blender version has it (EEVEE was rebuilt in 4.2+)."""
+    if hasattr(obj, attr):
+        try:
+            setattr(obj, attr, value)
+        except (TypeError, AttributeError, ValueError):
+            pass
+
+
+def set_eevee(sc):
+    """Pick the EEVEE engine id this Blender uses (BLENDER_EEVEE in 4.0/4.1 and 5.x, BLENDER_EEVEE_NEXT in 4.2-4.x)."""
+    for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+        try:
+            sc.render.engine = eng
+            return eng
+        except TypeError:
+            continue
+
+
 def _set(b, name, value):
     if name in b.inputs:
         b.inputs[name].default_value = value
@@ -36,7 +55,7 @@ def _principled(m):
     elif "bubble" in n:
         _set(b, "Base Color", (0.75, 0.92, 1.0, 1)); _set(b, "Roughness", 0.04); _set(b, "Alpha", 0.45)
         _set(b, "Emission Color", (0.6, 0.85, 1.0, 1)); _set(b, "Emission Strength", 0.25)
-        m.blend_method = 'BLEND'; m.shadow_method = 'NONE'
+        _try(m, 'blend_method', 'BLEND'); _try(m, 'surface_render_method', 'BLENDED'); _try(m, 'shadow_method', 'NONE')
     elif "snow" in n:
         _set(b, "Emission Color", (0.55, 0.8, 0.95, 1)); _set(b, "Emission Strength", 0.6)
     elif "lens" in n:
@@ -133,21 +152,21 @@ def _helmet_lamp_beam(root_name="Eli"):
 
 def look(sc):
     """Renderer settings, colour grading and PBR materials. No lights or environment."""
-    sc.render.engine = 'BLENDER_EEVEE'
+    set_eevee(sc)
     e = sc.eevee
-    e.taa_render_samples = 24
-    e.use_gtao = True; e.gtao_distance = 0.6
-    e.use_bloom = True; e.bloom_threshold = 0.85; e.bloom_intensity = 0.06; e.bloom_radius = 5.5
-    e.use_soft_shadows = True; e.shadow_cube_size = '1024'; e.shadow_cascade_size = '2048'
-    e.use_ssr = True; e.use_ssr_refraction = True
-    e.use_motion_blur = True; e.motion_blur_shutter = 0.5
-    e.volumetric_start, e.volumetric_end = 0.1, 70
-    e.volumetric_tile_size = '8'; e.volumetric_samples = 48
-    e.use_volumetric_lights = True; e.use_volumetric_shadows = True
+    for k, v in dict(taa_render_samples=32, use_gtao=True, gtao_distance=0.6, use_bloom=True, bloom_threshold=0.85,
+                     bloom_intensity=0.06, bloom_radius=5.5, use_soft_shadows=True, shadow_cube_size='1024',
+                     shadow_cascade_size='2048', use_ssr=True, use_ssr_refraction=True, use_raytracing=True,
+                     use_motion_blur=True, motion_blur_shutter=0.5, volumetric_start=0.1, volumetric_end=70,
+                     volumetric_tile_size='8', volumetric_samples=48, use_volumetric_lights=True,
+                     use_volumetric_shadows=True, use_shadows=True).items():
+        _try(e, k, v)
+    _try(sc.render, "use_motion_blur", True)      # 4.2+: motion blur lives on the render settings
+    _try(sc.render, "motion_blur_shutter", 0.5)
     sc.view_settings.view_transform = 'AgX'
-    for look in ("AgX - Medium High Contrast", "AgX - Punchy", "None"):
+    for look_name in ("AgX - Medium High Contrast", "AgX - Punchy", "None"):
         try:
-            sc.view_settings.look = look; break
+            sc.view_settings.look = look_name; break
         except TypeError:
             continue
 

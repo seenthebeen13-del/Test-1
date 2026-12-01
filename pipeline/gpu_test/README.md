@@ -9,7 +9,7 @@ Renders one Every Level scene at 5 quality levels and times each, so we can pick
 3. **Run** (adjust the Blender version in the path):
    ```
    cd Documents\EveryLevel\Test-1
-   "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" -b --factory-startup -P pipeline\gpu_test\gpu_quality_test.py
+   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P pipeline\gpu_test\gpu_quality_test.py
    ```
 4. Send me `pipeline\gpu_test\results\results.txt` and the 5 PNGs from that folder.
 

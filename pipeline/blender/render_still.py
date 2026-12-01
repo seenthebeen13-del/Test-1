@@ -16,7 +16,7 @@ k = spec.get("scale", 2)                      # 2 = render at 2160x3840 for cris
 sc.render.resolution_x, sc.render.resolution_y = 1080 * k, 1920 * k
 scenes_lib.build_shot(shot["scene"])
 cinematic.look(sc)
-sc.eevee.use_motion_blur = False
+cinematic._try(sc.eevee, "use_motion_blur", False); cinematic._try(sc.render, "use_motion_blur", False)
 sc.eevee.taa_render_samples = spec.get("samples", 24)
 sc.render.filepath = out
 bpy.ops.render.render(write_still=True)
