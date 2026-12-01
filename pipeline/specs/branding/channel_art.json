@@ -1,0 +1,259 @@
+{
+ "id": "branding",
+ "channel": "every-level-stories",
+ "samples": 32,
+ "shots": [
+  {
+   "name": "what_if_lab_avatar",
+   "resolution": [
+    800,
+    800
+   ],
+   "narration": "",
+   "scene": {
+    "set": "space",
+    "props": [
+     {
+      "type": "planet",
+      "name": "earth",
+      "pos": [
+       0,
+       6,
+       0.2
+      ],
+      "radius": 2.0,
+      "color": "#1F5FA8",
+      "land": "#3C8A44"
+     },
+     {
+      "type": "text",
+      "text": "?",
+      "pos": [
+       0,
+       3.6,
+       0.3
+      ],
+      "size": 3.2,
+      "color": "#FFE27A",
+      "emit": 3.0
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -5,
+      0.3
+     ],
+     "target": [
+      0,
+      6,
+      0.3
+     ],
+     "lens": 50
+    }
+   }
+  },
+  {
+   "name": "what_if_lab_banner",
+   "resolution": [
+    2560,
+    1440
+   ],
+   "narration": "",
+   "scene": {
+    "set": "space",
+    "props": [
+     {
+      "type": "planet",
+      "name": "earth",
+      "pos": [
+       7.5,
+       9,
+       -0.8
+      ],
+      "radius": 1.8,
+      "color": "#1F5FA8",
+      "land": "#3C8A44"
+     },
+     {
+      "type": "planet",
+      "name": "sun",
+      "pos": [
+       -15,
+       30,
+       4
+      ],
+      "radius": 2.2,
+      "color": "#FFB43A",
+      "glow": "#FFC24D"
+     },
+     {
+      "type": "text",
+      "text": "WHAT IF LAB",
+      "pos": [
+       0,
+       2,
+       0.55
+      ],
+      "size": 0.75,
+      "color": "#FFE27A",
+      "emit": 2.5
+     },
+     {
+      "type": "text",
+      "text": "Science in 60 seconds",
+      "pos": [
+       0,
+       2,
+       -0.25
+      ],
+      "size": 0.28,
+      "color": "#9FD3F0",
+      "emit": 2.0
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -6,
+      0.2
+     ],
+     "target": [
+      0,
+      6,
+      0.2
+     ],
+     "lens": 35
+    }
+   }
+  },
+  {
+   "name": "blocky_life_avatar",
+   "resolution": [
+    800,
+    800
+   ],
+   "narration": "",
+   "scene": {
+    "set": "town",
+    "cast": [
+     {
+      "name": "Max",
+      "style": "blocky",
+      "look": {
+       "skin": "tan",
+       "shirt": "#E0533D",
+       "hair": "#3A2A1E"
+      },
+      "pos": [
+       0,
+       1.6,
+       0.06
+      ],
+      "expr": "smile"
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -1.0,
+      1.9
+     ],
+     "target": [
+      0,
+      1.6,
+      1.92
+     ],
+     "lens": 42
+    }
+   }
+  },
+  {
+   "name": "blocky_life_banner",
+   "resolution": [
+    2560,
+    1440
+   ],
+   "narration": "",
+   "scene": {
+    "set": "town",
+    "cast": [
+     {
+      "name": "Max",
+      "style": "blocky",
+      "look": {
+       "shirt": "#E0533D",
+       "hair": "#3A2A1E"
+      },
+      "pos": [
+       0,
+       0.2,
+       0
+      ],
+      "expr": "smile"
+     },
+     {
+      "name": "Ava",
+      "style": "blocky",
+      "look": {
+       "skin": "light",
+       "shirt": "#3FA37A",
+       "hair": "#D8A64A"
+      },
+      "pos": [
+       -1.2,
+       0.4,
+       0
+      ],
+      "rot": 15,
+      "expr": "smile"
+     },
+     {
+      "name": "Leo",
+      "style": "blocky",
+      "look": {
+       "skin": "dark",
+       "shirt": "#7A4FA0",
+       "hair": "#1E1A17"
+      },
+      "pos": [
+       1.2,
+       0.4,
+       0
+      ],
+      "rot": -15,
+      "scale": 0.85,
+      "expr": "smile"
+     }
+    ],
+    "props": [
+     {
+      "type": "text",
+      "text": "BLOCKY LIFE STORIES",
+      "pos": [
+       0,
+       -0.2,
+       2.75
+      ],
+      "size": 0.42,
+      "color": "#FFFFFF",
+      "emit": 1.5
+     }
+    ],
+    "camera": {
+     "pos": [
+      0,
+      -7.5,
+      1.9
+     ],
+     "target": [
+      0,
+      0.4,
+      1.9
+     ],
+     "lens": 35
+    }
+   }
+  }
+ ]
+}
