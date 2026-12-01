@@ -1,6 +1,6 @@
-# TikTok research: 31 videos, every tip, and what we do about it
+# TikTok research: 32 videos, every tip, and what we do about it
 
-All 31 videos are covered below. How I watched them: for each video, the full spoken transcript (TikTok's captions, or my own transcription when there were none), the caption text, and a frame sheet of 18–42 frames across the whole video. Raw notes and frames are in the session scratchpad, not in this public repo.
+All 32 videos are covered below. How I watched them: for each video, the full spoken transcript (TikTok's captions, or my own transcription when there were none), the caption text, and a frame sheet of 18–42 frames across the whole video. Raw notes and frames are in the session scratchpad, not in this public repo.
 
 Verdicts: ✅ **DO** (install or adopt) · 🟡 **LATER** (useful once something else is in place) · ❌ **SKIP** (with the reason).
 
@@ -70,6 +70,8 @@ Verdicts: ✅ **DO** (install or adopt) · 🟡 **LATER** (useful once something
 | 29 | kallaway.marketing | Claude as a content machine | Audience Bullseye (6 questions → competitor topics ranked top/middle/bottom of funnel), Hook Machine (study top hooks, write variations), Content Strategy Audit | ✅ We'll run these three as recurring steps (our `/yt-viral` and `/yt-script` cover most of it) |
 | 30 | benkimball.ai | OpenMontage | Open-source "production studio": researcher, scriptwriter, voice, editor agents; 12 pipelines | 🟡 AGPL license, 85k★. Overlaps what we're building; worth a look later for B-roll and music steps |
 | 31 | samdespo | Beginner plugins | Impeccable, Ponytail, Playwright, HyperFrames/Remotion, Grill Me | Same tools as above. The creator prefers Remotion's motion-graphics quality over HyperFrames |
+
+| 32 | nicksaraev.extra | 5 free repos for 3D with Claude | Three.js (scenes, lights, cameras), Blender (model, rig, render), a "3D Animator" skill (motion capture, lip sync), Ammo.js (real physics), FFmpeg (encode) | ✅ Three.js and FFmpeg are already core; Blender kept for special shots. 🟡 Ammo.js only for physics-heavy What If scenes. ❌ The "3D Animator" skill: I couldn't find a well-known, licensed repo by that name (only small unlicensed copies), so we skip it. Lip sync for our flat cartoon characters can be driven from the voice's word timings we already make |
 
 ---
 
