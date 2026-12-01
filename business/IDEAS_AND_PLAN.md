@@ -131,3 +131,18 @@ The pattern that breaks out: **one everyday relatable moment, one POV, under 60 
 3. **Second niche** for Week 2: Roblox animated stories or animated explainers
 4. Your **city** (for "in my city" ideas later)
 5. Whether to fix **vidIQ** on Every Level Stories (remove the personal channel in vidIQ settings)
+
+---
+
+## Part 6 — Scale plan (confirmed): 4 channels, 1 video/day each
+
+| # | Channel | Niche | Daily format | Status |
+|---|---|---|---|---|
+| 1 | **Every Level Stories** | Relatable-life animated stories | 1 POV Short/day + 1 episode/week | ✅ live channel, 3 POV Shorts in production |
+| 2 | **What If Lab** (suggested name) | Animated "what if / how it works" explainers | 1 explainer Short/day | ⏳ you create the channel |
+| 3 | **Blocky Life Stories** (suggested name, no "Roblox" in the name) | Roblox stories/memes from your own gameplay | 1 Short/day | ⏳ you create the channel; needs ~15 min/day of recorded play |
+| 4 | **TikTok Shop account** | Honest product videos | 1 video/day | ⏳ you create the account; fastest commissions |
+
+**How it runs:** `pipeline/make_short.sh <spec>` makes a finished Short (stills → voice → captions → music). I write the specs, batch-render, and you approve the week's batch in one review session. Then it's scheduled through Windsor.ai/Metricool.
+
+**Unblockers needed from you:** voice service account (ElevenLabs or similar, key entered through Claude's secure form), the 3 new channels/accounts, your PC connected for GPU rendering.
