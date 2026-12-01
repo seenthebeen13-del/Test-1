@@ -78,7 +78,7 @@ This is a paraphrase, not quotes. Account IDs, emails and keys are deliberately 
 | Rendering on the PC GPU | Approved ("if you have to render on the computer, use the GPU") |
 | Rendering engine | Not explicitly decided by the user, but the user approved the setup that installed it. Blender stills are being replaced by the **Three.js-in-Remotion engine** from mromidev/claude-animated-shorts (studio/), which now renders the target style on the PC (~5 s per draft still) and in the cloud (~20 s) |
 | Tools installed on the PC (approved by running the setup and the install prompt) | Installed: animation skill, HyperFrames, Bang Motion, Humanizer, 11 marketing skills, Last 30 Days, RTK. **claude-mem: declined by the PC chat** (sign-in, card for trial, tracking on by default) |
-| claude-hud | User said **"add claude hud"**. The PC chat reviewed it (clean) but is **waiting for the user to say yes in that PC chat** before changing the status line |
+| claude-hud | User said **"add claude hud"**. The PC chat reviewed it (clean), and it is now **installed with the status line configured** (see pc_setup/PC_REPORT.md) |
 | Renting a cloud GPU | Discussed, **not decided**. Advice given: get the PC working first, rent only for batch renders later (~$10–20/month) |
 
 ---
@@ -86,7 +86,7 @@ This is a paraphrase, not quotes. Account IDs, emails and keys are deliberately 
 ## 3. Promised but not done / waiting on the user
 
 **Waiting on the user**
-- Approve claude-hud **in the PC chat** ("yes, install claude-hud"). Restart the Claude app on the PC so RTK's hook takes effect.
+- Restart the Claude app on the PC so RTK's hook takes effect (claude-hud is already installed).
 - Pick the **first real episode** to build in the new style. Suggested: the Every Level pilot (Rosa, business/episode_pilot_DRAFT.md) as one full-quality Short.
 - Approve or adjust the **pilot script** and the **What If Lab scripts** (business/what_if_scripts_DRAFT.md). Note the TikTok research warns "What if" is getting crowded, so What If Lab needs its own angle.
 - Create the **What If Lab** and **Blocky Life Stories** channels and the **TikTok** account, then connect them in Windsor.ai (kit: business/CHANNEL_SETUP.md).
