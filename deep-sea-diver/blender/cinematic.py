@@ -15,6 +15,8 @@ def _set(b, name, value):
 
 
 def _principled(m):
+    if m.get("custom"):          # hand-built node materials (sand, sea, pool water, glows) keep their own colours
+        return
     m.use_nodes = True
     b = m.node_tree.nodes.get("Principled BSDF")
     col = tuple(m.diffuse_color)
@@ -111,7 +113,7 @@ def _light(kind, name, loc, rot, energy, color, size=None, spot=None, blend=0.4)
 
 def _sand_floor(z):
     bpy.ops.mesh.primitive_plane_add(size=50, location=(0, 0, z)); f = bpy.context.object; f.name = "sand"   # stays inside the fog
-    m = bpy.data.materials.new("sand"); m.use_nodes = True
+    m = bpy.data.materials.new("sand"); m.use_nodes = True; m["custom"] = True
     nt = m.node_tree; b = nt.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (0.12, 0.105, 0.075, 1); b.inputs["Roughness"].default_value = 1.0
     noise = nt.nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 6

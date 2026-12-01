@@ -43,7 +43,7 @@ def box(name, pos, size, color, bevel=0.02, rot=(0, 0, 0)):
 
 
 def emissive(name, color, strength):
-    m = bpy.data.materials.new(name); m.use_nodes = True
+    m = bpy.data.materials.new(name); m.use_nodes = True; m["custom"] = True
     m.diffuse_color = (*hexc(color), 1)     # the cinematic pass reads this; without it glowing text turns grey
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*hexc(color), 1)
@@ -197,7 +197,7 @@ def _sky(top, bottom, strength=1.0):
 
 def _sea(color="#0A2A40"):
     bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, -0.02)); sea = bpy.context.object; sea.name = "sea"
-    m = bpy.data.materials.new("sea"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    m = bpy.data.materials.new("sea"); m.use_nodes = True; m["custom"] = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*hexc(color), 1); b.inputs["Roughness"].default_value = 0.35
     wave = nt.nodes.new("ShaderNodeTexWave"); wave.inputs["Scale"].default_value = 0.6; wave.inputs["Distortion"].default_value = 6
     bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.25
@@ -237,7 +237,7 @@ def set_pool():
         box(nm, pos, size, "#8FD0EA", bevel=0)
     box("wall_back", (0, 6, 2.5), (20, 0.1, 5), "#B8CBD6", bevel=0)
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 2.5, -0.12)); w = bpy.context.object; w.name = "pool_water"; w.scale = (6, 5, 1)
-    m = bpy.data.materials.new("pool_water"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
+    m = bpy.data.materials.new("pool_water"); m.use_nodes = True; m["custom"] = True; b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*hexc("#0F6FA8"), 1); b.inputs["Roughness"].default_value = 0.3
     b.inputs["Emission Color"].default_value = (*hexc("#1E9AD6"), 1); b.inputs["Emission Strength"].default_value = 0.6
     w.data.materials.append(m)
