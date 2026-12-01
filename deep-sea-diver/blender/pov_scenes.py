@@ -83,7 +83,7 @@ def phone(loc, rot, lines, glow="#2A6FDB", screen_bg="#0E1B2E", scale=1.0):
         t.data.materials[0] = emissive(f"ph_{body[:6]}", color, 0.9)
         z -= size * 1.6
     L = cinematic._light('AREA', "phone_light", (0, 0, 0), (0, 0, 0), 6, hexc(glow), size=0.4)
-    L.parent = root; L.location = (0, -0.25, 0); L.rotation_euler = (R(90), 0, 0)
+    L.parent = root; L.location = (0, -0.3, 0); L.rotation_euler = (R(-90), 0, 0)   # shines outward onto faces, not back onto the screen
     return root
 
 # ------------------------------------------------------------------ sets
@@ -129,7 +129,7 @@ def underwater_harbor(density=0.09):
     for x in (-1.6, 1.8):
         part("cylinder", f"piling{x}", (x, 2.6, 0.5), (0.22, 0.22, 3), mat("piling", hexc("#3A2C1E")), None, vertices=20)
     cinematic._light('SUN', "surface", (0, 0, 10), (R(10), 0, 0), 0.6, (0.6, 0.9, 0.7), size=R(2))
-    cinematic._light('AREA', "key", (-2.5, -4, 3), (R(55), 0, R(-30)), 220, (0.7, 0.95, 0.85), size=3)
+    cinematic._light('AREA', "key", (-2.5, -4, 3), (R(55), 0, R(-30)), 120, (0.7, 0.95, 0.85), size=3)
 
 def bubbles(n, xr, zr, yr, size=(0.02, 0.07)):
     m = mat("bubble", hexc("#9FD3F0"))
