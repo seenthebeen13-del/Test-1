@@ -62,8 +62,8 @@ class T:
         n.interpolation_type = 'SMOOTHSTEP' if smooth else 'LINEAR'
         n.clamp = True
         self.put(n.inputs["Value"], v)
-        n.inputs["From Min"].default_value = a
-        n.inputs["From Max"].default_value = b
+        self.put(n.inputs["From Min"], a)
+        self.put(n.inputs["From Max"], b)
         return n.outputs[0]
 
     def remap(self, v, a, b, c, d):

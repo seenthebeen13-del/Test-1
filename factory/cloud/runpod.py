@@ -13,6 +13,15 @@ class NoCapacity(RunPodError):
     """The requested GPU/cloud is sold out (try the next preference)."""
 
 
+class InsufficientFunds(RunPodError):
+    """The account balance is too low to rent a pod (the owner must add funds)."""
+
+
+def balance():
+    """Account credit in USD (myself.clientBalance)."""
+    return float(gql("query { myself { clientBalance } }")["myself"]["clientBalance"] or 0)
+
+
 def _key():
     k = os.environ.get("RUNPOD_API_KEY", "")
     if not k:
@@ -58,6 +67,8 @@ def deploy(name, image, gpu_id, cloud, disk_gb, env, docker_args, gpu_count=1, e
                 {"i": inp})
     except RunPodError as e:
         m = str(e).lower()
+        if "balance is too low" in m or "add funds" in m:
+            raise InsufficientFunds("RunPod account balance is too low: add funds in the RunPod console (Billing)") from None
         if any(s in m for s in ("no longer any instances", "not have the resources", "no available", "sold out",
                                 "insufficient", "capacity", "unavailable", "no gpu")):
             raise NoCapacity(str(e)) from None

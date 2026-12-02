@@ -567,6 +567,13 @@ def _rim_rig(ctx, target, glow_col, glow_pos, glow_e, key_e=250, rim_e=700, fill
 
 # ============================================================== scenes
 def _glare_dict(shadows, strength=0.5, threshold=1.0, size=0.7):
+    """Build the compositor (custom, masks glow inside the shadow) and hide all lights from the camera."""
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT':
+            try:
+                o.visible_camera = False
+            except AttributeError:
+                pass
     _comp(shadows, strength, threshold, size)
     return None
 
@@ -871,13 +878,13 @@ def _cockpit(ctx, cam_pos, hx=0.40, hz=0.66):
         B.sphere(f"led{i}", (-0.12 + 0.065 * (i % 8), -0.60 - 0.07 * (i // 8), -hz - 0.145 - 0.02 * (i // 8)), 0.012,
                  B.emit(f"led_m{i}", col, 9.0), segs=10, rings=6)
     # friend's helmet silhouette (over-the-shoulder), bottom left
-    hc = _ndc(cam_pos, 30, -0.80, -0.52, 0.95)
+    hc = _ndc(cam_pos, 30, -0.86, -0.62, 1.15)
     helm = B.pbr("fr_helm", "#DDE2E8", rough=0.32, coat=0.5, bump=0.03)
-    B.sphere("fr_helmet", hc, 0.25, helm, segs=48, rings=24)
-    B.sphere("fr_collar", (hc[0], hc[1] - 0.02, hc[2] - 0.24), 0.19, B.pbr("fr_col", "#7C838C", rough=0.35, metal=0.8),
+    B.sphere("fr_helmet", hc, 0.19, helm, segs=48, rings=24)
+    B.sphere("fr_collar", (hc[0], hc[1] - 0.02, hc[2] - 0.18), 0.15, B.pbr("fr_col", "#7C838C", rough=0.35, metal=0.8),
              segs=32, rings=16, scale=(1.0, 1.0, 0.45))
-    B.sphere("fr_shoulder", (hc[0] + 0.05, hc[1] - 0.05, hc[2] - 0.46), 0.3, helm, segs=40, rings=20, scale=(1.5, 0.8, 0.8))
-    B.sphere("fr_pack", (hc[0], hc[1] - 0.2, hc[2] - 0.12), 0.2, B.pbr("fr_pk", "#9DA4AE", rough=0.4, metal=0.5),
+    B.sphere("fr_shoulder", (hc[0] + 0.05, hc[1] - 0.05, hc[2] - 0.36), 0.24, helm, segs=40, rings=20, scale=(1.5, 0.8, 0.8))
+    B.sphere("fr_pack", (hc[0], hc[1] - 0.16, hc[2] - 0.1), 0.15, B.pbr("fr_pk", "#9DA4AE", rough=0.4, metal=0.5),
              segs=24, rings=12, scale=(1.1, 0.7, 1.2))
     return hc
 

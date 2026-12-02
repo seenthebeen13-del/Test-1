@@ -3,5 +3,7 @@
  "script": "content/_tests/smoke/script.yaml",
  "channel": "what-if-lab",
  "profile": "final",
- "created": "2026-12-02T10:04:14Z"
+ "created": "2026-12-02T10:04:14Z",
+ "host": "vm",
+ "started_at": "2026-12-02T10:04:29Z"
 }

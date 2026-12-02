@@ -169,6 +169,15 @@ def main(argv=None):
         print(f"REFUSED: budget allows only {minutes} min per pod (< {MIN_MINUTES}); raise per_run_usd/per_month_usd or reduce pods"); return 3
     if worst + month > cfg["per_month_usd"] + 1e-9:
         print("REFUSED: worst case would exceed the monthly cap"); return 3
+    try:
+        bal = runpod.balance()
+        print(f"  RunPod balance ${bal:.2f}")
+    except runpod.RunPodError as e:
+        bal = None
+        print(f"  (could not read balance: {e})")
+    if bal is not None and bal < min(worst, price0 * 0.5):
+        print("REFUSED: RunPod balance is too low for this run. The owner must add funds in the RunPod console "
+              "(Billing). Nothing was started."); return 4
     if n.dry_run:
         print("(dry run: nothing deployed)"); return 0
     if not git("ls-remote", "--heads", REPO, branch).stdout.strip():

@@ -792,17 +792,17 @@ def build_max(ctx, outfit="hoodie", expr="neutral", pose="stand", look=(0.0, 0.0
         Eup = 60.0 - 98.0 * lid_v - gz * 9.0
         Eup = min(Eup, 74.0)
         Elo = -36.0 + 24.0 * ex.get("lo", 0.0) + (3.0 if lid_v > 0.5 else 0.0)
-        Rl = EYE_R * 1.022
+        Rl = EYE_R * 1.016
         up = hemisphere(nm + "_lid", eg, Rl, M["skin"], upper=True)
         sol = up.modifiers.new("solid", 'SOLIDIFY')
-        sol.thickness = 0.0028
+        sol.thickness = 0.0018
         sol.offset = 1.0
         up.rotation_euler = (R(-Eup), 0, 0)
         ring = B.torus(nm + "_lash", (0, 0, 0), major=Rl + 0.0012, minor=0.0036, m=M["lash"], maj_seg=64, min_seg=10)
         place(ring, up, (0, 0, 0), (0, 0, 0))
         lo_ = hemisphere(nm + "_lolid", eg, Rl, M["skin"], upper=False)
         sol = lo_.modifiers.new("solid", 'SOLIDIFY')
-        sol.thickness = 0.0028
+        sol.thickness = 0.0018
         sol.offset = 1.0
         lo_.rotation_euler = (R(-Elo), 0, 0)
         eyes_info[si] = (cen, Eup, Elo)
@@ -1221,9 +1221,8 @@ def lookdev(ctx, outfit="hoodie", expr="neutral", pose=None, shot="bust", bg="st
     bgc = B.mix_hex(ctx.col("bg", "#050A1A"), prim, 0.40)
     if bg == "night":
         B.world_gradient(top="#10224F", bottom="#050A18", strength=1.0, stars=1.3, seed=3.0)
-        B.plane("night_ground", (0, 0, floor_z), 40, B.pbr("night_ground", "#0F1A33", rough=0.8, bump=0.05))
         if not float_pose:
-            pass
+            B.plane("night_ground", (0, 0, floor_z), 40, B.pbr("night_ground", "#0F1A33", rough=0.8, bump=0.05))
     elif bg == "warm":
         B.world_gradient(top="#1A0D07", bottom="#0C0604", strength=0.8)
         wall = B.pbr("warm_wall", "#2A1608", rough=0.9, bump=0.0)

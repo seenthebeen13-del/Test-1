@@ -82,8 +82,8 @@ def night_world(ctx, moon_dir=None, fade=False, stars=1.0, moon_glow=1.0, top="#
         N_ = tuple(Vector(milky["normal"]).normalized())
         C_ = tuple(Vector(milky["center"]).normalized())
         bd = t.math('ABSOLUTE', t.vmath('DOT_PRODUCT', D, N_))
-        band = t.ramp(bd, 0.46, 0.0)                               # wide soft band
-        core = t.ramp(bd, 0.16, 0.0)
+        band = t.ramp(bd, 0.34, 0.0)                               # soft band
+        core = t.ramp(bd, 0.11, 0.0)
         bulge = t.ramp(t.vmath('DOT_PRODUCT', D, C_), -0.2, 0.95)
         mw = (band, core, bulge)
     for scale, size, bright, keep, tint in star_layers:
@@ -108,17 +108,17 @@ def night_world(ctx, moon_dir=None, fade=False, stars=1.0, moon_glow=1.0, top="#
     if mw:
         band, core, bulge = mw
         # dust lanes + mottling
-        dust = t.noise(t.vmath('SCALE', Ds, scale=1.0), 5.0, detail=11.0, rough=0.62, dist=0.5)
-        lanes = t.ramp(dust, 0.42, 0.62)                         # 0 = dark lane
-        mott = t.noise(Ds, 24.0, detail=6.0, rough=0.6)
+        dust = t.noise(Ds, 9.0, detail=12.0, rough=0.66, dist=0.35)
+        lanes = t.ramp(dust, 0.40, 0.58)                         # 0 = dark lane
+        mott = t.noise(Ds, 60.0, detail=7.0, rough=0.62)
         glow = t.math('MULTIPLY', band, t.math('ADD', 0.35, t.math('MULTIPLY', bulge, 1.0)))
         glow = t.math('MULTIPLY', glow, t.math('ADD', 0.25, t.math('MULTIPLY', lanes, 0.9)))
         glow = t.math('MULTIPLY', glow, t.math('ADD', 0.55, t.math('MULTIPLY', mott, 0.9)))
         glow = t.math('ADD', glow, t.math('MULTIPLY', t.math('MULTIPLY', core, lanes), 0.55))
-        col = t.cramp(t.math('MULTIPLY', glow, 1.1), [(0.0, "#0A1230"), (0.35, "#5A78C8"), (0.7, "#E8C8A0"), (1.0, "#FFF0D8")])
+        col = t.cramp(t.math('MULTIPLY', glow, 1.1), [(0.0, "#080E26"), (0.35, "#2E4486"), (0.7, "#A9AEC8"), (1.0, "#F0E4D2")])
         g = B.N(nt, "ShaderNodeEmission", (400, -300))
         t.put(g.inputs["Color"], col)
-        t.put(g.inputs["Strength"], t.math('MULTIPLY', t.math('MULTIPLY', glow, horizon_fade), milky.get("strength", 0.8)))
+        t.put(g.inputs["Strength"], t.math('MULTIPLY', t.math('MULTIPLY', glow, horizon_fade), milky.get("strength", 0.8) * 0.55))
         add(g.outputs[0])
         # extra dense star dust inside the band
         vo = t.node("ShaderNodeTexVoronoi")
@@ -406,6 +406,7 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
         # camera-invisible emissive twin: only glossy (water) rays see it => broad shimmering moon path
         refl = B.sphere("moon_refl", tuple(mpos), mr * 0.9, B.emit("moon_refl", "#C8DBFF", 26.0), segs=32, rings=16)
         refl.visible_camera = False
+        moon_o.visible_glossy = False
         refl.visible_diffuse = False
         refl.visible_shadow = False
         refl.visible_transmission = False
@@ -608,7 +609,7 @@ def _brain_coral(rng, r=0.45):
         w = _fbm(p.x * 2.0 + off, p.y * 2.0, p.z * 2.0, 2) * 0.6
         g = mnoise.noise((p * (7.0 / r * 0.45)) + Vector((w, w, w)) + Vector((off, 0, 0)))
         ridge = 1.0 - min(1.0, abs(g) * 3.2)
-        disp = 1.0 + 0.06 * ridge + 0.05 * _fbm(p.x * 3, p.y * 3, off, 2)
+        disp = 1.0 + 0.10 * ridge + 0.05 * _fbm(p.x * 3, p.y * 3, off, 2)
         v.co = Vector((p.x * disp * 1.15, p.y * disp * 1.15, max(p.z, -0.04 * r) * disp * 0.8))
     return bm
 
@@ -747,7 +748,7 @@ def reef(ctx, spawning=True, moonlight=True):
     bgn.inputs["Color"].default_value = B.rgba("#04222B" if ml else "#031720")
     nt.links.new(bgn.outputs[0], o.inputs["Surface"])
     # ---- floor
-    sand_m = B.pbr("reef_sand", "#8C8A78" if ml else "#6E6C60", rough=0.9, bump=0.5, bump_scale=60, color_var=0.15)
+    sand_m = B.pbr("reef_sand", "#A9A58E" if ml else "#8C8873", rough=0.9, bump=0.5, bump_scale=60, color_var=0.15)
 
     def fh(x, y):
         return 0.08 * _fbm(x * 0.6, y * 0.6, 2.2, 4) + 0.025 * math.sin(x * 5.5 + _fbm(x, y, 4, 3) * 4) * (1.0 if y > 0 else 0.5)
@@ -764,7 +765,7 @@ def reef(ctx, spawning=True, moonlight=True):
         return all((x - a) ** 2 + (y - b) ** 2 > (rr + c) ** 2 for a, b, c in spots)
     placed = 0
     attempts = 0
-    plan = [("branch", 22), ("brain", 9), ("fan", 9), ("anem", 9)]
+    plan = [("branch", 38), ("brain", 13), ("fan", 12), ("anem", 16)]
     for kind, count in plan:
         k = 0
         while k < count and attempts < 4000:
@@ -775,15 +776,15 @@ def reef(ctx, spawning=True, moonlight=True):
             # keep a gentle clear lane near the camera centre line
             if abs(x) < 0.7 and y < 4.0:
                 continue
-            sc = rng.uniform(0.8, 1.7) * (1.0 + y * 0.012)
-            rr = 0.55 * sc
+            sc = rng.uniform(0.6, 1.25) * (1.0 + y * 0.01)
+            rr = 0.42 * sc
             if not free(x, y, rr):
                 continue
             spots.append((x, y, rr))
             z = fh(x, y) - 0.03
             if kind == "branch":
                 mat = pal[keys[k % 4]]
-                bm = _branch_coral(rng, depth=rng.choice([3, 4, 4]), base_r=0.08 * sc, length=0.46 * sc)
+                bm = _branch_coral(rng, depth=rng.choice([4, 4, 5]), base_r=0.075 * sc, length=0.30 * sc, spread=0.95)
                 ob = _bm_object(f"branch{k}", bm, mat, loc=(x, y, z))
             elif kind == "brain":
                 bm = _brain_coral(rng, 0.42 * sc)
@@ -831,7 +832,7 @@ def reef(ctx, spawning=True, moonlight=True):
     # ---- spawning
     if spawning:
         _spawn(ctx, ml, fh)
-    cam, tgt = B.camera((0.0, -1.8, 0.85), (0.0, 9.0, 1.55), lens=32)
+    cam, tgt = B.camera((0.0, -1.8, 0.75), (0.0, 9.0, 1.15), lens=32)
     return {"camera": cam, "target": tgt, "subject": (0.0, 7.0, 1.4), "move_scale": 6.0,
             "glare": {"kind": "Bloom", "strength": 0.55, "threshold": 0.8, "size": 0.7},
             "jitter_scale": 0.5, "light_jitter_scale": 0.0, "exposure": 0.0 if ml else 0.3}
@@ -845,13 +846,13 @@ def _spawn(ctx, ml, fh):
     meshes = _egg_meshes(ctx, [egg_pink, egg_white, egg_peach])
     f1 = max(2, ctx.frames)
     secs = f1 / 60.0
-    n = 420
+    n = 380
     for i in range(n):
         y = rng.uniform(1.0, 16.0)
         xs = 1.6 + y * 0.45
         x = rng.uniform(-xs, xs)
         z = rng.uniform(0.15, 5.0) if ml else rng.uniform(0.2, 4.5)
-        s = rng.uniform(0.012, 0.03) * (1.0 + y * 0.02)
+        s = rng.uniform(0.007, 0.018) * (1.0 + y * 0.02)
         o = bpy.data.objects.new(f"egg{i}", meshes[i % 3])
         B.coll().objects.link(o)
         o.location = (x, y, z)
@@ -878,7 +879,7 @@ def _spawn(ctx, ml, fh):
         x = rng.uniform(-1.8, 1.8)
         y = rng.uniform(1.0, 4.5)
         z = rng.uniform(0.3, 2.2)
-        s = rng.uniform(0.02, 0.04)
+        s = rng.uniform(0.012, 0.024)
         o = bpy.data.objects.new(f"egg_h{i}", meshes[i % 3])
         B.coll().objects.link(o)
         o.location = (x, y, z)
@@ -895,8 +896,8 @@ def _spawn(ctx, ml, fh):
 
 # ------------------------------------------------------------------ scene: night_sky
 def night_sky(ctx, milky_way=True):
-    mw = {"normal": Vector((0.80, 0.12, 0.62)), "center": Vector((0.25, 0.9, 0.35)), "strength": 0.9} if milky_way else None
-    w, _ = night_world(ctx, None, False, 1.2 if milky_way else 1.4, top="#040A1A", horizon="#12304A", sky_k=1.0, milky=mw)
+    mw = {"normal": Vector((0.78, 0.12, -0.28)), "center": Vector((-0.2, 0.9, 0.3)), "strength": 0.9} if milky_way else None
+    w, _ = night_world(ctx, None, False, 1.2 if milky_way else 1.4, top="#040A1A", horizon="#1A3F5E", sky_k=1.0, milky=mw)
     # faint airglow near horizon
     # terrain: rolling hills in layers (dark silhouettes), pines, tiny Max on a hill
     hill_m = B.pbr("hill_dark", "#05080F", rough=0.95, bump=0.4, bump_scale=12, color_var=0.3)
@@ -932,14 +933,14 @@ def night_sky(ctx, milky_way=True):
         me.materials.append(tree_m)
         meshes.append(me)
     rng = ctx.rng
-    for i in range(160):
-        x = rng.uniform(-70, 70) if i % 2 else rng.uniform(-30, 30)
-        y = rng.uniform(14, 120)
+    for i in range(260):
+        x = rng.uniform(-110, 110) if i % 2 else rng.uniform(-45, 45)
+        y = rng.uniform(34, 170)
         if abs(x + 5.5) < 4.0 and abs(y - 24) < 7:       # keep the lookout crest clear
             continue
         o = bpy.data.objects.new(f"pine{i}", meshes[i % 3])
         B.coll().objects.link(o)
-        s = rng.uniform(0.8, 2.6) * (1.0 + y / 90.0)
+        s = rng.uniform(0.6, 1.6) * (1.0 + y / 140.0)
         o.location = (x, y, terr(x, y) - 0.1)
         o.scale = (s, s, s * rng.uniform(0.9, 1.4))
         o.rotation_euler = (0, 0, rng.uniform(0, 6.28))
