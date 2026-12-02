@@ -686,8 +686,10 @@ def black_hole(ctx, size="giant", view="wide", astronaut="none", ship=False):
             _glow_blob(cam, mp, 0.9, "#FF3A1A", 1.2, "halo")
     if ship:
         ctx_scale = 0.3
-        _ship(ctx, (2.2, -6.4, -0.2), (0, 0, 205), 0.62)
-        B.area("shipkey", (0.0, -9.0, 1.5), (2.2, -6.4, -0.2), 160, "#FFC890", 2.0)
+        sp0 = _ndc(camp, lens, 0.42, -0.42, 4.8)
+        _ship(ctx, sp0, (0, 0, 196), 0.34)
+        B.area("shipkey", (sp0[0] - 1.0, sp0[1] - 2.5, sp0[2] + 1.5), sp0, 60, "#FFC890", 1.5)
+        B.area("shiprim", (sp0[0] - 1.5, sp0[1] + 3.0, sp0[2] + 0.5), sp0, 220, "#FFA860", 1.5)
     glare = _glare_dict([bh["shadow"]], 0.55, 1.0, 0.3)
     return {"camera": cam, "target": tgt, "subject": (0, 0, 0), "move_scale": 5.0, "glare": glare,
             "jitter_scale": ctx_scale, "light_jitter_scale": 0.3}
@@ -728,7 +730,7 @@ def astronaut_fall(ctx, expr="worried", stretch=1.0, bh="giant", view="front", a
     # lighting: cool key + strong rim + warm disk glow from the hole side
     ds = D / 4.8
     k = ds ** 2 * (0.6 + 0.4 * min(stretch, 2.0))
-    fk = 1.0 - 0.9 * fade
+    fk = (1.0 - fade) ** 2
     glow = "#FF5A30" if tint else b["P"]["glow"]
     key_col = ctx.col("rim", "#5CC8FF")
     B.area("key", (-2.3 * ds, -4.2 * ds, 2.6 * ds), (0, 0, 0), 300 * k * fk, key_col, 1.6 * ds)
@@ -904,8 +906,8 @@ def _cockpit(ctx, cam_pos, hx=0.40, hz=0.66):
                  B.emit(f"led_m{i}", col, 9.0), segs=10, rings=6)
     # friend's helmet + backpack seen from behind (over-the-shoulder), bottom left
     hc = _ndc(cam_pos, 30, -0.80, -0.50, 1.15)
-    helm = B.pbr("fr_helm", "#AEB4BD", rough=0.3, coat=0.5, bump=0.03)
-    suit = B.pbr("fr_suit", "#C9CED6", rough=0.45, coat=0.2, bump=0.05)
+    helm = B.pbr("fr_helm", "#4A515B", rough=0.3, coat=0.5, bump=0.03)
+    suit = B.pbr("fr_suit", "#3E444D", rough=0.45, coat=0.2, bump=0.05)
     greyp = B.pbr("fr_pk", "#8E96A1", rough=0.4, metal=0.6, bump=0.04)
     B.sphere("fr_helmet", hc, 0.17, helm, segs=48, rings=24)
     B.torus("fr_neck", (hc[0], hc[1], hc[2] - 0.19), major=0.13, minor=0.028, m=greyp)
