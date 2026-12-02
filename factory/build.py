@@ -1,0 +1,212 @@
+"""Build one video end to end: script.yaml -> out/<channel>/<id>/{video.mp4, cover.jpg, metadata.json, qa_report.*}.
+
+    python -m factory.build content/what-if-lab/<id>/script.yaml --profile draft|final [--out DIR]
+                           [--cpu] [--stills] [--parallel N] [--force-render]
+
+--cpu      run the chosen profile on CPU (OptiX -> OpenImageDenoise)
+--stills   render every shot as a still + 2D move (the draft path), even with the final profile
+
+Steps (factory/CONTRACTS.md): validate script -> pick hook (deterministic) -> TTS per line -> timeline ->
+Cycles shots (cached) -> audio mix -> compose 60 fps -> QA (auto re-run once) -> cover + metadata.
+"""
+import copy, json, os, sys, time
+
+from factory import config as C
+from factory import script as S
+from factory import render as RN
+
+MOVES_2D = {"push_in": "push_in", "pull_out": "pull_out", "drift_up": "drift_up", "drift_down": "drift_down",
+            "crane_down": "drift_down", "orbit_left": "slide_left", "orbit_right": "slide_right",
+            "slide_left": "slide_left", "slide_right": "slide_right"}
+AMOUNT_2D = {"push_in": 0.12, "pull_out": 0.12, "drift_up": 0.05, "drift_down": 0.05,
+             "slide_left": 0.06, "slide_right": 0.06}
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def pick_moves(lines, cfg, rng, two_d):
+    """Resolve 'auto' moves and guarantee no move type repeats back to back (after 2D mapping)."""
+    pool = cfg["style"]["camera"]["moves"]
+    out, prev = [], None
+    for l in lines:
+        m = l["shot"].get("move", "auto")
+        if m == "auto" or m not in MOVES_2D:
+            m = rng.choice(pool)
+        key = MOVES_2D[m] if two_d else m
+        if key == prev:
+            alts = [x for x in pool if (MOVES_2D[x] if two_d else x) != prev]
+            m = alts[rng.randrange(len(alts))]
+            key = MOVES_2D[m] if two_d else m
+        out.append(m)
+        prev = key
+    return out
+
+
+def make_timeline(s, lines, tts, cfg, style, video_id):
+    from factory import captions
+    v = cfg["video"]
+    fps = v["fps"]
+    t = 0.0
+    out_lines, shots = [], []
+    for i, (l, a) in enumerate(zip(lines, tts)):
+        gap = v["hook_gap_s"] if l.get("hook") else v["line_gap_s"]
+        slot = max(a["dur"] + gap, v["min_shot_s"])
+        if i == len(lines) - 1:
+            slot += v["tail_s"]
+        start = round(t * fps) / fps
+        end = round((t + slot) * fps) / fps
+        vs, ve = start, start + a["dur"]
+        text_on = l.get("onscreen") or l["text"]
+        out_lines.append({"i": i, "text": l["text"], "onscreen": text_on, "start": start, "end": end,
+                          "voice_start": vs, "voice_end": ve, "wav": a["wav"],
+                          "words": captions.word_times(text_on, vs, ve),
+                          "label": l.get("label"), "hook": bool(l.get("hook")),
+                          "warn": None if l.get("checked") else l.get("warn")})
+        t += slot
+    frames = int(round(t * fps))
+    duration = frames / fps
+    out_lines[-1]["end"] = duration
+    n_hook = int(s.get("hook_lines", 2))
+    return {"video_id": video_id, "channel": s["channel"], "fps": fps, "width": v["width"], "height": v["height"],
+            "duration": duration, "frames": frames, "lines": out_lines, "shots": shots,
+            "cuts": [l["start"] for l in out_lines[1:]],
+            "label_times": [l["start"] + 0.05 for l in out_lines if l["label"]],
+            "hook_end": out_lines[n_hook - 1]["end"], "seed": style["video_seed"], "palette": style["palette"]}
+
+
+def build(script_path, profile="draft", out=None, cpu=False, stills=False, parallel=None, force_render=False):
+    t_all = time.time()
+    s = S.load(script_path)
+    cfg = C.load(s["channel"])
+    vid = s["id"]
+    out = out or C.path("out", s["channel"], vid)
+    os.makedirs(out, exist_ok=True)
+    report = {"video_id": vid, "profile": profile, "started": time.strftime("%Y-%m-%dT%H:%M:%S"), "steps": {}}
+
+    # 1. script
+    err, warn = S.validate(s, cfg)
+    if err:
+        raise SystemExit("script errors:\n  " + "\n  ".join(err))
+    best, scored = S.pick_hook(s)
+    lines = S.apply_hook(s, best["index"])
+    log(f"{vid}: hook {best['index']} ({best['total']} {best['band']}, {best['formula']}): {best['hook']}")
+    for w in warn:
+        log("  " + w)
+
+    # 2. voice (cached per line)
+    from factory import tts
+    t0 = time.time()
+    vc = cfg["voice"]
+    tts_res = [tts.synth_line(l["text"], vc["voice"], vc["speed"]) for l in lines]
+    report["steps"]["tts_s"] = round(time.time() - t0, 1)
+
+    # 3. timeline
+    style = C.video_style(cfg, vid)
+    tl = make_timeline(s, lines, tts_res, cfg, style, vid)
+    log(f"  timeline {tl['duration']:.2f}s, {tl['frames']} frames, {len(lines)} lines")
+
+    # 4. Cycles shots
+    prof = copy.deepcopy(cfg["render"]["profiles"][profile])
+    if cpu:
+        prof["device"] = "CPU"
+        if prof.get("denoiser") == "OPTIX":
+            prof["denoiser"] = "OPENIMAGEDENOISE"
+    native_mode = prof.get("motion_mode") == "native" and not stills
+    rng = C.rng_for(style["seed"], vid, "moves")
+    moves = pick_moves(lines, cfg, rng, two_d=not native_mode)
+    deadline = float(os.environ.get("FACTORY_DEADLINE", "0") or 0)
+    jobs = []
+    for i, (l, ln, mv) in enumerate(zip(lines, tl["lines"], moves)):
+        sh = l["shot"]
+        native = native_mode and sh.get("motion", "native") != "still"
+        nfr = int(round((ln["end"] - ln["start"]) * tl["fps"])) if native else 1
+        jobs.append({"scene": sh["scene"], "params": sh.get("params", {}), "style": style,
+                     "seed": C.seed_for(style["seed"], vid, i, sh["scene"]), "profile": prof,
+                     "width": tl["width"], "height": tl["height"], "fps": tl["fps"], "frames": nfr,
+                     "move": {"type": mv, "amount": 1.0} if native else None,
+                     "quality": "final" if profile == "final" else "draft", "threads": 0})
+    t0 = time.time()
+    results = []
+    par = parallel or (1 if prof.get("device") == "GPU" else 2)
+    if par > 1 and not deadline:
+        for j in jobs:
+            j["threads"] = max(1, (os.cpu_count() or 4) // par)
+        results = RN.render_many(jobs, parallel=par, log=log)
+    else:
+        spf = None
+        for i, j in enumerate(jobs):
+            if deadline and j["frames"] > 1 and spf:
+                remaining = sum(x["frames"] for x in jobs[i:]) * spf + 240
+                if time.time() + remaining > deadline:
+                    log(f"  deadline: shot {i}+ fall back to stills + 2D moves")
+                    for k in range(i, len(jobs)):
+                        jobs[k]["frames"], jobs[k]["move"] = 1, None
+            r = RN.render_shot(j, force=force_render, log=log)
+            if r["kind"] == "frames" and not r.get("cached"):
+                spf = r["render"].get("seconds_per_frame", spf)
+            results.append(r)
+    report["steps"]["render_s"] = round(time.time() - t0, 1)
+    for i, (r, mv, ln) in enumerate(zip(results, moves, tl["lines"])):
+        m2 = MOVES_2D[mv]
+        tl["shots"].append({"i": i, "line": i, "start": ln["start"], "end": ln["end"], "kind": r["kind"],
+                            "src": r["src"], "nframes": r["nframes"],
+                            "move": {"type": m2, "amount": AMOUNT_2D[m2]} if r["kind"] == "still" else None,
+                            "move3d": mv if r["kind"] == "frames" else None,
+                            "punch": bool(ln["hook"]), "scene": jobs[i]["scene"],
+                            "render": {k: r["render"].get(k) for k in ("seconds_per_frame", "device", "samples", "res", "backend")}})
+    json.dump(tl, open(os.path.join(out, "timeline.json"), "w"), indent=1)
+
+    # 5. audio + compose + QA (auto re-run once on failure, then flag)
+    from factory import audio, compose, qa, package
+    qa_res = None
+    for attempt in (1, 2):
+        t0 = time.time()
+        mix = audio.mix(tl, cfg, os.path.join(out, "mix.wav"))
+        report["steps"][f"audio_s_{attempt}"] = round(time.time() - t0, 1)
+        t0 = time.time()
+        comp = compose.render(tl, os.path.join(out, "mix.wav"), os.path.join(out, "video.mp4"), cfg)
+        report["steps"][f"compose_s_{attempt}"] = round(time.time() - t0, 1)
+        qa_res = qa.run(os.path.join(out, "video.mp4"), tl, cfg, out)
+        ok = qa_res.get("pass", qa_res.get("ok", False))
+        log(f"  QA attempt {attempt}: {'PASS' if ok else 'FAIL'} {qa_res.get('summary', '')}")
+        if ok:
+            break
+        if attempt == 1:
+            log("  re-running audio + compose once (QA failed)")
+    report["qa_pass"] = bool(qa_res.get("pass", qa_res.get("ok", False)))
+
+    # 6. package
+    cv = s.get("cover", {})
+    ci = min(len(tl["shots"]) - 1, max(0, int(cv.get("shot", 1)) - 1))
+    first = tl["shots"][ci]
+    cover_src = first["src"] if first["kind"] == "still" else os.path.join(first["src"], f"{max(1, first['nframes'] // 2):04d}.png")
+    # /yt-package rule: cover text <= 3 words and never repeats the title
+    package.cover(cover_src, cv.get("text") or s.get("youtube", {}).get("title", s["title"]), tl["palette"],
+                  os.path.join(out, "cover.jpg"))
+    render_secs = sum((r["render"].get("seconds_total") or 0) for r in results if not r.get("cached"))
+    extra = {"profile": profile, "device": results[0]["render"].get("device") if results else None,
+             "render_seconds": round(render_secs, 1), "shots_native": sum(1 for r in results if r["kind"] == "frames"),
+             "shots_still": sum(1 for r in results if r["kind"] == "still"), "hook_scores": scored,
+             "build_seconds": round(time.time() - t_all, 1), "cost_usd": None,
+             "notes": "cost_usd is filled by factory.cloud.up for pod renders; local renders cost $0"}
+    s_meta = dict(s, hook={"text": best["hook"], "formula": best["formula"], "score": best["total"]})
+    package.metadata(s_meta, tl, cfg, qa_res, extra, os.path.join(out, "metadata.json"))
+    report.update(extra, finished=time.strftime("%Y-%m-%dT%H:%M:%S"))
+    json.dump(report, open(os.path.join(out, "build_report.json"), "w"), indent=1, default=str)
+    log(f"{vid}: done in {time.time() - t_all:.0f}s -> {out}  QA {'PASS' if report['qa_pass'] else 'FAIL'}")
+    return report
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        print(__doc__); sys.exit(1)
+    opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
+    build(a[0], profile=opt("--profile", "draft"), out=opt("--out"), cpu="--cpu" in a, stills="--stills" in a,
+          parallel=int(opt("--parallel", 0)) or None, force_render="--force-render" in a)
+
+
+if __name__ == "__main__":
+    main()

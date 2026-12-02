@@ -1,0 +1,59 @@
+# What If Lab: animated science "what if" Shorts.
+# New channel = copy this folder, change niche/voice/style, and pick a NEW style.seed.
+name: What If Lab
+id: what-if-lab
+niche: science what-if explainers (space, body, earth)
+flagship: true                 # ElevenLabs allowed here only with owner OK; Kokoro by default
+platforms: [youtube, tiktok]
+schedule:
+  timezone: America/New_York
+  post_time: "17:00"
+  per_day: 1
+
+voice:
+  engine: kokoro
+  voice: af_heart              # Kokoro's highest-graded voice (A); distinct from Every Level's male narrator
+  speed: 1.05                  # Shorts pacing; scripts are checked at ~150 wpm
+  # elevenlabs_voice_id: TX3LPaxmHKxFdv7VOQHJ   # needs owner OK per batch
+
+style:
+  seed: 7101                   # change per channel: drives every randomized choice
+  palette:
+    bg: "#050A1A"              # deep space navy
+    primary: "#2EC5FF"         # electric cyan
+    accent: "#FFC23D"          # warm amber: numbers in captions
+    danger: "#FF4D4D"
+    skin: "#E8B08C"
+  hue_jitter_deg: 8            # per-video palette jitter
+  camera:
+    moves: [push_in, pull_out, orbit_left, orbit_right, drift_up, slide_left, slide_right, crane_down]
+    angle_jitter_deg: 10
+    lens_close: 50
+    lens_wide: 24
+  lighting:
+    key: "#FFE3C4"
+    rim: "#5CC8FF"
+    fill: "#2A3B66"
+    light_angle_jitter_deg: 20
+  characters:
+    hero: max                  # the series character (reused across every video)
+  caption_variant: pop         # pop | slide | bounce (per channel look)
+  music:
+    mood: cinematic_mystery
+    bpm: [84, 100]
+    keys: [D, E, F, A, C]
+    scale: minor
+
+hashtags:
+  youtube: ["#shorts", "#science", "#whatif", "#space", "#facts"]
+  tiktok: ["#science", "#whatif", "#learnontiktok", "#space", "#didyouknow"]
+
+ai_label: true                 # set the AI / altered-content label on every upload
+
+cloud_gpu:
+  per_run_usd: 10.0
+  per_month_usd: 50.0
+  max_pods: 4
+
+youtube_channel_id: null
+tiktok_handle: null

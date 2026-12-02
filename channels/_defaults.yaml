@@ -1,0 +1,111 @@
+# Defaults every channel inherits. A channel's config.yaml overrides any key (deep merge).
+# Change a value here only when it should change for EVERY channel.
+
+video:
+  width: 1080
+  height: 1920
+  fps: 60                     # native; never interpolate
+  safe_top: 0.15              # top 15% kept clear of captions/text (platform UI)
+  safe_bottom: 0.30           # bottom 30% kept clear
+  min_shot_s: 1.5
+  max_shot_s: 3.5
+  line_gap_s: 0.12            # silence between voice lines
+  hook_gap_s: 0.04            # tighter in the hook
+  tail_s: 0.35                # breath after the last line (keeps the loop seamless)
+
+script:
+  lines_min: 12
+  lines_max: 15
+  max_words_per_line: 8
+  target_wpm: 150
+  duration_min_s: 20
+  duration_max_s: 45
+  hook_variants_min: 3
+  hook_variants_max: 5
+
+render:
+  # Every 3D frame is Cycles. Never EEVEE/Workbench.
+  profiles:
+    draft:                    # CPU tests
+      device: CPU
+      samples: 24
+      adaptive_threshold: 0.05
+      denoiser: OPENIMAGEDENOISE
+      max_bounces: 6
+      light_tree: true
+      view_transform: AgX
+      look: "AgX - Punchy"
+      oversize: 1.0
+      motion_blur: false
+      volumetrics: true
+      motion_mode: stills     # stills + 2D moves (fast fallback)
+    final:                    # GPU, used for every video that gets posted
+      device: GPU
+      gpu_backend: OPTIX
+      samples: 512
+      adaptive_threshold: 0.005
+      denoiser: OPTIX
+      max_bounces: 12
+      light_tree: true
+      view_transform: AgX
+      look: "AgX - Punchy"
+      oversize: 1.5
+      motion_blur: true
+      shutter: 0.5
+      volumetrics: true
+      motion_mode: native     # real Cycles camera animation at 60 fps per shot
+
+encode:
+  vcodec: libx264
+  profile: high
+  pix_fmt: yuv420p
+  colorspace: bt709
+  crf: 18
+  gop: 30
+  preset: slow
+  acodec: aac
+  sample_rate: 48000
+  abitrate: 320k
+
+audio:
+  lufs: -14.0
+  true_peak_db: -1.0
+  music_db: -17.0             # music bed level before ducking, relative to voice
+  duck_db: -9.0               # extra cut under voice (sidechain)
+  sfx_db: -12.0
+  tts:
+    engine: kokoro            # free, local. ElevenLabs only on the flagship + with owner OK
+    model: models/kokoro-v1.0.onnx
+    voices: models/voices-v1.0.bin
+
+captions:
+  font: assets/fonts/InterDisplay-Black.otf
+  size: 92
+  max_words: 3                # 2-4 words on screen at once
+  min_words: 2
+  y: 0.60                     # centre line, fraction of height (inside the safe zone)
+  color: "#FFFFFF"
+  stroke: "#000000"
+  stroke_px: 9
+  pop_scale: 1.18             # active word pops in
+  label_y: 0.215              # on-screen text (per line), just under the top safe band
+
+cloud_gpu:
+  provider: runpod
+  per_run_usd: 10.0
+  per_month_usd: 50.0
+  max_pods: 4
+  gpu_preference:             # cheapest first; the controller tries in order
+    - {id: "NVIDIA GeForce RTX 4090", cloud: COMMUNITY}
+    - {id: "NVIDIA GeForce RTX 4090", cloud: SECURE}
+    - {id: "NVIDIA L40S", cloud: SECURE}
+    - {id: "NVIDIA RTX A6000", cloud: SECURE}
+  image: "nvidia/cuda:12.4.1-base-ubuntu22.04"
+  container_disk_gb: 80
+  max_minutes: 150            # hard per-pod limit; pod self-terminates
+
+llm:                          # creative text only; everything else is code
+  titles: claude-haiku-5-5
+  scripts: claude-sonnet-5-5
+  new_formats: claude-opus-5-5
+  batch_size: 7

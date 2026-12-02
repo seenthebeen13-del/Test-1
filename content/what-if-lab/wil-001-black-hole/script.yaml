@@ -1,0 +1,69 @@
+# What If Lab #001: What If You Fell Into a Black Hole?
+# Research: "What Happens If You Jump Into Saturn?" 27.6x the What If channel median (939K views, Dec 2026 pull);
+# black-hole falls are the space niche's evergreen POV. Hooks scored with hookscore (see business/RESEARCH_whatif_2026-12-02.md).
+id: wil-001-black-hole
+channel: what-if-lab
+idea: What if you fell into a black hole?
+format: what_if_pov_timeline
+title: What If You Fell Into a Black Hole?
+hook_lines: 2
+hooks:
+  - ["You fall into a black hole feet first.", "Why do your feet die before your head?"]
+  - ["You fall into a black hole feet first.", "Why would a giant one never kill you?"]
+  - ["Never fall into a small black hole.", "Pick the giant one. Here's why."]
+  - ["You just fell into a black hole.", "Your feet are already being stretched."]
+  - ["Bigger black holes are safer to fall into.", "Here's why you'd survive the giant one."]
+lines:
+  - text: "You fall into a black hole feet first."
+    shot: {scene: space.black_hole, params: {size: giant, view: wide, astronaut: far}, move: push_in}
+  - text: "Why do your feet die before your head?"
+    shot: {scene: space.astronaut_fall, params: {expr: worried, stretch: 1.0, bh: giant, view: front}, move: orbit_left}
+  - text: "Start with a small one: ten Suns heavy."
+    label: "10 SUNS"
+    warn: "Stellar-mass black holes are roughly 5-20 solar masses; 10 is typical | NASA black hole basics"
+    shot: {scene: space.black_hole, params: {size: small, view: close, astronaut: none}, move: pull_out}
+  - text: "Gravity pulls your feet harder than your head."
+    warn: "Tidal force = difference in gravity between head and feet | any GR textbook / NASA"
+    shot: {scene: space.astronaut_fall, params: {expr: scared, stretch: 1.3, bh: small, view: side, arrows: true}, move: slide_right}
+  - text: "That difference rips you into a noodle."
+    shot: {scene: space.astronaut_fall, params: {expr: shock, stretch: 2.8, bh: small, view: side}, move: push_in}
+  - text: "Scientists actually call it spaghettification."
+    label: "SPAGHETTIFICATION"
+    warn: "Term popularised by Stephen Hawking, A Brief History of Time (1988) | Hawking 1988"
+    shot: {scene: space.noodle_spiral, params: {}, move: orbit_right}
+  - text: "Now try a giant: four million Suns."
+    label: "4,000,000 SUNS"
+    warn: "Sagittarius A* ~4.3 million solar masses | GRAVITY Collaboration 2019; EHT 2022"
+    shot: {scene: space.black_hole, params: {size: giant, view: wide, astronaut: tiny}, move: pull_out}
+  - text: "The stretch at its edge is gentle."
+    warn: "Tidal force at the horizon scales as 1/M^2: weak for supermassive holes | Taylor & Wheeler, Exploring Black Holes"
+    shot: {scene: space.astronaut_fall, params: {expr: calm, stretch: 1.0, bh: giant, view: front}, move: drift_up}
+  - text: "You float across the edge in one piece."
+    warn: "Nothing local marks the event horizon of a supermassive hole | Taylor & Wheeler"
+    shot: {scene: space.horizon_cross, params: {}, move: push_in}
+  - text: "But your friends outside see something stranger."
+    shot: {scene: space.ship_watch, params: {astronaut: frozen_red}, move: slide_left}
+  - text: "You slow down, turn red, and fade."
+    warn: "Distant observers see infalling objects slow, redshift and dim (gravitational time dilation) | NASA / Thorne"
+    shot: {scene: space.astronaut_fall, params: {expr: calm, stretch: 1.0, bh: giant, view: front, tint: "#FF4A2A", fade: 0.55}, move: pull_out}
+  - text: "To them, you never fall in."
+    warn: "Outside observers never see the crossing; the image freezes and fades at the horizon | Thorne, Black Holes & Time Warps"
+    shot: {scene: space.black_hole, params: {size: giant, view: wide, astronaut: frozen_red, ship: true}, move: orbit_left}
+  - text: "So which black hole would you jump into?"
+    shot: {scene: space.two_holes, params: {}, move: push_in}
+loop_line_checked: true      # "...would you jump into?" -> "You fall into a black hole feet first."
+youtube:
+  title: "What If You Fell Into a Black Hole?"
+  description: |
+    What happens if you fall into a black hole? A small one stretches you into spaghetti (spaghettification); a giant one lets you cross the edge in one piece.
+    Animated science explainer: tidal forces, the event horizon, and what your friends outside would see.
+
+    Sources: NASA black hole basics; Hawking, A Brief History of Time (1988); Thorne, Black Holes & Time Warps (1994); GRAVITY Collaboration (2019) on Sagittarius A*.
+    Visuals and narration are AI-assisted (Blender 3D animation, synthetic voice).
+  tags: ["black hole", "falling into a black hole", "what happens if you fall into a black hole", "spaghettification", "event horizon", "Sagittarius A*", "tidal force", "time dilation", "what if", "space animation", "science shorts"]
+tiktok:
+  caption: "Small black hole or giant one: which would you jump into? 🕳️"
+cover:                       # /yt-package: <= 3 words, never repeats the title
+  text: "FEET FIRST"
+  shot: 2                    # 1-based line whose frame is used
+  brief: "Max close-up in the astronaut suit, worried, falling feet-first; the golden disk glow behind the helmet holds contrast against black space. 'FIRST' in accent amber."

@@ -1,0 +1,6 @@
+# factory outputs and caches (videos/frames are large; finals are shared via runpod/* branches or the app)
+/out/
+/cache/
+__pycache__/
+*.pyc
+/queue/running/*.json

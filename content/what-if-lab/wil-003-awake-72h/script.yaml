@@ -1,0 +1,67 @@
+# What If Lab #003: What If You Stayed Awake for 72 Hours?
+# Research: Kurzgesagt "What If You Never Slept?" 3.1M views (2.4x a 1.3M median); Picture If
+# "What If Humans Never Needed Sleep?" 78.8x; body what-ifs reach an older, higher-RPM audience (Dec 2026 pull).
+id: wil-003-awake-72h
+channel: what-if-lab
+idea: What if you stayed awake for 72 hours?
+format: what_if_pov_timeline
+title: What If You Stayed Awake for 72 Hours?
+hook_lines: 2
+hooks:
+  - ["You skip sleep for 3 days.", "Why do you lose time before you notice?"]
+  - ["You stay awake for 72 hours.", "Why does your brain lose time first?"]
+  - ["You skip sleep for 72 hours.", "Why do you never notice the blackouts?"]
+  - ["You stay awake 72 hours.", "Why are you legally drunk by hour 24?"]
+  - ["Hour 24 awake, you're legally drunk.", "And you haven't had a single drink."]
+lines:
+  - text: "You skip sleep for 3 days."
+    shot: {scene: interior.bedroom, params: {time: night, clock: "11:59", max: awake_bed, view: wide}, move: push_in}
+  - text: "Why do you lose time before you notice?"
+    shot: {scene: interior.clock, params: {text: "3:47", glitch: true}, move: orbit_left}
+  - text: "Hour 17: you react like you're tipsy."
+    label: "HOUR 17"
+    warn: "17-19 h awake impairs like ~0.05% BAC | Williamson & Feyer 2000 (Occup Environ Med)"
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: tipsy, shot: bust, bg: warm}, move: slide_right}
+  - text: "Hour 24: legally drunk. Zero drinks."
+    label: "HOUR 24"
+    warn: "24 h awake impairs like ~0.10% BAC (US legal limit 0.08%) | Dawson & Reid 1997 (Nature)"
+    shot: {scene: interior.gauge, params: {value: 0.86}, move: push_in}
+  - text: "Then the microsleeps start."
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: sleepy, shot: bust, bg: warm}, move: drift_down}
+  - text: "Seconds-long blackouts. You won't even notice."
+    warn: "Microsleeps last ~0.5-15 s and often go unnoticed | NIH / Poudel et al. 2014"
+    shot: {scene: interior.brain, params: {power: 0.2}, move: push_in}
+  - text: "Day two: you laugh, then you cry."
+    label: "DAY 2"
+    warn: "Sleep loss amplifies emotional reactivity | Yoo et al. 2007 (Current Biology)"
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: tear, shot: bust, bg: night}, move: orbit_right}
+  - text: "Day three: the walls start breathing."
+    label: "DAY 3"
+    warn: "Perceptual distortions/hallucinations appear around 48-72 h | Waters et al. 2018 (Frontiers in Psychiatry)"
+    shot: {scene: interior.bedroom, params: {time: night, max: none, warp: 0.6, mood: hallucination, view: wide}, move: orbit_left}
+  - text: "Shadows move. Faces appear. None are real."
+    warn: "Visual hallucinations reported with prolonged sleep loss | Waters et al. 2018"
+    shot: {scene: interior.bedroom, params: {time: night, max: none, view: door, shadow_figure: true, mood: hallucination}, move: push_in}
+  - text: "Your brain is running on borrowed sleep."
+    shot: {scene: interior.brain, params: {battery: 0.08}, move: pull_out}
+  - text: "Only real sleep pays it back."
+    warn: "Recovery sleep is longer and deeper; performance recovers over 1+ nights | Belenky et al. 2003"
+    shot: {scene: interior.bedroom, params: {time: dawn, max: asleep, view: wide}, move: drift_up}
+  - text: "So, how long could you last?"
+    shot: {scene: interior.clock, params: {text: "72:00:00", glitch: false}, move: push_in}
+loop_line_checked: true      # "...how long could you last?" -> "You skip sleep for 3 days."
+youtube:
+  title: "What If You Stayed Awake for 72 Hours?"
+  description: |
+    What happens if you don't sleep for 3 days? By hour 24 you're impaired like you're legally drunk, then microsleeps and hallucinations start.
+    Animated science explainer: 72 hours without sleep, hour by hour (sleep deprivation effects on your brain).
+
+    Sources: Dawson & Reid (1997, Nature); Williamson & Feyer (2000); Waters et al. (2018, Frontiers in Psychiatry); Yoo et al. (2007).
+    Visuals and narration are AI-assisted (Blender 3D animation, synthetic voice). Not medical advice.
+  tags: ["72 hours without sleep", "no sleep for 3 days", "sleep deprivation", "what happens if you don't sleep", "microsleep", "all nighter", "hallucinations", "human body", "what if", "science shorts"]
+tiktok:
+  caption: "Be honest: which hour would you tap out? 😵"
+cover:                       # /yt-package: <= 3 words, never repeats the title
+  text: "DAY 3"
+  shot: 1                    # 1-based line whose frame is used
+  brief: "Max wide awake in bed, clock glowing 11:59 in the dark; cool clock light on his face against a deep-blue room. '3' in accent amber."

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "note": "Weights for factory/hookscore.py. The feedback loop (ingest_stats) nudges these toward hooks of videos at 2x the channel median. 1.0 = neutral.",
+  "properties": {"SPECIFICITY": 1.0, "ADDRESS": 1.0, "STAKES": 1.0, "CURIOSITY": 1.0, "BREVITY": 1.0},
+  "formula_bonus": {"Unclassified": -6},
+  "first_line_max_words": 8,
+  "first_line_bonus_per_word_under": 1.5
+}
