@@ -56,7 +56,11 @@ the factory turns each into a finished vertical video. Master brief: business/MA
   only after `read_factory_settings(use_empty=True)`; Glare node type is a menu input ("Bloom", "Fog Glow");
   compositor = `scene.compositing_node_group` with a NodeGroupOutput; sky types SINGLE/MULTIPLE_SCATTERING,
   PREETHAM, HOSEK_WILKIE; `Material/World.use_nodes` is deprecated but works.
-- Container: 4 CPU cores, no GPU. Cycles CPU preview 360x640 @ 16-24 spp ~ 10-60 s.
+- Container: 4 CPU cores, no GPU. Cycles CPU preview 360x640 @ 16-24 spp ~ 10-60 s; a draft still at
+  1080x1920 @ 24 spp ~ 5-10 min on shared cores. Final settings (1620x2880, 512 spp) are GPU-only in practice.
+- RunPod account (2026-12-02): `myself.clientBalance` was $0 -> every deploy fails ("balance is too low";
+  community 4090 reports SUPPLY_CONSTRAINT). `factory.cloud.up` now checks the balance first and refuses with
+  "add funds". GPU finals need the owner to add funds in the RunPod console (Billing).
 - YouTube public listings are readable with yt-dlp `--flat-playlist -J` (used by /yt-viral research).
 
 ## Conventions

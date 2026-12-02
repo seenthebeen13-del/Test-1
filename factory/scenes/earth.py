@@ -470,14 +470,14 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
             B.area("max_key", (-3.0, -3.2, mxz + 2.6), (loc[0], loc[1], mxz + 1.0), 38, ctx.col("fill", "#5A7CC0"), 3.0)
     # ambient (starlight) fill from above, cool, low
     amb = {"look_up": 520, "flashlight": 330, "none": 560}.get(max, 300) * (0.85 if moon else 1.0)
-    sk_l = B.sun("starlight", (0, 0, 0), ({"look_up": 0.42, "flashlight": 0.22, "none": 0.5}.get(max, 0.4) * (1.0 if moon else 0.9)) * (3.2 if low else 1.0),
+    sk_l = B.sun("starlight", (0, 0, 0), ({"look_up": 0.42, "flashlight": 0.22, "none": 0.5}.get(max, 0.4) * (1.0 if moon else 0.9)) * (1.5 if low else 1.0),
                  "#7A96D8", 45.0)
     sk_l.rotation_euler = Vector((-0.25, -0.5, 0.85)).normalized().to_track_quat('Z', 'Y').to_euler()
     cam, tgt = B.camera(tuple(cam_pos), (0.0, 60.0, cam_pos.z + 60.0 * 0.051), lens=35)
     if low:
         cam.location = (0.0, -4.0, hmf(-4.0) + 1.2)
         tgt.location = (0.0, 60.0, cam.location.z + 3.4)
-    exposure = 0.0 if moon else (1.1 if low else 0.5)
+    exposure = 0.0 if moon else (0.5 if low else 0.5)
     if max == "flashlight":
         exposure = 0.9
     return {"camera": cam, "target": tgt, "subject": subject, "move_scale": 4.5,
@@ -569,6 +569,7 @@ def _low_tide_props(ctx, sand_h, hw_y):
     sol.thickness = 0.05
     sol.offset = -1.0
     boat.rotation_euler = (R(7), R(-5), R(28))
+    boat.scale = (1.45, 1.45, 1.45)
     paint = B.pbr("boat_paint", "#2A6F9A", rough=0.5, bump=0.1)
     rim = B.torus("boat_rim", (bx, by, bz + 0.12), 1.0, 0.025, paint, maj_seg=64, min_seg=8)
     rim.scale = (1.35, 0.62, 1.0)
@@ -606,7 +607,7 @@ def _low_tide_props(ctx, sand_h, hw_y):
             o = B.ico(f"shell{i}", (x, y, z + 0.02), rng.uniform(0.03, 0.07), shell, subdiv=2)
             o.scale = (1.0, 0.8, 0.45)
     # cool fill so props read on a phone
-    B.area("prop_fill", (0.0, 3.0, 5.5), (0.0, 15.0, 0.5), 3200, "#7F9CD8", 8.0)
+    B.area("prop_fill", (0.0, 3.0, 5.5), (0.0, 15.0, 0.5), 1400, "#7F9CD8", 8.0)
 
 
 def _post_material():
@@ -618,7 +619,7 @@ def _post_material():
     band = t.math('MULTIPLY', t.ramp(z, -1.6, -1.2), t.ramp(z, -0.1, -0.5))
     bar = t.math('MULTIPLY', band, t.ramp(n, 0.35, 0.55))
     wood = t.cramp(t.noise(tc.outputs["Object"], 8.0, detail=5.0), [(0.0, "#2A1D14"), (1.0, "#5A4630")])
-    col = t.mix(bar, wood, B.hexc("#B8B4A6"))
+    col = t.mix(bar, wood, B.hexc("#8A877A"))
     b = B.N(nt, "ShaderNodeBsdfPrincipled", (500, 0))
     t.put(b.inputs["Base Color"], col)
     b.inputs["Roughness"].default_value = 0.75

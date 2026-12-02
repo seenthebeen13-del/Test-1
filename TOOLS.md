@@ -37,4 +37,6 @@ Composio (owner's preferred connector platform).
 ## Benchmarks (seconds per frame; filled from logs/bench.csv after each GPU run)
 | Date | GPU | Cloud | Scene | Resolution | Samples | s/frame | Notes |
 |---|---|---|---|---|---|---|---|
-| (first GPU run pending) | | | | | | | |
+| 2026-12-02 | none (CPU, 2 threads, shared) | local | preview, all scene families | 360x640 | 24 | 15-56 | look-dev previews by the scene builders |
+| 2026-12-02 | none (CPU, 2 of 4 cores, shared) | local | interior.bedroom / clock (draft stills) | 1080x1920 | 24 | ~300-500 | draft profile, while 2-3 other renders shared the CPU |
+| (first GPU run blocked: RunPod balance $0) | | | | | | | |
