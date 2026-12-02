@@ -41,7 +41,7 @@ Composio (owner's preferred connector platform).
 | 2026-12-02 | none (CPU, 2 threads, shared) | local | preview, all scene families | 360x640 | 24 | 15-56 | look-dev previews by the scene builders |
 | 2026-12-02 | none (CPU, 2 of 4 cores, shared) | local | interior.bedroom / clock (draft stills) | 1080x1920 | 24 | ~300-500 | draft profile, while 2-3 other renders shared the CPU |
 | 2026-12-02 | none (CPU, 2 threads per job, 2 jobs on 4 shared cores) | local | space.* final stills (wil-001) | 1620x2880 (1.5x oversize) | 512, adaptive 0.005, OIDN | 937-7116 (median 1935) | final profile on CPU, stills only; 13 shots in 4.3 h; ship_watch (3 characters behind glass) 7116 s alone |
-| (first GPU run blocked: RunPod balance $0) | | | | | | | |
+| 2026-12-02 | RTX 4090 (450 W, driver 595) | secure $0.89/h | all 38 shots of wil-001..003, final profile, 1 frame each | 1620x2880 (1.5x) | 512, adaptive 0.005, OptiX denoise | 5.9-74.2 (space 6-9, ship_watch 19, earth.reef 44, interior.bedroom 34-74) | ~100x the CPU final. Native 60 fps for all 3 = est. 21.5 h (~$19): wil-001 4.1 h, wil-002 6.0 h, wil-003 11.4 h. Finals shipped as stills + 2D moves; per-shot rows in logs/bench.csv |
 
 ## Scout log
 ### 2026-12-02 (first baseline; next scout: 1st Monday of January)
