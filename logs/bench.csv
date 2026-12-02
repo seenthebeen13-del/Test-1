@@ -37,3 +37,39 @@ date,run_id,gpu,cloud,video_id,shot,kind,seconds_per_frame,samples,resolution,de
 2026-12-02,20261202-pc-vjzq2giab6ktzp,NVIDIA GeForce RTX 4090,SECURE,wil-003-awake-72h,10 interior.brain,still,16.5,512,1620x2880,GPU
 2026-12-02,20261202-pc-vjzq2giab6ktzp,NVIDIA GeForce RTX 4090,SECURE,wil-003-awake-72h,11 interior.bedroom,still,74.2,512,1620x2880,GPU
 2026-12-02,20261202-pc-vjzq2giab6ktzp,NVIDIA GeForce RTX 4090,SECURE,wil-003-awake-72h,12 interior.clock,still,29.6,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,1 interior.kitchen,still,32.1,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,2 interior.gauge,still,18.6,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,3 character.lookdev,still,30.3,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,4 character.lookdev,still,31.2,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,5 interior.brain,still,22.4,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,6 interior.gauge,still,14.4,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,7 interior.bedroom,still,115.0,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,8 interior.gauge,still,13.6,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,9 character.lookdev,still,17.2,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,10 interior.clock,still,30.1,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,11 interior.brain,still,15.8,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,12 interior.kitchen,still,22.7,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,13 character.lookdev,still,21.8,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-008-no-water-3-days,14 interior.kitchen,still,21.4,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,1 space_earth.sun_earth,still,13.0,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,2 character.lookdev,still,33.5,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,3 space_earth.sun_earth,still,11.6,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,4 space_earth.sun_earth,still,13.1,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,5 space_earth.sun_earth,still,11.9,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,6 space_earth.earth,still,14.2,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,7 earth.night_sky,still,7.2,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,8 earth.night_coast,still,18.2,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,9 space_earth.earth_moon,still,11.4,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,10 space_earth.sun_earth,still,6.5,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,11 space_earth.sun_earth,still,18.0,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,12 space_earth.earth,still,17.9,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,13 space_earth.sun_earth,still,13.0,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,14 character.lookdev,still,50.1,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,15 space_earth.sun_earth,still,12.0,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,"3 space_earth.sun_earth (re-render, solo)",still,7.4,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,"4 space_earth.sun_earth (re-render, solo)",still,7.6,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,"5 space_earth.sun_earth (re-render, solo)",still,6.6,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,"9 space_earth.earth_moon (re-render, solo)",still,6.3,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,"10 space_earth.sun_earth (re-render, solo)",still,6.6,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,"11 space_earth.sun_earth (re-render, solo)",still,8.8,512,1620x2880,GPU
+2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,"13 space_earth.sun_earth (re-render, solo)",still,7.4,512,1620x2880,GPU

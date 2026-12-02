@@ -541,9 +541,15 @@ def _tilt_marks(ctx, tilt, axis_len):
 
 
 # ------------------------------------------------------------------ scene: earth_moon
-def earth_moon(ctx, bulge=False, axis=False, orbit_ring=False, recede=False):
+def earth_moon(ctx, bulge=False, axis=False, orbit_ring=False, recede=False, dark=False):
     _world_stars(ctx)
-    _sun_lamp(ctx, strength=5.2)
+    lamp = _sun_lamp(ctx, strength=5.2)
+    if dark:
+        # sunlight gone: Earth and Moon only show as faint rim-lit silhouettes
+        lamp.data.energy = 0.0
+        rim = bpy.data.objects.get("rim_sun")
+        if rim is not None:
+            rim.data.energy = 1.4
     tilt = 23.4
     rE, rM = 1.6, 0.6
     ec = Vector((0.0, 0.0, -0.9))
@@ -559,6 +565,11 @@ def earth_moon(ctx, bulge=False, axis=False, orbit_ring=False, recede=False):
 
     mp0 = moon_pos(Rorb, a_m)
     E = _earth(ctx, tuple(ec), rE, tilt, "normal", lon=-40.0, xt=9.0, axis=axis, axis_len=1.38, seed=0.0)
+    if dark:
+        for nm in ("atmo", "atmo_inner"):
+            o = bpy.data.objects.get(nm)
+            if o is not None:
+                o.hide_render = True
     moon = B.sphere("moon", tuple(mp0), rM, moon_material(seed=1.3, rad=rM), segs=128, rings=64)
     moon.rotation_euler = (R(80), 0, R(-35))
     if orbit_ring:
@@ -705,6 +716,10 @@ def sun_earth(ctx, sun="on", view="wide", wave=False, orbit_ring=False, path=Non
     wave: light / gravity wavefronts as rings in the orbital plane; with sun off they are the last light still in
           flight, behind a cool 'darkness front' bubble that has not reached Earth yet (Earth stays lit).
     orbit_ring: Earth's orbit.  path: straight-line tangent from Earth (default: on when sun off, no wave, orbit)."""
+    if sun is True or sun is None:          # YAML 1.1 reads `on`/`off` as booleans
+        sun = "on"
+    elif sun is False:
+        sun = "off"
     if path is None:
         path = sun == "off" and orbit_ring and not wave
     _world_stars(ctx)

@@ -1664,6 +1664,8 @@ def kitchen(ctx, power="on", glass="full"):
     """Close-up of a glass of water on a kitchen counter; faucet, lemons and a bright window soft behind it.
     power: on (daylight + warm key) | off (night, moonlight only).  glass: full | half | empty."""
     rng = ctx.rng
+    if power is True or power is False:     # YAML 1.1 reads `on`/`off` as booleans
+        power = "on" if power else "off"
     on = power != "off"
     if on:
         B.world_sky(sun_elev=32.0, sun_rot=160.0, strength=0.22, sun_disc=False)

@@ -39,7 +39,7 @@ lines:
   - text: "The Moon goes dark too. It only reflects."
     warn: "The Moon shines by reflected sunlight | NASA Moon facts"
     checked: true
-    shot: {scene: space_earth.earth_moon, params: {orbit_ring: true}, move: drift_down}
+    shot: {scene: space_earth.earth_moon, params: {orbit_ring: true, dark: true}, move: drift_down}
   - text: "Without gravity, Earth coasts in a straight line."
     warn: "Without the Sun's gravity Earth would move in a straight line at its orbital speed | Newton's first law"
     checked: true
