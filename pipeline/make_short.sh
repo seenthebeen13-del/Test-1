@@ -18,6 +18,7 @@ for i in $(seq 1 "$N"); do
   xvfb-run -a -s "-screen 0 1920x1080x24" blender -b --factory-startup -P "$HERE/blender/render_still.py" -- "$SPEC" "$i" "$WORK/stills/s$i.png" 2>&1 \
     | grep -E "RENDER_OK|rror:" | grep -v "^WARN" || true
 done
+[ -n "${STILLS_ONLY:-}" ] && { echo "== stills only: $WORK/stills"; exit 0; }
 ARGS=("$SPEC" "$WORK/voice"); [ -n "$PROVIDER" ] && ARGS+=(--provider "$PROVIDER"); [ -n "$FILES" ] && ARGS+=(--files-dir "$FILES")
 python3 "$HERE/voice.py" "${ARGS[@]}"
 python3 "$HERE/assemble.py" "$SPEC" "$WORK/stills" "$WORK/voice" "$OUT_DIR/$ID.mp4"
