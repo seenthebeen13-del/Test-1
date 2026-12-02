@@ -808,10 +808,21 @@ def bedroom(ctx, time="night", clock=None, max="awake_bed", warp=0.0, mood="norm
         mx = _max(ctx, outfit="pajamas", expr="tired" if max == "awake_bed" else "asleep", pose="lie", look=(0, 0),
                   loc=(BX, 2.0, bed["top"]), rot_z=0.0)
         mx["root"].location = (BX, 2.60, bed["top"])
+    if view == "bedside" and ns.get("clock"):
+        _bedside_clock(ctx, ns)
     _bedroom_lights(ctx, time, mood, warp, ns, bed, mx is not None, max, shadow_figure, view)
+    if view == "bedside":
+        _bedside_extras(ctx)
     if mood == "hallucination":
         _halluc_fx(ctx, warp)
     # camera
+    if view == "bedside":
+        pos, tgt, lens = (1.62, 3.28, 0.84), (0.15, 3.27, 0.75), 28
+        cam, t = B.camera(pos, tgt, lens, fstop=2.0, focus=(0.15, 3.23, 0.86))
+        subject, ms = (0.15, 3.27, 0.8), 0.9
+        gl = {"kind": "Bloom", "strength": 0.55, "threshold": 0.9, "size": 0.7}
+        return {"camera": cam, "target": t, "subject": subject, "move_scale": ms, "glare": gl,
+                "jitter_scale": 0.12, "light_jitter_scale": 0.0, "exposure": 0.0}
     if view == "door":
         pos, tgt, lens = (BX + 0.0, 2.85, 1.18), (0.35, Y0, 1.05), 30
         cam, t = B.camera(pos, tgt, lens, fstop=2.8, focus=(0.35, Y0 - 1.0, 1.05))
@@ -830,6 +841,28 @@ def bedroom(ctx, time="night", clock=None, max="awake_bed", warp=0.0, mood="norm
         expo = -0.5
     return {"camera": cam, "target": t, "subject": subject, "move_scale": ms, "glare": gl,
             "jitter_scale": 0.5 if view == "wide" else 0.15, "light_jitter_scale": 0.0, "exposure": expo}
+
+
+def _bedside_clock(ctx, ns):
+    """Lift the clock on a book stack and turn it to face the bedside camera (+X)."""
+    ck = ns["clock"]
+    cx, cy, cz = ck["front"][0], ck["front"][1], ns["top"]
+    _box("bs_plinth", (cx + 0.02, cy + 0.0, ns["top"] + 0.04), (0.10, 0.24, 0.08), B.pbr("bs_plinth", "#3A2A20", rough=0.5), bevel=0.004)
+    piv = B.empty("bs_clock_pivot", (cx, cy + 0.04, ns["top"]))
+    for o in list(bpy.data.objects):
+        if o.name.startswith("clock_") and o.parent is None and o.type != 'LIGHT':
+            B.parent(o, piv)
+    piv.location = (cx, cy + 0.04, ns["top"] + 0.08)
+    piv.rotation_euler = (0, 0, R(90))
+    ck["front"] = (cx, cy, cz + 0.08 + ck["H"] / 2)
+
+
+def _bedside_extras(ctx):
+    """Cool light on Max's face + fairy-light bokeh strand on the far wall for the bedside view."""
+    B.area("face_cool", (1.05, 2.95, 1.05), (0.15, 3.25, 0.78), 18, "#9BD6FF", 0.35, 'RECTANGLE')
+    bk = [B.emit("bs_bokeh%d" % i, c, 45.0) for i, c in enumerate(("#FFC47A", "#FFB35A", "#9BD6FF"))]
+    for i in range(18):
+        B.sphere("bs_bk", (X0 + 0.04, ctx.rng.uniform(1.8, 3.5), ctx.rng.uniform(0.9, 1.9)), 0.014, bk[i % 3], segs=10, rings=6)
 
 
 def _place_lying(mx, head_tgt):

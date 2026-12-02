@@ -328,7 +328,7 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
     low = tide == "low"
     slope = 0.055
     shore_y = 36.0 if low else 5.0          # waterline (z=0 sea level at this y)
-    hw_y = 5.0                               # old high-water mark
+    hw_y = 22.0 if low else 5.0                               # old high-water mark
     cam_y = -6.5
     hmf = lambda y: (shore_y - y) * slope
     # ---- sky / moon
@@ -354,7 +354,7 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
     def sand_h(x, y):
         h = hmf(y)
         # beach profile: steeper berm near the old high-water line, dunes behind, gentle flat out to sea
-        h += 0.10 * math.exp(-((y - hw_y) / 0.9) ** 2) if low else 0.0
+        h += 0.04 * math.exp(-((y - hw_y) / 0.9) ** 2) if low else 0.0
         h += _fbm(x * 0.35, y * 0.35, 3.1, 4) * 0.28
         h += _fbm(x * 2.2, y * 0.9, 7.7, 3) * 0.045          # ripples
         if y < -9:
@@ -401,7 +401,7 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
     # headlands (dark silhouettes)
     _headlands(ctx, shore_y)
     if low:
-        _low_tide_props(ctx, sand_h, hw_y)
+        _low_tide_props(ctx, sand_h, hw_y, shore_y)
     # ---- lights
     if moon:
         ms = B.sun("moonlight", (0, 0, 0), 3.2, "#B8D0FF", 2.6)
@@ -470,14 +470,14 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
             B.area("max_key", (-3.0, -3.2, mxz + 2.6), (loc[0], loc[1], mxz + 1.0), 38, ctx.col("fill", "#5A7CC0"), 3.0)
     # ambient (starlight) fill from above, cool, low
     amb = {"look_up": 520, "flashlight": 330, "none": 560}.get(max, 300) * (0.85 if moon else 1.0)
-    sk_l = B.sun("starlight", (0, 0, 0), ({"look_up": 0.42, "flashlight": 0.22, "none": 0.5}.get(max, 0.4) * (1.0 if moon else 0.9)) * (1.5 if low else 1.0),
+    sk_l = B.sun("starlight", (0, 0, 0), ({"look_up": 0.42, "flashlight": 0.22, "none": 0.5}.get(max, 0.4) * (1.0 if moon else 0.9)) * (2.2 if low else 1.0),
                  "#7A96D8", 45.0)
     sk_l.rotation_euler = Vector((-0.25, -0.5, 0.85)).normalized().to_track_quat('Z', 'Y').to_euler()
     cam, tgt = B.camera(tuple(cam_pos), (0.0, 60.0, cam_pos.z + 60.0 * 0.051), lens=35)
     if low:
-        cam.location = (0.0, -4.0, hmf(-4.0) + 1.2)
-        tgt.location = (0.0, 60.0, cam.location.z + 3.4)
-    exposure = 0.0 if moon else (0.5 if low else 0.5)
+        cam.location = (0.0, -4.0, hmf(-4.0) + 2.6)
+        tgt.location = (0.0, 60.0, cam.location.z + 3.3)
+    exposure = 0.0 if moon else (1.0 if low else 0.5)
     if max == "flashlight":
         exposure = 0.9
     return {"camera": cam, "target": tgt, "subject": subject, "move_scale": 4.5,
@@ -550,7 +550,7 @@ def _flashlight(ctx, loc, rz, ground_z, mxres):
 
 
 # ------------------------------------------------------------------ headlands
-def _low_tide_props(ctx, sand_h, hw_y):
+def _low_tide_props(ctx, sand_h, hw_y, shore_y):
     """Stranded rowing boat, exposed pier posts with barnacle band, seaweed + shell line at the old high-water mark."""
     rng = ctx.rng
     # --- rowing boat
@@ -562,14 +562,14 @@ def _low_tide_props(ctx, sand_h, hw_y):
         if abs(v.co.x) > 1.0:
             v.co.z += (abs(v.co.x) - 1.0) * 0.45      # raised bow / stern
     plank = B.pbr("boat_wood", "#5A3A22", rough=0.7, bump=0.5, bump_scale=30, color_var=0.3)
-    bx, by = 1.3, 13.0
+    bx, by = 1.2, 31.0
     bz = sand_h(bx, by)
     boat = _bm_object("boat", bm, plank, loc=(bx, by, bz + 0.12))
     sol = boat.modifiers.new("solid", 'SOLIDIFY')
     sol.thickness = 0.05
     sol.offset = -1.0
     boat.rotation_euler = (R(7), R(-5), R(28))
-    boat.scale = (1.45, 1.45, 1.45)
+    boat.scale = (2.4, 2.4, 2.4)
     paint = B.pbr("boat_paint", "#2A6F9A", rough=0.5, bump=0.1)
     rim = B.torus("boat_rim", (bx, by, bz + 0.12), 1.0, 0.025, paint, maj_seg=64, min_seg=8)
     rim.scale = (1.35, 0.62, 1.0)
@@ -585,29 +585,40 @@ def _low_tide_props(ctx, sand_h, hw_y):
     # --- pier posts (exposed, barnacle band)
     post = _post_material()
     for i in range(5):
-        px, py = -2.6 + rng.uniform(-0.1, 0.1), 15.0 + i * 3.6
+        px, py = -3.2 + rng.uniform(-0.1, 0.1), 30.0 + i * 2.2
         pz = sand_h(px, py)
         h = 3.2 - i * 0.15
-        pst = B.cylinder(f"post{i}", (px, py, pz + h / 2 - 0.2), r=0.17, depth=h, m=post, verts=16)
+        pst = B.cylinder(f"post{i}", (px, py, pz + h * 0.75 - 0.3), r=0.3, depth=h * 1.5, m=post, verts=16)
         pst.scale = (1.0, 1.0, 1.0)
-    beam = B.cube("pier_beam", (-2.6, 15.0 + 7.2, sand_h(-2.6, 22.2) + 2.75), (0.25, 15.0, 0.22), B.pbr("beam", "#3A2A1C", rough=0.8, bump=0.4))
+    beam = B.cube("pier_beam", (-3.2, 34.0, sand_h(-3.2, 34.0) + 3.9), (0.4, 11.0, 0.3), B.pbr("beam", "#3A2A1C", rough=0.8, bump=0.4))
     beam.rotation_euler = (R(0), R(0), R(0))
     # --- seaweed + shells along the high-water mark
     weed = B.pbr("seaweed", "#1D2A1A", rough=0.6, bump=0.5, bump_scale=60)
     shell = B.pbr("shell", "#D8CDB8", rough=0.35, bump=0.2, coat=0.3)
     for i in range(70):
-        x = rng.uniform(-9, 9)
+        x = rng.uniform(-14, 14)
         y = hw_y + rng.uniform(-0.45, 0.45)
         z = sand_h(x, y)
         if i % 3:
-            o = B.ico(f"weed{i}", (x, y, z + 0.03), rng.uniform(0.08, 0.22), weed, subdiv=2)
+            o = B.ico(f"weed{i}", (x, y, z + 0.03), rng.uniform(0.2, 0.5), weed, subdiv=2)
             o.scale = (rng.uniform(1.0, 2.6), rng.uniform(0.5, 1.2), 0.22)
             o.rotation_euler = (0, 0, rng.uniform(0, 3.14))
         else:
-            o = B.ico(f"shell{i}", (x, y, z + 0.02), rng.uniform(0.03, 0.07), shell, subdiv=2)
+            o = B.ico(f"shell{i}", (x, y, z + 0.02), rng.uniform(0.07, 0.14), shell, subdiv=2)
             o.scale = (1.0, 0.8, 0.45)
     # cool fill so props read on a phone
-    B.area("prop_fill", (0.0, 3.0, 5.5), (0.0, 15.0, 0.5), 1400, "#7F9CD8", 8.0)
+    B.area("prop_fill", (0.0, 8.0, 6.5), (0.0, 26.0, 0.5), 2600, "#7F9CD8", 10.0)
+    # motivated light: a small town on the far shore (warm lights) + its low warm glow raking the wet sand
+    town = B.emit("town_lights", "#FFB45E", 60.0)
+    for i in range(70):
+        cl = rng.choice([-150, 40, 150, 230])
+        x = cl + rng.gauss(0, 35)
+        y = shore_y + 460 + rng.uniform(-12, 12)
+        z = rng.uniform(1.0, 9.0)
+        o = B.sphere(f"tl{i}", (x, y, z), rng.uniform(0.7, 1.4), town, segs=8, rings=4)
+        o.visible_shadow = False
+    glow = B.sun("town_glow", (0, 0, 0), 1.6, "#FF9A50", 6.0)
+    glow.rotation_euler = _moon_dir(24.0, 4.0).to_track_quat('Z', 'Y').to_euler()
 
 
 def _post_material():

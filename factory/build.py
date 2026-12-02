@@ -8,6 +8,7 @@
 --repackage  only redo cover.jpg + metadata.json from an existing render
 --recompose  redo compose + QA + package from cached renders and mix (caption/edit changes)
 --retime     re-align caption word timings to the narration (faster-whisper), then recompose
+--rerender-lines 1,4  re-render only those lines' shots (current scene code), swap into the timeline, recompose
 --quick    tiny 8-spp renders at 1/4 size: tests the whole pipeline in minutes (never for review)
 
 Steps (factory/CONTRACTS.md): validate script -> pick hook (deterministic) -> TTS per line -> timeline ->
@@ -253,6 +254,36 @@ def recompose(script_path, out=None):
     repackage(script_path, out)
 
 
+def rerender_lines(script_path, line_nums, profile="draft", out=None, cpu=False):
+    """Re-render only the given (1-based) lines' shots with the current scene code + script params, swap them into
+    the existing timeline (same timing, same 2D moves) and recompose. For targeted fixes without a full rebuild."""
+    s = S.load(script_path)
+    cfg = C.load(s["channel"])
+    out = out or C.path("out", s["channel"], s["id"])
+    p = os.path.join(out, "timeline.json")
+    tl = json.load(open(p))
+    best, _ = S.pick_hook(s)
+    lines = S.apply_hook(s, best["index"])
+    style = C.video_style(cfg, s["id"])
+    prof = copy.deepcopy(cfg["render"]["profiles"][profile])
+    if cpu and prof.get("denoiser") == "OPTIX":
+        prof["denoiser"] = "OPENIMAGEDENOISE"
+    if cpu:
+        prof["device"] = "CPU"
+    for k in line_nums:
+        i = k - 1
+        sh = lines[i]["shot"]
+        job = {"scene": sh["scene"], "params": sh.get("params", {}), "style": style,
+               "seed": C.seed_for(style["seed"], s["id"], i, sh["scene"]), "profile": prof,
+               "width": tl["width"], "height": tl["height"], "fps": tl["fps"], "frames": 1, "move": None,
+               "quality": "final" if profile == "final" else "draft", "threads": 0}
+        r = RN.render_shot(job, force=True, log=log)
+        tl["shots"][i].update(kind=r["kind"], src=r["src"], nframes=r["nframes"], scene=sh["scene"])
+        log(f"  line {k}: re-rendered {sh['scene']} {sh.get('params')}")
+    json.dump(tl, open(p, "w"), indent=1)
+    recompose(script_path, out)
+
+
 def retime(script_path, out=None):
     """Re-align caption word timings of an existing video to its narration, then recompose."""
     s = S.load(script_path)
@@ -279,6 +310,9 @@ def main():
         recompose(a[0], opt("--out")); return
     if "--retime" in a:
         retime(a[0], opt("--out")); return
+    if "--rerender-lines" in a:
+        rerender_lines(a[0], [int(x) for x in opt("--rerender-lines").split(",")], opt("--profile", "draft"),
+                       opt("--out"), cpu="--cpu" in a); return
     build(a[0], profile=opt("--profile", "draft"), out=opt("--out"), cpu="--cpu" in a, stills="--stills" in a,
           parallel=int(opt("--parallel", 0)) or None, force_render="--force-render" in a, quick="--quick" in a)
 

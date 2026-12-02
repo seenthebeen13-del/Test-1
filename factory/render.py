@@ -4,29 +4,51 @@ Cache key = hash(scene + params + style + profile + size + frames + move + seed 
 render is reused whenever nothing that affects its pixels changed, and redone when the scene code changes.
 """
 import concurrent.futures as cf
-import glob, hashlib, json, os, subprocess, sys, time
+import glob, hashlib, json, os, re, subprocess, sys, time
 
 from factory import config as C
 
-_CODE_VER = None
+_DEP_CACHE = {}
 
 
-def code_version():
-    global _CODE_VER
-    if _CODE_VER is None:
+def _scene_deps(module):
+    """The scene module plus every factory.scenes module it imports (transitively)."""
+    seen, todo = set(), [module]
+    while todo:
+        m = todo.pop()
+        if m in seen:
+            continue
+        f = C.path("factory", "scenes", m + ".py")
+        if not os.path.exists(f):
+            continue
+        seen.add(m)
+        src = open(f).read()
+        todo += re.findall(r"from factory\.scenes(?:\.| import )(\w+)", src)
+        todo += re.findall(r"from \.(\w+) import", src)
+        todo += re.findall(r"import factory\.scenes\.(\w+)", src)
+        todo += re.findall(r"import_module\(\s*[\"']factory\.scenes\.(\w+)", src)
+    return sorted(seen)
+
+
+def code_version(scene="test_scene.x"):
+    """Hash of the code that can change this shot's pixels: its scene module (+ imported scene modules),
+    base.py and blender_job.py. Editing an unrelated scene module no longer invalidates the cache."""
+    module = scene.split(".")[0]
+    if module not in _DEP_CACHE:
         hsh = hashlib.sha1()
-        files = sorted(glob.glob(C.path("factory", "scenes", "*.py"))) + [C.path("factory", "blender_job.py")]
-        for f in files:
+        files = [C.path("factory", "scenes", m + ".py") for m in _scene_deps(module)]
+        files += [C.path("factory", "scenes", "base.py"), C.path("factory", "blender_job.py")]
+        for f in sorted(set(files)):
             hsh.update(os.path.basename(f).encode())
             hsh.update(open(f, "rb").read())
-        _CODE_VER = hsh.hexdigest()[:12]
-    return _CODE_VER
+        _DEP_CACHE[module] = hsh.hexdigest()[:12]
+    return _DEP_CACHE[module]
 
 
 def shot_key(job):
     st = job.get("style", {})
     return C.h(job["scene"], job.get("params", {}), st.get("palette"), st.get("lighting"), job["profile"],
-               job["width"], job["height"], job["frames"], job.get("move"), job["seed"], code_version(), n=20)
+               job["width"], job["height"], job["frames"], job.get("move"), job["seed"], code_version(job["scene"]), n=20)
 
 
 def cache_dir(job):
