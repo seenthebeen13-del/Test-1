@@ -40,7 +40,7 @@ Composio (owner's preferred connector platform).
 |---|---|---|---|---|---|---|---|
 | 2026-12-02 | none (CPU, 2 threads, shared) | local | preview, all scene families | 360x640 | 24 | 15-56 | look-dev previews by the scene builders |
 | 2026-12-02 | none (CPU, 2 of 4 cores, shared) | local | interior.bedroom / clock (draft stills) | 1080x1920 | 24 | ~300-500 | draft profile, while 2-3 other renders shared the CPU |
-| 2026-12-02 | none (CPU, 2 threads per job, 2 jobs on 4 shared cores) | local | space.* final stills (wil-001) | 1620x2880 (1.5x oversize) | 512, adaptive 0.005, OIDN | 937-3023 (median ~1770) | final profile on CPU, stills only; ~4 h for 13 shots |
+| 2026-12-02 | none (CPU, 2 threads per job, 2 jobs on 4 shared cores) | local | space.* final stills (wil-001) | 1620x2880 (1.5x oversize) | 512, adaptive 0.005, OIDN | 937-7116 (median 1935) | final profile on CPU, stills only; 13 shots in 4.3 h; ship_watch (3 characters behind glass) 7116 s alone |
 | (first GPU run blocked: RunPod balance $0) | | | | | | | |
 
 ## Scout log

@@ -34,7 +34,7 @@
 | Test video 1: What If You Stayed Awake for 72 Hours? | `out/what-if-lab/wil-003-awake-72h/` | draft profile, QA PASS |
 | Test video 2 (flagship): What If You Fell Into a Black Hole? | `out/what-if-lab/wil-001-black-hole/` | draft profile, QA PASS |
 | Test video 3: What If the Moon Disappeared Tonight? | `out/what-if-lab/wil-002-moon-gone/` | draft profile, QA PASS |
-| Flagship at final-profile quality on CPU (stills + eased moves) | `out/what-if-lab/wil-001-black-hole-final-cpu/` | see the end of this file |
+| Flagship at final-profile quality on CPU (stills + eased moves) | `out/what-if-lab/wil-001-black-hole-final-cpu/` | QA PASS (details at the end of this file) |
 | Draft vs final render quality, same shots side by side | `out/what-if-lab/compare/wil-001_draft_vs_final.jpg` | made |
 | Batch 2 scripts (7) | `what-if/batch2_scripts.md` | drafted for your review |
 
@@ -85,3 +85,16 @@ GitHub: everything is pushed to branch `claude/confident-ramanujan-dxnud0` (no P
 - Label badges overlap Max's hair in the sleep video's close-ups (readable, but busy).
 - Max: faint dark rings around the eyes, and mitten hands at full-body distance.
 - Audio was verified by measurement only (loudness, peaks, clicks), not by ear. Please listen to the voice and music.
+
+## Flagship at final-profile quality (finished Dec 2, 15:44 UTC)
+`out/what-if-lab/wil-001-black-hole-final-cpu/` uses the same edit, voice and music as the draft. Every shot was
+rendered with the final settings (512 samples, 1.5x oversize at 1620x2880, 12 bounces, AgX Punchy, OIDN) on this
+container's CPU, as stills with eased 2D moves.
+- **Time:** 13 shots in 4.3 h, two at a time. Each shot took 16-119 min; the ship-window shot (three characters
+  behind glass) took 2 h on its own.
+- **QA:** PASS, 16/16. The first QA run failed on the new caption check, because that build had loaded the
+  caption code at 11:21, before the collision fix (401 overlapping word pairs). The check worked as intended.
+  Re-syncing the captions to the voice and re-editing fixed it (0 overlaps).
+- **Versus the draft:** cleaner fine detail and textures, but the difference is small at phone size (see
+  `out/what-if-lab/compare/wil-001_draft_vs_final.jpg`). Only the GPU finals add native 3D camera motion in every
+  shot plus motion blur. That needs RunPod funds.
