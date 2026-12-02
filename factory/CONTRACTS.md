@@ -109,4 +109,5 @@ Worker: claim = atomic rename pending → running (adds host + started), then do
 range), CRF 18, GOP 30 (`-g 30 -keyint_min 30 -sc_threshold 0`), preset slow, `+faststart`, AAC 48 kHz 320k.
 QA fails on: wrong size/fps/codec/profile/pix_fmt/colour tags, |frames - duration*60| > 1, no audio, audio not
 48 kHz AAC, integrated loudness outside -14 ± 1 LUFS, true peak > -1.0 dBTP, blackdetect hit (> 0.1 s), freeze >
-1.0 s, duplicate frames > 0.5 %.
+1.0 s, duplicate frames > 0.5 % (max pixel diff <= 2), a caption box outside the safe zone (top 15 %, bottom
+30 %, 8 % side margins), or two caption words of one row touching in any frame (layout replayed per frame).

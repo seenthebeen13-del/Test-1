@@ -59,6 +59,32 @@ def _exact_duplicates(mp4, w=270, h=480, tol=2):
     p.wait()
     return dups, n
 
+def _caption_overlaps(timeline, cfg, W, H, fps=60):
+    """Replay the caption layout for every frame (no drawing) and measure the outline gap between words of the
+    same row. Returns (overlapping word pairs, tightest gap in px). Catches a pop that runs into its neighbour."""
+    from .captions import CaptionRenderer
+
+    class _Null:
+        def paste(self, *a, **k):
+            pass
+    cr = CaptionRenderer(cfg, timeline["palette"], W, H)
+    frame = []
+    cr._record = lambda key, kind, line, text, box: frame.append(box) if kind == "word" else None
+    bad, tight = 0, float("inf")
+    for i, ln in enumerate(timeline.get("lines", [])):
+        for f in range(int(ln["start"] * fps), int(ln["end"] * fps)):
+            frame.clear()
+            cr.draw(_Null(), f / fps, i, ln)
+            for a, A in enumerate(frame):
+                for B in frame[a + 1:]:
+                    if min(A[3], B[3]) - max(A[1], B[1]) < 0.5 * min(A[3] - A[1], B[3] - B[1]):
+                        continue                                    # different rows
+                    gap = max(A[0] - B[2], B[0] - A[2])
+                    tight = min(tight, gap)
+                    bad += gap < 0
+    return bad, tight
+
+
 def run(mp4, timeline, cfg, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     if isinstance(timeline, str):
@@ -140,6 +166,13 @@ def run(mp4, timeline, cfg, out_dir):
         rows.append(_row("caption safe zone", not bad,
                          f"{len(cb['boxes'])} boxes, {len(bad)} outside" + (f" e.g. {bad[0]}" if bad else ""),
                          f"y {top:.0f}-{bot:.0f}, x {mx:.0f}-{W - mx:.0f}"))
+    if timeline.get("lines") and timeline.get("palette"):
+        try:
+            nov, tight = _caption_overlaps(timeline, cfg, W, H, int(round(float(timeline.get("fps", 60)))))
+            rows.append(_row("caption words never touch", nov == 0,
+                             f"{nov} overlapping word pairs, tightest gap {tight:.1f} px", "0 overlaps (every frame)"))
+        except Exception as e:                                      # noqa: BLE001 - report, never crash QA
+            rows.append(_row("caption words never touch", False, f"check error: {type(e).__name__}: {e}"))
 
     sheet = _contact_sheet(mp4, vdur, os.path.join(out_dir, "contact_sheet.jpg"))
     rep = {"pass": all(r["pass"] for r in rows), "checks": rows, "contact_sheet": sheet, "mp4": os.path.abspath(mp4)}
