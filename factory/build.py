@@ -6,6 +6,7 @@
 --cpu      run the chosen profile on CPU (OptiX -> OpenImageDenoise)
 --stills   render every shot as a still + 2D move (the draft path), even with the final profile
 --repackage  only redo cover.jpg + metadata.json from an existing render
+--recompose  redo compose + QA + package from cached renders and mix (caption/edit changes)
 --quick    tiny 8-spp renders at 1/4 size: tests the whole pipeline in minutes (never for review)
 
 Steps (factory/CONTRACTS.md): validate script -> pick hook (deterministic) -> TTS per line -> timeline ->
@@ -227,6 +228,19 @@ def repackage(script_path, out=None):
     log(f"repackaged {s['id']} -> {out}")
 
 
+def recompose(script_path, out=None):
+    """Re-run compose + QA + package from the cached renders, timeline and mix (after an edit/caption change)."""
+    from factory import compose, qa
+    s = S.load(script_path)
+    cfg = C.load(s["channel"])
+    out = out or C.path("out", s["channel"], s["id"])
+    tl = json.load(open(os.path.join(out, "timeline.json")))
+    compose.render(tl, os.path.join(out, "mix.wav"), os.path.join(out, "video.mp4"), cfg)
+    q = qa.run(os.path.join(out, "video.mp4"), tl, cfg, out)
+    log(f"recomposed {s['id']}: QA {'PASS' if q.get('pass', q.get('ok')) else 'FAIL'}")
+    repackage(script_path, out)
+
+
 def main():
     a = sys.argv[1:]
     if not a:
@@ -234,6 +248,8 @@ def main():
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     if "--repackage" in a:
         repackage(a[0], opt("--out")); return
+    if "--recompose" in a:
+        recompose(a[0], opt("--out")); return
     build(a[0], profile=opt("--profile", "draft"), out=opt("--out"), cpu="--cpu" in a, stills="--stills" in a,
           parallel=int(opt("--parallel", 0)) or None, force_render="--force-render" in a, quick="--quick" in a)
 

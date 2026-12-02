@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from . import config
 
 NUM_WORDS = {
-    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+    "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
     "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
     "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand",
     "million", "billion", "trillion", "half", "third", "quarter", "double", "triple", "zero",
@@ -79,48 +79,61 @@ def _rows_fit(widths, space, max_w):
     return False
 
 
+# words that lead into the next one: never end a caption group on them ("YOUR | FEET", "BLACK | HOLE")
+NO_BREAK_AFTER = {
+    "a", "an", "the", "your", "my", "his", "her", "their", "our", "its", "this", "that", "these", "those",
+    "which", "what", "whose", "of", "to", "in", "into", "onto", "on", "at", "for", "with", "by", "from", "as",
+    "and", "or", "but", "so", "than", "then", "if", "when", "why", "how", "do", "does", "did", "is", "are",
+    "was", "were", "be", "will", "would", "could", "can", "should", "you", "you're", "you'd", "you'll", "it",
+    "not", "no", "every", "each", "very", "more", "most", "too", "just", "black", "small", "giant", "tiny",
+    "big", "only", "real", "long", "even", "single", "about",
+}
+SIZE_COST = {1: 6.0, 2: 0.7, 3: 0.0, 4: 0.5}
+
+
 def chunks(words, font, max_w, min_n=2, pref=3, max_n=4):
-    """Group word dicts into on-screen chunks (2-4, prefer 3), break after punctuation, no orphans."""
+    """Split a line into on-screen groups of 2-4 words (prefer 3) with the lowest total cost:
+    breaks at punctuation are rewarded, breaks after lead-in words (NO_BREAK_AFTER, numbers) are penalised,
+    punctuation inside a group is penalised, and every group must fit in <= 2 rows of max_w."""
     if not words:
         return []
     space = font.getlength(" ") * 1.3
     wd = [font.getlength(w["w"].upper()) for w in words]
     n = len(words)
-    groups, cur = [], []
-    for i, w in enumerate(words):
-        cur.append(i)
-        nxt = i + 1 < n
-        close = False
-        if not nxt:
-            close = True
-        elif w["w"][-1] in END_PUNCT and len(cur) >= min_n:
-            close = True
-        elif len(cur) >= pref or len(cur) >= max_n:
-            close = True
-        elif not _rows_fit([wd[j] for j in cur + [i + 1]], space, max_w):
-            close = True
-        if close:
-            groups.append(cur)
-            cur = []
-    # orphan repair
-    k = 0
-    while k < len(groups):
-        g = groups[k]
-        if len(g) == 1 and n > 1:
-            prev = groups[k - 1] if k > 0 else None
-            nxt = groups[k + 1] if k + 1 < len(groups) else None
-            if prev is not None and len(prev) < max_n and _rows_fit([wd[j] for j in prev + g], space, max_w):
-                prev.extend(g)
-                groups.pop(k)
+
+    def core(i):
+        return re.sub(r"[^a-z0-9']", "", words[i]["w"].lower())
+
+    def break_cost(i):          # cost of ending a group after word i (i < n - 1)
+        w = words[i]["w"]
+        if w[-1] in END_PUNCT:
+            return -1.5
+        c = 0.0
+        if core(i) in NO_BREAK_AFTER or _is_num(w):
+            c += 3.0
+        return c
+
+    INF = float("inf")
+    best = [INF] * (n + 1)
+    back = [0] * (n + 1)
+    best[0] = 0.0
+    for i in range(1, n + 1):
+        for size in range(1, min(max_n, i) + 1):
+            j = i - size
+            if best[j] == INF or not _rows_fit(wd[j:i], space, max_w):
                 continue
-            if nxt is not None and len(nxt) < max_n and _rows_fit([wd[j] for j in g + nxt], space, max_w):
-                nxt[:0] = g
-                groups.pop(k)
-                continue
-            if prev is not None and len(prev) >= 3:
-                g.insert(0, prev.pop())
-        k += 1
-    return [[words[j] for j in g] for g in groups]
+            c = best[j] + SIZE_COST.get(size, 9.0)
+            c += sum(1.0 for k in range(j, i - 1) if words[k]["w"][-1] in END_PUNCT)
+            if i < n:
+                c += break_cost(i - 1)
+            if c < best[i]:
+                best[i], back[i] = c, j
+    groups, i = [], n
+    while i > 0:
+        j = back[i]
+        groups.append(words[j:i])
+        i = j
+    return groups[::-1]
 
 
 # ----------------------------------------------------------------------------------------- helpers
