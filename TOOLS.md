@@ -12,7 +12,7 @@ Updated 2026-12-02. Monthly scout (1st Monday) appends an adopt / try / ignore l
 | Loudness | pyloudnorm + 4x oversampled true-peak limiter; verified with ffmpeg ebur128 | | free | -14.0 LUFS / -1.5 dBTP after AAC |
 | Edit / captions | `factory/compose.py` + `captions.py` (Pillow, Inter Display Black) -> ffmpeg pipe | | free | see build reports |
 | Encode | ffmpeg libx264 High, CRF 18, GOP 30, AAC 320k | system | free | |
-| QA | ffprobe + ffmpeg (blackdetect, freezedetect, ebur128, mpdecimate) in `factory/qa.py` | | free | |
+| QA | ffprobe + ffmpeg (blackdetect, freezedetect, ebur128) + exact-duplicate frame check in `factory/qa.py` | | free | ~1 min per video |
 | Caption sync | faster-whisper base.en via `factory/align.py` (HF_HUB_DISABLE_XET=1 in the cloud session) | 1.2.1 | free | ~1.3 s per line on 1 CPU thread, cached |
 | Hook scoring | `factory/hookscore.py` (wraps /yt-script hookscore.py + data/hook_weights.json) | | free | instant |
 | Research | yt-dlp flat listings (public, read-only) + /yt-viral `swipe.py` | 2026.x | free | 45 channels / 1,232 Shorts in ~5 min |
@@ -40,6 +40,7 @@ Composio (owner's preferred connector platform).
 |---|---|---|---|---|---|---|---|
 | 2026-12-02 | none (CPU, 2 threads, shared) | local | preview, all scene families | 360x640 | 24 | 15-56 | look-dev previews by the scene builders |
 | 2026-12-02 | none (CPU, 2 of 4 cores, shared) | local | interior.bedroom / clock (draft stills) | 1080x1920 | 24 | ~300-500 | draft profile, while 2-3 other renders shared the CPU |
+| 2026-12-02 | none (CPU, 2 threads per job, 2 jobs on 4 shared cores) | local | space.* final stills (wil-001) | 1620x2880 (1.5x oversize) | 512, adaptive 0.005, OIDN | 937-3023 (median ~1770) | final profile on CPU, stills only; ~4 h for 13 shots |
 | (first GPU run blocked: RunPod balance $0) | | | | | | | |
 
 ## Scout log

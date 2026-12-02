@@ -166,6 +166,7 @@ class CaptionRenderer:
     POP_T = 0.12
     START_SCALE = 0.65
     FIT = 0.78          # row width as a fraction of W (leaves room for the pop overshoot inside 0.08 W margins)
+    SUSTAIN = 1.04      # scale the spoken word settles at after its pop (draw); gaps reserve this much
 
     def __init__(self, cfg, palette, W, H):
         cap, vid = cfg["captions"], cfg["video"]
@@ -226,24 +227,28 @@ class CaptionRenderer:
 
     # ---- group layout
     def _group_layout(self, gwords):
+        """Font size, word positions and rows for one 2-4 word group. Each gap reserves the settled pop of the
+        wider neighbour (SUSTAIN), so the spoken word never runs into the next one ("ON BORROWED", not "ONBORROWED")."""
+        n = len(gwords)
+        st2 = 2 * self.stroke
         for sz in [int(self.size * k) for k in (1.0, .94, .88, .82, .76, .70, .64, .58, .52)]:
             f = self.font(sz)
-            space = sz * 0.36
+            space = max(sz * 0.36, st2 + sz * 0.16)          # outlines never touch, even at small sizes
             widths = [f.getlength(w["w"].upper()) for w in gwords]
-            st2 = 2 * self.stroke
-            n = len(gwords)
+            gaps = [space + (self.SUSTAIN - 1) / 2 * (max(widths[k], widths[k + 1]) + st2) for k in range(n - 1)]
+
+            def span(a, b):                                    # width of words a..b-1 on one row
+                return sum(widths[a:b]) + sum(gaps[a:b - 1])
             best = None
-            tot = sum(widths) + space * (n - 1)
-            if tot + st2 <= self.max_w:
+            if span(0, n) + st2 <= self.max_w:
                 best = [list(range(n))]
             else:
-                bw = 1e9
+                bw, bk = 1e9, None
                 for k in range(1, n):
-                    a = sum(widths[:k]) + space * (k - 1)
-                    b = sum(widths[k:]) + space * (n - k - 1)
-                    if max(a, b) + st2 < bw:
-                        bw, bk = max(a, b) + st2, k
-                if bw <= self.max_w:
+                    m = max(span(0, k), span(k, n)) + st2
+                    if m < bw:
+                        bw, bk = m, k
+                if bk is not None and bw <= self.max_w:
                     best = [list(range(bk)), list(range(bk, n))]
             if best:
                 break
@@ -252,14 +257,14 @@ class CaptionRenderer:
         capH = sz * 0.73
         items = []
         for ri, row in enumerate(rows):
-            rw = sum(widths[j] for j in row) + space * (len(row) - 1)
-            x = self.W / 2 - rw / 2
+            x = self.W / 2 - span(row[0], row[-1] + 1) / 2
             base = self.cy + (ri - (len(rows) - 1) / 2) * line_h + capH / 2
             for j in row:
-                items.append((j, x, base))
-                x += widths[j] + space
+                items.append((j, x, base, ri))
+                x += widths[j] + (gaps[j] if j < n - 1 else 0)
         items.sort()
-        return sz, [(x, base) for _, x, base in items]
+        return {"size": sz, "pos": [(x, b) for _, x, b, _ in items], "row": [r for *_, r in items],
+                "gaps": gaps, "space": space}
 
     def prepare_line(self, i, line):
         if i in self._groups:
@@ -274,8 +279,7 @@ class CaptionRenderer:
                 w["num"] = _is_num(w["w"])
         groups = []
         for g in chunks(words, self.font(self.size), self.max_w):
-            sz, pos = self._group_layout(g)
-            groups.append({"words": g, "size": sz, "pos": pos, "t0": g[0]["t0"]})
+            groups.append(dict(self._group_layout(g), words=g, t0=g[0]["t0"]))
         for gi, g in enumerate(groups):
             g["t_end"] = groups[gi + 1]["t0"] if gi + 1 < len(groups) else line.get("end", g["words"][-1]["t1"] + 1)
         self._groups[i] = groups
@@ -386,7 +390,13 @@ class CaptionRenderer:
                 if age < 0.07:
                     s = 1.0 + (peak - 1.0) * _eo3(age / 0.07)
                 else:
-                    s = 1.04 + (peak - 1.04) * max(0.0, 1.0 - (age - 0.07) / 0.12)
+                    s = self.SUSTAIN + (peak - self.SUSTAIN) * max(0.0, 1.0 - (age - 0.07) / 0.12)
+                # cap the pop on a side with a same-row neighbour: the reserved gap + half the visible gap
+                vis = g["space"] - 2 * self.stroke
+                allow = [g["gaps"][k] - g["space"] + 0.5 * vis for k, nb in ((wi - 1, wi - 1), (wi, wi + 1))
+                         if 0 <= nb < len(ws) and nb != wi and g["row"][nb] == g["row"][wi]]
+                if allow:
+                    s = min(s, 1.0 + 2.0 * min(allow) / iw)
             s *= gs
             cx = self.W / 2 + (cx - self.W / 2) * gs
             cy = self.cy + (cy - self.cy) * gs

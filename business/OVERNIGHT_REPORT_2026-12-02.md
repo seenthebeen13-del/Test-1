@@ -42,7 +42,8 @@ Each video folder has `video.mp4` (1080x1920, native 60 fps, H.264 High, BT.709,
 and `contact_sheet.jpg`.
 
 ## How it was made
-- **Hooks:** 5 variants per video, picked by the deterministic scorer (sleep 78.9 STRONG, Moon 67.9, black hole 62.8).
+- **Hooks:** 3-5 variants per video, picked by the deterministic scorer (sleep 78.9 STRONG, Moon 64.8 after the
+  fact-check rewrite, black hole 62.8).
 - **Visuals:** Blender 5.3 **Cycles** only. The library has 16 parameterised scene functions (black hole, astronaut fall, Earth, Earth + Moon, night coast, reef, night sky, bedroom, clock, brain, gauge, character close-up and more) and the series character Max
   (16 expressions, hoodie/pajamas/astronaut, spaghettification stretch, redshift tint). The seeded randomizer
   jitters palette, camera and light per video.
@@ -65,6 +66,9 @@ GitHub: everything is pushed to branch `claude/confident-ramanujan-dxnud0` (no P
 - **Captions follow the real voice.** Word timings now come from the narration audio (faster-whisper). Before, the
   estimate lagged by 0.15 s on average (max 0.47 s).
 - **Captions break at natural phrases** ("WHY DO YOUR FEET | DIE BEFORE YOUR HEAD?"). Only real numbers are amber.
+- **Caption words never collide.** A long spoken word used to pop into its neighbour ("ONBORROWED", "SHADOWSMOVE").
+  The layout now reserves room for the pop and caps it. A per-frame check of all three videos found 184-368
+  overlapping word pairs before the fix and 0 after; all three were re-edited and pass QA again.
 - **Sleep hook:** now a bedside close-up with Max wide awake beside the glowing 11:59 (was a wide room).
 - **Moon low tide:** lit by town lights on the far shore, with a stranded boat and a pier (was too dark).
 - **Flagship:** real crew in the ship-window shot; the "4 million Suns" hole now overflows the frame.

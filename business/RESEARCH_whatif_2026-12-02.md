@@ -31,7 +31,9 @@ We take the premises, not the audience: What If Lab stays general-audience (13+)
    clock or number label on screen ("HOUR 24", "4,000,000 SUNS"). That makes it a serialised experiment format:
    episodes connect, comments vote on the next experiment.
 3. Hooks: 5 variants per video, scored deterministically (factory/hookscore.py). Winners: sleep 78.9 (STRONG),
-   Moon 67.9, black hole 62.8.
+   Moon 67.9, black hole 62.8. (Update after the fact-check: the Moon hook became "Tonight, you lose the Moon.
+   Why do your oceans feel it first?", 64.8.)
 4. Packaging (/yt-package, title.py 98-100): titles in the "What If ___?" form, thumbnail text <= 3 words that
    never repeats the title (FEET FIRST, SEASONS GO WILD, DAY 3).
+   (Update after the fact-check: the Moon cover is TIDES HALVED.)
 5. SEO (/yt-seo): every video's first two description lines contain the words of its 3 target queries.
