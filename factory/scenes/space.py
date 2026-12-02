@@ -99,8 +99,8 @@ GIANT = dict(
            (0.86, "#FFD98A"), (1.0, "#FFF6E0")],
     cool="#FFF2D8", photon_col="#FFEBC8", glow="#FFB060")
 SMALL = dict(
-    rin=1.4, rout=4.6, heat_pow=0.95, fall_pow=1.35, base=7.0, beta=0.75, fr=26.0, fa=4.2, omega=2.4,
-    contrast=1.5, beam_pow=3.0, tilt=9.0, ring_k=2.2, ring_w=0.85, ring_gain=1.0, photon=18.0,
+    rin=1.4, rout=4.2, heat_pow=1.25, fall_pow=1.4, base=4.6, beta=0.75, fr=26.0, fa=4.2, omega=2.4,
+    contrast=1.7, beam_pow=3.0, tilt=9.0, ring_k=2.2, ring_w=0.85, ring_gain=1.0, photon=18.0,
     stops=[(0.0, "#000000"), (0.1, "#0A1560"), (0.3, "#1F4FE0"), (0.55, "#4FA8FF"), (0.78, "#B5E4FF"),
            (0.92, "#EAF8FF"), (1.0, "#FFFFFF")],
     cool="#DDF1FF", photon_col="#E4F4FF", glow="#7CB8FF")
@@ -309,6 +309,7 @@ def make_bh(ctx, loc, S, kind="giant", tilt=None, roll=-8.0, cam=None, tag="bh",
         halo.location = Vector(loc) + view * 0.08 * S
     for o in (disk, ring, shadow, halo):
         o.visible_shadow = False
+        o.visible_diffuse = False      # lighting on characters comes from our explicit area lights (clean, no fireflies)
     return dict(halo=halo, P=P, shadow=shadow, disk=disk, ring=ring, loc=Vector(loc), S=S, kind=kind)
 
 
@@ -405,7 +406,7 @@ def _fallback_max(ctx, outfit="astronaut", expr="calm", pose="float", look=(0, 0
     parts = []
 
     def add(o):
-        B.parent(o, root, keep=True)
+        B.parent(o, root, keep=False)
         parts.append(o)
         return o
 
@@ -475,7 +476,7 @@ def _ship(ctx, loc, rot=(0, 0, 0), scale=1.0, name="ship"):
     objs = []
 
     def add(o):
-        B.parent(o, root, keep=True)
+        B.parent(o, root, keep=False)
         objs.append(o)
         return o
 
@@ -493,8 +494,7 @@ def _ship(ctx, loc, rot=(0, 0, 0), scale=1.0, name="ship"):
         add(B.cylinder(name + f"_nac{sgn}", (-1.22, sgn * 0.2, -0.07), 0.13, 0.5, grey, rot=(0, 90, 0)))
         add(B.cylinder(name + f"_ering{sgn}", (-1.46, sgn * 0.2, -0.07), 0.11, 0.05, dark, rot=(0, 90, 0)))
         add(B.cylinder(name + f"_eglow{sgn}", (-1.49, sgn * 0.2, -0.07), 0.095, 0.02, eng, rot=(0, 90, 0)))
-        B.point(name + f"_eng_l{sgn}", (-1.7 * scale + root.location.x, sgn * 0.2 * scale + root.location.y, root.location.z),
-                200 * scale ** 2, "#9CD8FF", 0.05)
+        add(B.point(name + f"_eng_l{sgn}", (-1.75, sgn * 0.2, -0.07), 120 * scale ** 2 / 0.4, "#9CD8FF", 0.05))
     add(B.cube(name + "_fin", (-1.05, 0, 0.36), (0.55, 0.045, 0.36), white, bevel=0.015, rot=(0, 0, 0)))
     add(B.cylinder(name + "_ant", (-0.95, 0, 0.62), 0.008, 0.28, grey))
     return root
@@ -644,7 +644,7 @@ def black_hole(ctx, size="giant", view="wide", astronaut="none", ship=False):
     if view == "wide":
         D, elev, lens = (11.5, 3.0, 50) if giant else (10.0, 5.0, 50)
     else:
-        D, elev, lens = (6.2, 7.0, 40) if not giant else (7.5, 4.0, 40)
+        D, elev, lens = (9.5, 6.0, 45) if not giant else (7.5, 4.0, 40)
     cam, tgt = _cam_xyz(D, elev, lens, fstop=None)
     bh = make_bh(ctx, (0, 0, 0), 1.0, kind, roll=-9.0 if giant else 10.0, cam=cam)
     camp = cam.location
@@ -706,54 +706,47 @@ def astronaut_fall(ctx, expr="worried", stretch=1.0, bh="giant", view="front", a
     piv = _pivot("fallpiv", (0, 0, 0))
     B.parent(mx["root"], piv, keep=False)
     mx["root"].location = (0, 0, -H * 0.5)
-    D = max(4.6, H / 0.46 / 0.9 * (1.0 if front else 1.05))
-    # camera looks straight along +Y; Max centre sits at NDC (nx0, ny0)
-    nx0, ny0 = (0.0, 0.06) if front else (-0.20, 0.10)
-    cx, cz = -nx0 * th * D, -ny0 * tv * D
-    cam, tgt = B.camera((cx, -D, cz), (cx, 0, cz), lens, fstop=None)
-    # black hole backdrop
-    depth_h = D + (11.0 if front else 12.0) * max(1.0, D / 5.5)
+    # Max centre and hole positions in NDC; lean of the fall axis follows from them (side view = ~30 deg diagonal)
     if front:
-        hn = (0.0, -0.34)
-        Sx = 0.115 * depth_h * (1.0 if giant else 0.62)
+        mn, hn = (0.0, 0.10), (0.0, -0.36)
+        lean = 0.0
     else:
-        hn = (0.52, -0.20)
-        Sx = 0.115 * depth_h * (1.0 if giant else 0.62)
+        mn, hn = (-0.16, 0.16), (0.32, -0.30)
+        lean = math.degrees(math.atan2((hn[0] - mn[0]) * th, -(hn[1] - mn[1]) * tv))
+    ext = H * math.cos(R(lean)) + 0.5
+    D = max(4.6, ext / 0.50 / (2 * tv))
+    cx, cz = -mn[0] * th * D, -mn[1] * tv * D
+    cam, tgt = B.camera((cx, -D, cz), (cx, 0, cz), lens, fstop=None)
+    depth_h = D + (11.0 if front else 12.0) * max(1.0, D / 5.5)
+    Sx = 0.115 * depth_h * (1.0 if giant else 0.78)
     hp = _ndc(cam.location, lens, hn[0], hn[1], depth_h)
-    hloc = (hp[0], hp[1], hp[2])
-    b = make_bh(ctx, hloc, Sx, kind, roll=(-6.0 if front else -13.0) if giant else (7.0 if front else 12.0),
+    b = make_bh(ctx, hp, Sx, kind, roll=(-6.0 if front else -13.0) if giant else (7.0 if front else 12.0),
                 cam=cam, tag="fb", open_deg=8.0 if front else 6.0)
-    # fall axis on screen (feet toward the hole)
-    dx, dz = _dir_screen((0, 0, 0), hloc, cam.location)
-    ry = 0.0 if front else _feet_rot_y(dx, dz) * 0.85
+    ry = -lean                                      # euler Y (deg): feet toward the hole on screen
     piv.rotation_euler = (0, R(ry), 0)
-    axv = Vector((-math.sin(R(ry)), 0, -math.cos(R(ry))))     # feet direction in world (screen plane)
+    axv = Vector((math.sin(R(lean)), 0, -math.cos(R(lean))))      # feet direction in world (screen plane)
     # lighting: cool key + strong rim + warm disk glow from the hole side
-    k = (D / 4.8) ** 2
-    fk = 1.0 - 0.85 * fade
-    glow = b["P"]["glow"]
-    if tint:
-        glow = "#FF5A30"
+    ds = D / 4.8
+    k = ds ** 2 * (0.6 + 0.4 * min(stretch, 2.0))
+    fk = 1.0 - 0.9 * fade
+    glow = "#FF5A30" if tint else b["P"]["glow"]
     key_col = ctx.col("rim", "#5CC8FF")
-    B.area("key", (-2.3 * D / 4.8, -4.2 * D / 4.8, 2.6 * D / 4.8), (0, 0, 0), 300 * k * fk, key_col, 1.6 * D / 4.8)
-    B.area("rim", (2.4 * D / 4.8, 3.0 * D / 4.8, 2.0 * D / 4.8), (0, 0, 0), 900 * k * fk, "#BFE4FF", 1.2 * D / 4.8)
-    B.area("rim2", (-2.6 * D / 4.8, 3.0 * D / 4.8, 1.0 * D / 4.8), (0, 0, 0), 500 * k * fk, ctx.col("key", "#FFE3C4"), 1.2 * D / 4.8)
-    B.area("fillL", (3.0 * D / 4.8, -3.0 * D / 4.8, -0.5), (0, 0, 0), 60 * k * fk, ctx.col("fill", "#2A3B66"), 3.0)
-    gp = tuple(axv * (H * 0.5 + 1.8 * D / 4.8) + Vector((0, 0.6, 0)))
-    B.area("glow", gp, (0, 0, 0), (1500 if giant else 2200) * k * fk, glow, 2.8 * D / 4.8)
-    B.area("glow2", (axv.x * 2.0, -2.6 * D / 4.8, axv.z * 2.0), (0, 0, 0), (350 if giant else 500) * k * fk, glow, 3.0)
-    # speed streaks (stronger when stretched)
+    B.area("key", (-2.3 * ds, -4.2 * ds, 2.6 * ds), (0, 0, 0), 300 * k * fk, key_col, 1.6 * ds)
+    B.area("rim", (2.4 * ds, 3.0 * ds, 2.0 * ds), (0, 0, 0), 900 * k * fk, "#BFE4FF", 1.2 * ds)
+    B.area("rim2", (-2.6 * ds, 3.0 * ds, 1.0 * ds), (0, 0, 0), 500 * k * fk, ctx.col("key", "#FFE3C4"), 1.2 * ds)
+    B.area("fillL", (3.0 * ds, -3.0 * ds, -0.5), (0, 0, 0), 60 * k * fk, ctx.col("fill", "#2A3B66"), 3.0)
+    gp = tuple(axv * (H * 0.5 + 1.8 * ds) + Vector((0, 0.6, 0)))
+    B.area("glow", gp, (0, 0, 0), (1500 if giant else 2200) * k * fk, glow, 2.8 * ds)
+    B.area("glow2", (axv.x * 2.0, -2.6 * ds, axv.z * 2.0), (0, 0, 0), (350 if giant else 500) * k * fk, glow, 3.0)
     if stretch > 1.05:
-        n_st = int(5 + 7 * (stretch - 1.0))
-        _streaks(ctx, tuple(-axv * H * 0.5), tuple(axv), n_st, H * 1.5, 1.1 * (D / 4.8),
-                 "#CFE6FF" if not giant else "#FFD9A0", strength=1.3 + 0.5 * (stretch - 1.0),
-                 width=0.010 * D / 4.8, name="spd")
+        n_st = int(min(8, 3 + 3 * (stretch - 1.0)))
+        _streaks(ctx, tuple(-axv * H * 0.55), tuple(axv), n_st, H * 1.1, 0.8 * ds,
+                 "#CFE6FF" if not giant else "#FFD9A0", strength=1.0, width=0.006 * ds, name="spd")
     if arrows:
         pc = ctx.col("primary", "#2EC5FF")
-        foot = axv * (H * 0.5 + 0.12)
-        head_ = -axv * (H * 0.5)
-        _arrow("arrow_big", tuple(foot), tuple(axv), 1.25, 0.20, pc, 7.0)
-        _arrow("arrow_small", tuple(head_ - axv * 0.55 + Vector((0, 0, 0))), tuple(axv), 0.45, 0.075, pc, 7.0)
+        Lb, Ls = 0.55 * H, 0.22 * H
+        _arrow("arrow_big", tuple(axv * (H * 0.5 + 0.12)), tuple(axv), Lb, 0.11 * H, pc, 7.0)
+        _arrow("arrow_small", tuple(-axv * (H * 0.5 + 0.08 + Ls)), tuple(axv), Ls, 0.04 * H, pc, 7.0)
     if ctx.native:
         B.animate(piv, "location", (0, 0, 0), tuple(axv * 0.28), 1, ctx.frames, 'LINEAR')
         B.animate(piv, "rotation_euler", (R(-1.5), R(ry - 2.0), R(-1.0)), (R(1.5), R(ry + 2.0), R(1.0)), 1, ctx.frames)

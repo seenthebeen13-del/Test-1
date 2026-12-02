@@ -112,13 +112,13 @@ def night_world(ctx, moon_dir=None, fade=False, stars=1.0, moon_glow=1.0, top="#
         lanes = t.ramp(dust, 0.36, 0.62)                         # 0 = dark lane
         mott = t.noise(Ds, 38.0, detail=7.0, rough=0.62)
         glow = t.math('MULTIPLY', band, t.math('ADD', 0.35, t.math('MULTIPLY', bulge, 1.0)))
-        glow = t.math('MULTIPLY', glow, t.math('ADD', 0.18, t.math('MULTIPLY', lanes, 0.9)))
-        glow = t.math('MULTIPLY', glow, t.math('ADD', 0.55, t.math('MULTIPLY', mott, 0.9)))
+        glow = t.math('MULTIPLY', glow, t.math('ADD', 0.45, t.math('MULTIPLY', lanes, 0.6)))
+        glow = t.math('MULTIPLY', glow, t.math('ADD', 0.75, t.math('MULTIPLY', mott, 0.5)))
         glow = t.math('ADD', glow, t.math('MULTIPLY', t.math('MULTIPLY', core, lanes), 0.55))
-        col = t.cramp(t.math('MULTIPLY', glow, 1.1), [(0.0, "#070C22"), (0.35, "#22377A"), (0.7, "#7A88B8"), (1.0, "#E8DCC8")])
+        col = t.cramp(t.math('MULTIPLY', glow, 1.1), [(0.0, "#050A1C"), (0.4, "#1A2C78"), (0.75, "#5063B0"), (1.0, "#C8BCD6")])
         g = B.N(nt, "ShaderNodeEmission", (400, -300))
         t.put(g.inputs["Color"], col)
-        t.put(g.inputs["Strength"], t.math('MULTIPLY', t.math('MULTIPLY', glow, horizon_fade), milky.get("strength", 0.8) * 0.10))
+        t.put(g.inputs["Strength"], t.math('MULTIPLY', t.math('MULTIPLY', glow, horizon_fade), milky.get("strength", 0.8) * 0.12))
         add(g.outputs[0])
         # extra dense star dust inside the band
         vo = t.node("ShaderNodeTexVoronoi")
@@ -343,8 +343,8 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
     w_fade_val = None
     # build world; for moon_fade we need a node in the world tree to keyframe
     w, fade_sock = night_world(ctx, md if moon else None, bool(moon and moon_fade and ctx.native), stars,
-                               top="#040A1E" if moon else "#030816", horizon="#12305A" if moon else "#0A1830",
-                               sky_k=0.75 if moon else 0.5, moon_glow=1.0 if moon else 0.0)
+                               top="#040A1E" if moon else "#050D24", horizon="#12305A" if moon else "#16305C",
+                               sky_k=0.75 if moon else 0.8, moon_glow=1.0 if moon else 0.0)
     if fade_sock is not None:
         f1 = _BMAX(2, ctx.frames)
         for fr, v in ((1, 1.0), (int(f1 * 0.85), 0.0), (f1, 0.0)):
@@ -468,14 +468,14 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
             B.area("max_key", (-3.0, -3.2, mxz + 2.6), (loc[0], loc[1], mxz + 1.0), 38, ctx.col("fill", "#5A7CC0"), 3.0)
     # ambient (starlight) fill from above, cool, low
     amb = {"look_up": 520, "flashlight": 330, "none": 560}.get(max, 300) * (0.85 if moon else 1.0)
-    sk_l = B.sun("starlight", (0, 0, 0), {"look_up": 0.42, "flashlight": 0.16, "none": 0.5}.get(max, 0.4) * (1.0 if moon else 0.9),
+    sk_l = B.sun("starlight", (0, 0, 0), ({"look_up": 0.42, "flashlight": 0.22, "none": 0.5}.get(max, 0.4) * (1.0 if moon else 0.9)) * (3.2 if low else 1.0),
                  "#7A96D8", 45.0)
     sk_l.rotation_euler = Vector((-0.25, -0.5, 0.85)).normalized().to_track_quat('Z', 'Y').to_euler()
     cam, tgt = B.camera(tuple(cam_pos), (0.0, 60.0, cam_pos.z + 60.0 * 0.051), lens=35)
     if low:
         cam.location = (0.0, -4.0, hmf(-4.0) + 1.2)
         tgt.location = (0.0, 60.0, cam.location.z + 3.4)
-    exposure = 0.0 if moon else 0.5
+    exposure = 0.0 if moon else (1.1 if low else 0.5)
     if max == "flashlight":
         exposure = 0.9
     return {"camera": cam, "target": tgt, "subject": subject, "move_scale": 4.5,
@@ -792,6 +792,11 @@ def reef(ctx, spawning=True, moonlight=True):
                 mat = pal[keys[k % 4]]
                 bm = _branch_coral(rng, depth=rng.choice([4, 4, 5]), base_r=0.075 * sc, length=0.30 * sc, spread=0.95)
                 ob = _bm_object(f"branch{k}", bm, mat, loc=(x, y, z))
+                ss = ob.modifiers.new("ss", 'SUBSURF')
+                ss.levels = 1
+                ss.render_levels = 1
+                B.displace(ob, strength=0.05 * sc, scale=0.12, subdiv=0)
+                ob.scale = (1.0, 1.0, rng.uniform(0.8, 1.15))
             elif kind == "brain":
                 bm = _brain_coral(rng, 0.42 * sc)
                 ob = _bm_object(f"brain{k}", bm, brain_m[k % 3], loc=(x, y, z + 0.01))
@@ -829,6 +834,14 @@ def reef(ctx, spawning=True, moonlight=True):
     cnt.links.new(cb.outputs[0], cout.inputs["Surface"])
     ceil = B.plane("surface", (0, 12, 9.5), 60.0, ceil_m)
     ceil.visible_camera = False
+    # ---- visible light shafts (slanted emissive-scatter cylinders)
+    if ml:
+        for i in range(7):
+            sx = rng.uniform(-6, 6)
+            sy = rng.uniform(4, 20)
+            sh = B.cylinder(f"shaft{i}", (sx, sy, 4.2), r=rng.uniform(0.5, 1.3), depth=10.0, m=_shaft_material(i), verts=24)
+            sh.rotation_euler = (R(-12), R(10), 0)
+            sh.visible_shadow = False
     # ---- volume
     vol = B.volume_box("water", (0, 11, 4.2), (30, 40, 9.0), density=0.075 if ml else 0.035, color="#2A8FA8", aniso=0.55)
     # ---- artificial / palette lights (diver-less ambient fills so the colours read)
@@ -842,6 +855,22 @@ def reef(ctx, spawning=True, moonlight=True):
     return {"camera": cam, "target": tgt, "subject": (0.0, 7.0, 1.4), "move_scale": 6.0,
             "glare": {"kind": "Bloom", "strength": 0.55, "threshold": 0.8, "size": 0.7},
             "jitter_scale": 0.5, "light_jitter_scale": 0.0, "exposure": 0.0 if ml else 0.3}
+
+
+def _shaft_material(i):
+    m, nt, out_ = B._new_mat(f"shaft{i}")
+    t = T(nt)
+    tc = t.node("ShaderNodeTexCoord")
+    z = t.sepz(tc.outputs["Object"])
+    fade = t.math('MULTIPLY', t.ramp(z, -5.0, -1.0), t.ramp(z, 5.0, 2.5))
+    nz = t.noise(t.vmath('MULTIPLY', tc.outputs["Object"], (1.0, 1.0, 0.15)), 2.0 + i * 0.3, detail=3.0)
+    v = B.N(nt, "ShaderNodeVolumePrincipled", (400, 0))
+    v.inputs["Color"].default_value = B.rgba("#7FD0E8")
+    v.inputs["Emission Color"].default_value = B.rgba("#8FD8FF")
+    t.put(v.inputs["Density"], t.math('MULTIPLY', fade, 0.05))
+    t.put(v.inputs["Emission Strength"], t.math('MULTIPLY', t.math('MULTIPLY', fade, t.ramp(nz, 0.3, 0.7)), 0.5))
+    nt.links.new(v.outputs[0], out_.inputs["Volume"])
+    return m
 
 
 def _spawn(ctx, ml, fh):

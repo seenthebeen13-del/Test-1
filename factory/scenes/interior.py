@@ -890,27 +890,30 @@ def clock(ctx, text="72:00:00", glitch=False):
     _build_bed(ctx, "night", False, rng)
     ns = _nightstand(ctx, "night", "normal", text, glitch=glitch, big=1.0)
     ck = ns["clock"]
-    _lamp(ctx, "night", (1.62, 3.55, 0.565), 60.0)
+    _lamp(ctx, "night", (1.62, 3.55, 0.565), 8.0)
     _fairy_lights(ctx, "night")
     _frames(ctx, "night")
     _desk(ctx, "night", "normal")
     _plant(ctx, (1.62, 2.55, 0.0), 1.15)
     wx = X0 + (WIN[0] + WIN[1]) / 2
     B.sun("moon", rot=(-62, 0, 22), strength=0.12, color="#8FB0FF", angle=2.0)
-    B.area("sky_fill", (wx, Y1 + 0.35, 1.55), (wx + 0.2, 1.8, 0.8), 45, "#6F90E8", 1.0, 'RECTANGLE')
+    B.area("sky_fill", (wx, Y1 + 0.35, 1.55), (wx + 0.2, 1.8, 0.8), 15, "#6F90E8", 1.0, 'RECTANGLE')
     fx, fy, fz = ck["front"]
     W = ck["W"]
+    bk = [B.emit("bokeh%d" % i, c, 28.0) for i, c in enumerate(("#FFC47A", "#FFB35A", "#9BD6FF"))]
+    for i in range(16):
+        B.sphere("bokeh", (fx + rng.uniform(-0.3, 0.3), Y1 - 0.05, rng.uniform(0.62, 0.95)), 0.014, bk[i % 3], segs=10, rings=6)
     # lights: soft cool rim from the window side, faint warm key above-right, red glow comes from the digits
-    B.area("clk_rim", (fx - 0.45, fy + 0.05, fz + 0.18), (fx, fy - 0.02, fz), 38, ctx.col("rim"), 0.25, 'RECTANGLE')
-    B.area("clk_key", (fx + 0.5, fy - 0.7, fz + 0.45), (fx, fy, fz), 22, ctx.col("key"), 0.5, 'RECTANGLE')
+    B.area("clk_rim", (fx - 0.45, fy + 0.05, fz + 0.18), (fx, fy - 0.02, fz), 24, ctx.col("rim"), 0.25, 'RECTANGLE')
+    B.area("clk_key", (fx + 0.5, fy - 0.7, fz + 0.45), (fx, fy, fz), 7, ctx.col("key"), 0.5, 'RECTANGLE')
     B.point("clk_glow", (fx, fy - 0.10, fz + 0.16), 0.9, ck["red"], 0.04)
     d = max(0.5, W * 2.3)
     cam, t = B.camera((fx - 0.05 * d, fy - d, fz + 0.045 * d), (fx, fy, fz), 50, fstop=1.8)
     if glitch:
         _animate_glitch(ctx, ck)
     return {"camera": cam, "target": t, "subject": (fx, fy, fz), "move_scale": 0.35 * max(1.0, d / 0.6),
-            "glare": {"kind": "Bloom", "strength": 0.7, "threshold": 0.8, "size": 0.75}, "jitter_scale": 0.35,
-            "light_jitter_scale": 0.0, "exposure": 0.1}
+            "glare": {"kind": "Bloom", "strength": 0.35, "threshold": 1.0, "size": 0.6}, "jitter_scale": 0.35,
+            "light_jitter_scale": 0.0, "exposure": 0.0}
 
 
 # =============================================================== brain
@@ -1002,17 +1005,21 @@ def _brain_material(ctx, power, name="brain"):
     nz = B.N(nt, "ShaderNodeTexNoise", (-800, 300), Scale=3.2, Detail=3.0, Roughness=0.5, Distortion=0.5)
     nz.noise_dimensions = '4D'
     B.L(nt, mp.outputs[0], nz.inputs["Vector"])
-    lo = 0.80 - 0.50 * power          # power 1 -> lit nearly everywhere; 0.2 -> only islands
+    lo = 0.60 - 0.35 * power          # power 1 -> lit nearly everywhere; 0.2 -> only islands
     mk = B.N(nt, "ShaderNodeMapRange", (-550, 300), From_Min=lo, From_Max=lo + 0.10, To_Min=0.0, To_Max=1.0)
     B.L(nt, nz.outputs["Fac"], mk.inputs["Value"])
     # dead patches: where the field is very low, desaturate / darken the tissue
     dead = B.N(nt, "ShaderNodeMapRange", (-550, 50), From_Min=0.52, From_Max=0.38, To_Min=0.0, To_Max=1.0)
     B.L(nt, nz.outputs["Fac"], dead.inputs["Value"])
     dk = B.N(nt, "ShaderNodeMath", (-300, 50), a_operation='MULTIPLY')
-    dk.inputs[1].default_value = min(1.0, max(0.0, 1.0 - power) * 1.25)
+    dk.inputs[1].default_value = max(0.0, 1.0 - power) * 0.7
     B.L(nt, dead.outputs[0], dk.inputs[0])
+    dk2 = B.N(nt, "ShaderNodeMath", (-200, 50), a_operation='ADD')
+    dk2.use_clamp = True
+    dk2.inputs[1].default_value = max(0.0, 1.0 - power) * 0.5
+    B.L(nt, dk.outputs[0], dk2.inputs[0])
     mix = B.N(nt, "ShaderNodeMix", (-80, 500), a_data_type='RGBA')
-    B.L(nt, dk.outputs[0], mix.inputs["Factor"])
+    B.L(nt, dk2.outputs[0], mix.inputs["Factor"])
     B.L(nt, cr.outputs["Color"], mix.inputs[6])
     mix.inputs[7].default_value = (*B.hexc("#4B4658"), 1)
     B.L(nt, mix.outputs[2], b.inputs["Base Color"])
@@ -1044,9 +1051,9 @@ def _filaments(ctx, power, cfg):
     mats = []
     for g in range(6):
         c = B.mix_hex(prim, "#FFFFFF", 0.05 + 0.08 * (g % 2)) if g != 5 else B.hexc(acc)
-        mats.append(B.emit("neuron%d" % g, c, 3.0 + 12.0 * power))
+        mats.append(B.emit("neuron%d" % g, c, 2.0 + 7.0 * power))
     ax, ay, az = 0.29, 0.66, 0.40
-    spark_m = B.emit("synapse", B.mix_hex(prim, "#FFFFFF", 0.6), 6.0 + 26.0 * power)
+    spark_m = B.emit("synapse", B.mix_hex(prim, "#FFFFFF", 0.6), 4.0 + 14.0 * power)
 
     def surf(side):
         # random point on cortex
@@ -1126,7 +1133,7 @@ def _battery(ctx, loc, level, scale=1.0, rot=(0, 0, 0)):
     # terminal
     _box("batt_term", (W / 2 + 0.03 * s, 0, 0), (0.07 * s, D * 0.8, H * 0.42), shell, bevel=0.02 * s)
     # glass cover over the cavity front
-    gl = _hide_shadow(B.plane("batt_glass", (0, -D / 2 + 0.012 * s, 0), 1.0, B.glass("batt_glass", "#E8F0FF", 0.02, thin=True), rot=(90, 0, 0)))
+    gl = _hide_shadow(B.plane("batt_glass", (0, -D / 2 + 0.012 * s, 0), 1.0, B.glass("batt_glass", "#E8F0FF", 0.18, thin=True), rot=(90, 0, 0)))
     gl.scale = (W - 0.07 * s, H - 0.07 * s, 1)
     # cells: 4 slots, outlines + the nearly-empty red sliver
     iw, ih = W - 0.15 * s, H - 0.15 * s
@@ -1250,8 +1257,7 @@ def brain(ctx, power=1.0, battery=None, clock=False):
     for v in me.vertices:
         v.co.z += 0.012 * math.sin(v.co.z * 150 + v.co.x * 6 + 0.4 * mnoise.noise((v.co.x * 5, v.co.y * 5, v.co.z * 5)))
     me.update()
-    stem = B.cylinder("stem", (0, 0.22, -0.34), r=0.05, depth=0.26, m=cb_mat, rot=(25, 0, 0))
-    objs = hemis + [cb, stem]
+    objs = hemis + [cb]
     fil = {"objs": []}
     mats = _filaments(ctx, power, fil)
     for o in objs + fil["objs"]:
@@ -1272,7 +1278,7 @@ def brain(ctx, power=1.0, battery=None, clock=False):
         pivot.rotation_euler = (R(-8), R(-14), R(-55))
     # lights: warm key, cyan rim, violet fill
     tgt = (0, 0, cz)
-    B.area("key", (-1.8, -2.4, cz + 1.8), tgt, 330 * (0.3 + 0.7 * power), ctx.col("key"), 1.6)
+    B.area("key", (-1.8, -2.4, cz + 1.8), tgt, 330 * (0.18 + 0.82 * power), ctx.col("key"), 1.6)
     B.area("rim", (1.9, 2.0, cz + 1.2), tgt, 900, prim, 1.2)
     B.area("rim2", (-2.0, 1.6, cz + 0.2), tgt, 380, ctx.col("accent") if False else "#8A5CFF", 1.0)
     B.area("fill", (1.2, -2.6, cz - 0.6), tgt, 70, ctx.col("fill"), 2.5)
@@ -1292,7 +1298,7 @@ def brain(ctx, power=1.0, battery=None, clock=False):
         _melting_clock(ctx, (0.0, -0.1, -0.36), 0.28)
     cam, t = B.camera((0.0, -3.6, 0.2), (0, 0, 0.20 if with_bottom else 0.2), 36, fstop=2.8)
     return {"camera": cam, "target": t, "subject": (0, 0, cz), "move_scale": 2.4,
-            "glare": {"kind": "Bloom", "strength": 0.8, "threshold": 0.9, "size": 0.7},
+            "glare": {"kind": "Bloom", "strength": 0.5, "threshold": 1.0, "size": 0.6},
             "jitter_scale": 0.25, "light_jitter_scale": 0.3, "exposure": 0.2}
 
 
