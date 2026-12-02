@@ -69,7 +69,11 @@ GitHub: everything is pushed to branch `claude/confident-ramanujan-dxnud0` (no P
 - **Captions break at natural phrases** ("WHY DO YOUR FEET | DIE BEFORE YOUR HEAD?"). Only real numbers are amber.
 - **Caption words never collide.** A long spoken word used to pop into its neighbour ("ONBORROWED", "SHADOWSMOVE").
   The layout now reserves room for the pop and caps it. A per-frame check of all three videos found 184-368
-  overlapping word pairs before the fix and 0 after; all three were re-edited and pass QA again.
+  overlapping word pairs before the fix and 0 after; all three were re-edited and pass QA again. QA now replays
+  the caption layout for every frame and fails on any collision.
+- **No more tiny caption lines.** "Scientists actually call it spaghettification." was squeezed into one group at
+  58 % size because SPAGHETTIFICATION is too wide for a normal group. Now only that word's small group shrinks
+  (82 %); the rest of the line stays full size.
 - **Sleep hook:** now a bedside close-up with Max wide awake beside the glowing 11:59 (was a wide room).
 - **Moon low tide:** lit by town lights on the far shore, with a stranded boat and a pier (was too dark).
 - **Flagship:** real crew in the ship-window shot; the "4 million Suns" hole now overflows the frame.
