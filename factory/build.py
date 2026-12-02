@@ -7,6 +7,7 @@
 --stills   render every shot as a still + 2D move (the draft path), even with the final profile
 --repackage  only redo cover.jpg + metadata.json from an existing render
 --recompose  redo compose + QA + package from cached renders and mix (caption/edit changes)
+--retime     re-align caption word timings to the narration (faster-whisper), then recompose
 --quick    tiny 8-spp renders at 1/4 size: tests the whole pipeline in minutes (never for review)
 
 Steps (factory/CONTRACTS.md): validate script -> pick hook (deterministic) -> TTS per line -> timeline ->
@@ -47,8 +48,19 @@ def pick_moves(lines, cfg, rng, two_d):
     return out
 
 
-def make_timeline(s, lines, tts, cfg, style, video_id):
+def word_timing(text_on, spoken, wav, vs, ve, cfg):
+    """Real word onsets from the narration (faster-whisper) when the caption text is the spoken text."""
     from factory import captions
+    if cfg["captions"].get("align", "whisper") == "whisper" and text_on == spoken:
+        try:
+            from factory import align
+            return align.align_line(wav, spoken, vs, ve)
+        except ImportError:
+            pass
+    return captions.word_times(text_on, vs, ve)
+
+
+def make_timeline(s, lines, tts, cfg, style, video_id):
     v = cfg["video"]
     fps = v["fps"]
     t = 0.0
@@ -64,7 +76,7 @@ def make_timeline(s, lines, tts, cfg, style, video_id):
         text_on = l.get("onscreen") or l["text"]
         out_lines.append({"i": i, "text": l["text"], "onscreen": text_on, "start": start, "end": end,
                           "voice_start": vs, "voice_end": ve, "wav": a["wav"],
-                          "words": captions.word_times(text_on, vs, ve),
+                          "words": word_timing(text_on, l["text"], a["wav"], vs, ve, cfg),
                           "label": l.get("label"), "hook": bool(l.get("hook")),
                           "warn": None if l.get("checked") else l.get("warn")})
         t += slot
@@ -241,6 +253,21 @@ def recompose(script_path, out=None):
     repackage(script_path, out)
 
 
+def retime(script_path, out=None):
+    """Re-align caption word timings of an existing video to its narration, then recompose."""
+    s = S.load(script_path)
+    cfg = C.load(s["channel"])
+    out = out or C.path("out", s["channel"], s["id"])
+    p = os.path.join(out, "timeline.json")
+    tl = json.load(open(p))
+    for ln in tl["lines"]:
+        ln["words"] = word_timing(ln.get("onscreen") or ln["text"], ln["text"], ln["wav"], ln["voice_start"],
+                                  ln["voice_end"], cfg)
+    json.dump(tl, open(p, "w"), indent=1)
+    log(f"retimed {s['id']} captions to the narration")
+    recompose(script_path, out)
+
+
 def main():
     a = sys.argv[1:]
     if not a:
@@ -250,6 +277,8 @@ def main():
         repackage(a[0], opt("--out")); return
     if "--recompose" in a:
         recompose(a[0], opt("--out")); return
+    if "--retime" in a:
+        retime(a[0], opt("--out")); return
     build(a[0], profile=opt("--profile", "draft"), out=opt("--out"), cpu="--cpu" in a, stills="--stills" in a,
           parallel=int(opt("--parallel", 0)) or None, force_render="--force-render" in a, quick="--quick" in a)
 

@@ -81,6 +81,7 @@ audio:
 captions:
   font: assets/fonts/InterDisplay-Black.otf
   size: 92
+  align: whisper              # word onsets from the narration audio (faster-whisper); "syllable" = estimate
   max_words: 3                # 2-4 words on screen at once
   min_words: 2
   y: 0.60                     # centre line, fraction of height (inside the safe zone)

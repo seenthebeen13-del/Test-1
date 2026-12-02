@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-cer
     && rm -rf /var/lib/apt/lists/*
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
     && uv venv -p 3.13 /opt/sv \
-    && uv pip install --python /opt/sv/bin/python bpy==5.3.0 kokoro-onnx soundfile pyloudnorm numpy pillow scipy pyyaml
+    && uv pip install --python /opt/sv/bin/python bpy==5.3.0 kokoro-onnx soundfile pyloudnorm numpy pillow scipy pyyaml faster-whisper
 RUN mkdir -p /opt/models \
     && curl -fsSL -o /opt/models/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx \
     && curl -fsSL -o /opt/models/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin

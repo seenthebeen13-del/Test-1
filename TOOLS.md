@@ -13,6 +13,7 @@ Updated 2026-12-02. Monthly scout (1st Monday) appends an adopt / try / ignore l
 | Edit / captions | `factory/compose.py` + `captions.py` (Pillow, Inter Display Black) -> ffmpeg pipe | | free | see build reports |
 | Encode | ffmpeg libx264 High, CRF 18, GOP 30, AAC 320k | system | free | |
 | QA | ffprobe + ffmpeg (blackdetect, freezedetect, ebur128, mpdecimate) in `factory/qa.py` | | free | |
+| Caption sync | faster-whisper base.en via `factory/align.py` (HF_HUB_DISABLE_XET=1 in the cloud session) | 1.2.1 | free | ~1.3 s per line on 1 CPU thread, cached |
 | Hook scoring | `factory/hookscore.py` (wraps /yt-script hookscore.py + data/hook_weights.json) | | free | instant |
 | Research | yt-dlp flat listings (public, read-only) + /yt-viral `swipe.py` | 2026.x | free | 45 channels / 1,232 Shorts in ~5 min |
 | Cloud GPU | RunPod on-demand pods via GraphQL (`factory/cloud/`) | | RTX 4090 $0.34/h community, $0.89/h secure; L40S $0.79/$1.09; A6000 $0.33/$0.69 | pod setup ~10-15 min (apt + uv + bpy wheel + models) |
@@ -49,7 +50,7 @@ captions, tts, shorts, tiktok, render and animation. Versions checked: bpy 5.3.0
 | Verdict | Tool | Why | Measured |
 |---|---|---|---|
 | try | Remotion plugin (Anthropic directory, community) | its captions/render skills: compare caption timing ideas; does not replace Cycles | n/a yet |
-| try | faster-whisper 1.2.1 | word timestamps from the actual TTS audio instead of syllable-weighted estimates (tighter caption sync) | n/a yet |
+| **adopted** | faster-whisper 1.2.1 (base.en, int8, CPU) | caption word onsets from the narration audio (factory/align.py) | before: syllable estimate lagged the voice 0.147 s mean / 0.47 s max (wil-001, 13 lines); after: whisper onsets (~0.02-0.05 s); cost 16 s per video on 1 thread |
 | try (TikTok Shop phase) | AfterShip Channels for TikTok Shop (connector) | product sync + order data for the Shop account | n/a |
 | try | Windsor.ai for Social Media (connector) | organic posting + per-post analytics feeding ingest_stats | n/a |
 | ignore | animation-studio plugin | hand-drawn 2D look; our rule is Cycles 3D | - |

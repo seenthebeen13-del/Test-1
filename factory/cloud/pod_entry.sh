@@ -40,7 +40,7 @@ log "installing uv + python env"
 curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 uv venv -q -p 3.13 /opt/sv
-uv pip install -q --python /opt/sv/bin/python bpy==5.3.0 kokoro-onnx soundfile pyloudnorm numpy pillow scipy pyyaml
+uv pip install -q --python /opt/sv/bin/python bpy==5.3.0 kokoro-onnx soundfile pyloudnorm numpy pillow scipy pyyaml faster-whisper
 mkdir -p /opt/models
 B=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
 curl -fsSL -o /opt/models/kokoro-v1.0.onnx "$B/kokoro-v1.0.onnx"
