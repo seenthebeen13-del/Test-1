@@ -849,11 +849,13 @@ def _bedside_clock(ctx, ns):
     cx, cy, cz = ck["front"][0], ck["front"][1], ns["top"]
     _box("bs_plinth", (cx + 0.02, cy + 0.0, ns["top"] + 0.04), (0.10, 0.24, 0.08), B.pbr("bs_plinth", "#3A2A20", rough=0.5), bevel=0.004)
     piv = B.empty("bs_clock_pivot", (cx, cy + 0.04, ns["top"]))
+    bpy.context.view_layer.update()
     for o in list(bpy.data.objects):
         if o.name.startswith("clock_") and o.parent is None and o.type != 'LIGHT':
             B.parent(o, piv)
     piv.location = (cx, cy + 0.04, ns["top"] + 0.08)
     piv.rotation_euler = (0, 0, R(90))
+    piv.scale = (0.62, 0.62, 0.62)
     ck["front"] = (cx, cy, cz + 0.08 + ck["H"] / 2)
 
 
@@ -902,7 +904,8 @@ def _bedroom_lights(ctx, time, mood, warp, ns, bed, has_max, max_mode, shadow, v
         x, y, z = ck["front"]
         B.point("clock_glow", (x, y - 0.18, z + 0.02), 3.0, cc, 0.05)
         B.area("clock_wash", (x, y - 0.5, z + 0.1), (BX, 3.2, 0.7), 14, "#FF3A2A", 0.35, 'RECTANGLE')
-    B.area("phone_glow", (ns["nx"] + 0.15, ns["ny"] - 0.35, ns["top"] + 0.25), (BX, 3.2, 0.75), 18, "#9BD6FF", 0.3, 'RECTANGLE')
+    if view != "bedside":
+      B.area("phone_glow", (ns["nx"] + 0.15, ns["ny"] - 0.35, ns["top"] + 0.25), (BX, 3.2, 0.75), 18, "#9BD6FF", 0.3, 'RECTANGLE')
     if hall:
         B.area("green_wash", (-1.5, 0.3, 2.0), (0.0, 2.5, 0.8), 70, "#6CFF8A", 1.0, 'RECTANGLE')
         B.area("purple_wash", (1.6, 0.4, 1.8), (0.0, 2.5, 0.8), 85, "#B040FF", 1.0, 'RECTANGLE')
