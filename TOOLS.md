@@ -40,3 +40,19 @@ Composio (owner's preferred connector platform).
 | 2026-12-02 | none (CPU, 2 threads, shared) | local | preview, all scene families | 360x640 | 24 | 15-56 | look-dev previews by the scene builders |
 | 2026-12-02 | none (CPU, 2 of 4 cores, shared) | local | interior.bedroom / clock (draft stills) | 1080x1920 | 24 | ~300-500 | draft profile, while 2-3 other renders shared the CPU |
 | (first GPU run blocked: RunPod balance $0) | | | | | | | |
+
+## Scout log
+### 2026-12-02 (first baseline; next scout: 1st Monday of January)
+Searched SearchSkills, SearchPlugins, SearchMcpRegistry and COMPOSIO_SEARCH_SKILLS for blender, video editing,
+captions, tts, shorts, tiktok, render and animation. Versions checked: bpy 5.3.0, kokoro-onnx 0.6.1 and pyloudnorm
+0.2.0 are the latest on PyPI (in use); faster-whisper 1.2.1 is available (not used yet); ffmpeg 6.1.1 (system).
+| Verdict | Tool | Why | Measured |
+|---|---|---|---|
+| try | Remotion plugin (Anthropic directory, community) | its captions/render skills: compare caption timing ideas; does not replace Cycles | n/a yet |
+| try | faster-whisper 1.2.1 | word timestamps from the actual TTS audio instead of syllable-weighted estimates (tighter caption sync) | n/a yet |
+| try (TikTok Shop phase) | AfterShip Channels for TikTok Shop (connector) | product sync + order data for the Shop account | n/a |
+| try | Windsor.ai for Social Media (connector) | organic posting + per-post analytics feeding ingest_stats | n/a |
+| ignore | animation-studio plugin | hand-drawn 2D look; our rule is Cycles 3D | - |
+| ignore | Social Media Skills (106 skills) | overlaps the installed /yt-* skills; broad privileged reach | - |
+| ignore | Render, BioRender, Adaption, oleander, Hyper Marketing, Riverside, TikTok for Business (ads) | not production tools for this factory | - |
+| none found | claude.ai skills / Composio skills | no matches for these keywords | - |
