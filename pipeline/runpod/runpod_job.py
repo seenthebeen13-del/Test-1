@@ -15,7 +15,7 @@ Keys (none of them live in this repo):
                     or as the environment variable RUNPOD_API_KEY.
   GitHub token    - saved in RunPod (Settings > Secrets) as `github_token`; only the pod ever reads it.
 """
-import json, os, shlex, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import io, json, os, shlex, shutil, subprocess, sys, tarfile, time, urllib.error, urllib.parse, urllib.request
 
 API = "https://api.runpod.io/v2"            # REST v2 (GraphQL is retired in January 2027)
 REPO = "https://github.com/seenthebeen13-del/Test-1.git"
@@ -34,7 +34,9 @@ def api(method, path, body=None, ok404=False):
     except urllib.error.HTTPError as e:
         if ok404 and e.code == 404:
             return None
-        sys.exit(f"RunPod API: {method} {path}: HTTP {e.code} {e.read().decode(errors='replace')[:500]}")
+        hint = ("\nNo RUNPOD_API_KEY in this shell: on a PC, set it as a user environment variable "
+                "(pipeline/runpod/README.md) and open a new terminal." if e.code == 401 and "RUNPOD_API_KEY" not in os.environ else "")
+        sys.exit(f"RunPod API: {method} {path}: HTTP {e.code} {e.read().decode(errors='replace')[:500]}{hint}")
     return json.loads(raw) if raw.strip() else {}
 
 
@@ -43,7 +45,8 @@ def get_pod(pid):
 
 
 def terminate(pid):
-    api("DELETE", f"/pods/{pid}")
+    if api("DELETE", f"/pods/{pid}", ok404=True) is None:
+        print(f"pod {pid} was already gone (it deleted itself)")
 
 
 def git(*a, check=True):
@@ -77,7 +80,8 @@ def fetch(run_id):
     dest = os.path.join(ROOT, "pipeline", "out", "runpod", run_id)
     shutil.rmtree(dest, ignore_errors=True); os.makedirs(dest)
     tar = subprocess.run(["git", "-C", ROOT, "archive", f"refs/remotes/runpod/{run_id}"], capture_output=True, check=True).stdout
-    subprocess.run(["tar", "-x", "-C", dest], input=tar, check=True)
+    with tarfile.open(fileobj=io.BytesIO(tar)) as t:   # not the `tar` command: GNU tar reads C:\... as host:path
+        t.extractall(dest, filter="data")
     status = open(os.path.join(dest, "STATUS")).read().strip() if os.path.exists(os.path.join(dest, "STATUS")) else "?"
     return dest, status
 
@@ -102,7 +106,8 @@ def cmd_render(a):
         env["CYCLES_SAMPLES"] = opt("--samples")
     start = ("apt-get update -qq && apt-get install -y -qq curl >/dev/null && "
              f"curl -fsSL https://raw.githubusercontent.com/seenthebeen13-del/Test-1/{branch}/pipeline/runpod/pod_render.sh | bash")
-    inp = {"name": f"render-{run_id}", "image": IMAGE, "gpu": {"id": gpu, "count": 1},   # no `mounts`: no volume
+    inp = {"name": f"render-{run_id}", "image": IMAGE,                                    # no `mounts`: no volume
+           "gpu": {"id": gpu, "count": 1, "minCudaVersion": "12.4"},   # the cuda:12.4.1 image won't start on older hosts
            "cloud": "COMMUNITY" if "--community" in a else "SECURE", "disk": 40,
            "env": env, "args": f"bash -c {shlex.quote(start)}"}
     print(f"Run {run_id}: {len(specs)} Short(s) on 1x {gpu}, branch {branch}, hard limit {minutes} min")
@@ -120,7 +125,7 @@ def cmd_render(a):
                 break
             st = get_pod(pid)
             print(f"  {int((time.time()-t0)/60)} min: pod {st.get('status', '?')}", flush=True)
-            if (not st or st.get("status") in ("TERMINATED", "EXITED")) and not fetch(run_id):
+            if (not st or st.get("status") in ("TERMINATED", "EXITED", "ERROR")) and not fetch(run_id):
                 print("  pod ended without results"); break
     finally:
         try:

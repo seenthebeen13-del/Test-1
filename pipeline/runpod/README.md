@@ -7,6 +7,8 @@ into `pipeline/out/runpod/<run_id>/` and deletes the pod so billing stops.
 python3 pipeline/runpod/runpod_job.py list
 python3 pipeline/runpod/runpod_job.py render pipeline/specs/every-level-stories/eli_first_paycheck.json
 ```
+On the Windows PC the command is `python`, not `python3`. The script talks to RunPod's REST API v2
+(`api.runpod.io/v2`); the old GraphQL API stops working in January 2027.
 
 - **Shorts with voice files** in `pipeline/voices/<id>/` come back as finished `.mp4` files.
 - **Shorts without voice files** come back as stills. The cloud session then adds the ElevenLabs voice and assembles them.
@@ -28,6 +30,13 @@ python3 pipeline/runpod/runpod_job.py render pipeline/specs/every-level-stories/
    - name: `RUNPOD_API_KEY`
    - value: the key
 9. Start a new session on the **test-1** environment so it picks up the key.
+
+**On the Windows PC** (no proxy there), keep the key in a user environment variable instead:
+1. Press **Win**, type `environment`, and open **Edit environment variables for your account**.
+2. Under **User variables**, click **New...**. Name: `RUNPOD_API_KEY`. Value: paste the key. Click **OK**, then **OK**.
+3. Open a new terminal. Shells that were already open don't see the new variable.
+
+Typing the key into the dialog keeps it out of your PowerShell history.
 
 ### 2. GitHub token: lets the pod send results back
 1. On GitHub, go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
