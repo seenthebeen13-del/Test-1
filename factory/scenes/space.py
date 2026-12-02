@@ -638,15 +638,18 @@ def _feet_rot_y(dx, dz):
 
 def black_hole(ctx, size="giant", view="wide", astronaut="none", ship=False):
     giant = size == "giant"
+    huge = giant and (view == "huge" or astronaut == "tiny")   # shot 7: enormous giant, Max a speck
     kind = "giant" if giant else "small"
     _deep_space(*(("#2A2A7A", "#0B5C7A") if giant else ("#4A1E7A", "#0B3C8C")), neb=0.14,
                 seed=1.0 if giant else 5.0)
-    if view == "wide":
+    if huge:
+        D, elev, lens = 6.4, 4.0, 50
+    elif view in ("wide", "huge"):
         D, elev, lens = (11.5, 3.0, 50) if giant else (10.0, 5.0, 50)
     else:
         D, elev, lens = (9.5, 6.0, 45) if not giant else (7.5, 4.0, 40)
     cam, tgt = _cam_xyz(D, elev, lens, fstop=None)
-    bh = make_bh(ctx, (0, 0, 0), 1.0, kind, roll=-9.0 if giant else 10.0, cam=cam)
+    bh = make_bh(ctx, (0, 0, 0), 1.0, kind, roll=-9.0 if giant else 10.0, cam=cam, **(dict(rout=3.4, heat_pow=1.6, base=3.8) if huge else {}))
     camp = cam.location
     ctx_scale = 0.4
     if astronaut in ("far", "tiny", "frozen_red"):
@@ -656,8 +659,8 @@ def black_hole(ctx, size="giant", view="wide", astronaut="none", ship=False):
             mp = _ndc(camp, lens, -0.42, -0.30, 4.6)
             sc_ = 0.30
         elif astronaut == "tiny":
-            mp = _ndc(camp, lens, -0.62, 0.12, 8.5)
-            sc_ = 0.15
+            mp = _ndc(camp, lens, -0.30, 0.50, 5.0) if huge else _ndc(camp, lens, -0.62, 0.12, 8.5)
+            sc_ = 0.09 if huge else 0.15
         else:
             mp = _ndc(camp, lens, -0.55, 0.08, 10.0)
             sc_ = 0.16
@@ -904,17 +907,13 @@ def _cockpit(ctx, cam_pos, hx=0.40, hz=0.66):
         col = ["#FFB347", "#46C8FF", "#7CFF9A", "#FF5A5A"][i % 4]
         B.sphere(f"led{i}", (-0.12 + 0.065 * (i % 8), -0.60 - 0.07 * (i // 8), -hz - 0.145 - 0.02 * (i // 8)), 0.012,
                  B.emit(f"led_m{i}", col, 9.0), segs=10, rings=6)
-    # friend's helmet + backpack seen from behind (over-the-shoulder), bottom left
-    hc = _ndc(cam_pos, 30, -0.80, -0.50, 1.15)
-    helm = B.pbr("fr_helm", "#4A515B", rough=0.3, coat=0.5, bump=0.03)
-    suit = B.pbr("fr_suit", "#3E444D", rough=0.45, coat=0.2, bump=0.05)
-    greyp = B.pbr("fr_pk", "#8E96A1", rough=0.4, metal=0.6, bump=0.04)
-    B.sphere("fr_helmet", hc, 0.17, helm, segs=48, rings=24)
-    B.torus("fr_neck", (hc[0], hc[1], hc[2] - 0.19), major=0.13, minor=0.028, m=greyp)
-    B.sphere("fr_sh", (hc[0] + 0.02, hc[1] - 0.02, hc[2] - 0.40), 0.26, suit, segs=40, rings=20, scale=(1.5, 0.7, 0.85))
-    B.cube("fr_pack", (hc[0], hc[1] - 0.2, hc[2] - 0.36), (0.30, 0.15, 0.38), greyp, bevel=0.035)
-    B.sphere("fr_led", (hc[0] + 0.08, hc[1] - 0.285, hc[2] - 0.30), 0.012, B.emit("fr_led_m", "#7CFF9A", 10.0), segs=10, rings=6)
-    B.cube("fr_strip", (hc[0] - 0.03, hc[1] - 0.285, hc[2] - 0.40), (0.14, 0.01, 0.025), B.emit("fr_str_m", "#FFB347", 3.0))
+    # real crew (Max model, astronaut suit) seen from behind, watching through the window
+    hc = _ndc(cam_pos, 30, -0.55, -0.42, 1.2)
+    for nm, nx, ny, d, sc_, pose, tilt in (("Crew1", -0.55, -0.40, 1.2, 0.52, "stand", -4.0),
+                                          ("Crew2", 0.62, -0.52, 1.75, 0.58, "stand", 6.0)):
+        head = _ndc(cam_pos, 30, nx, ny, d)
+        mx = _max(ctx, expr="calm", pose=pose, loc=(head[0], head[1], head[2] - 1.30 * sc_), rot_z=180.0 + (8 if nm == "Crew1" else -10),
+                  scale=sc_, head_tilt=tilt, name=nm)
     return hc
 
 
