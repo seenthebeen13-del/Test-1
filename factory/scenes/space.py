@@ -744,8 +744,8 @@ def astronaut_fall(ctx, expr="worried", stretch=1.0, bh="giant", view="front", a
                  "#CFE6FF" if not giant else "#FFD9A0", strength=1.0, width=0.006 * ds, name="spd")
     if arrows:
         pc = ctx.col("primary", "#2EC5FF")
-        Lb, Ls = 0.55 * H, 0.22 * H
-        _arrow("arrow_big", tuple(axv * (H * 0.5 + 0.12)), tuple(axv), Lb, 0.11 * H, pc, 7.0)
+        Lb, Ls = 0.42 * H, 0.2 * H
+        _arrow("arrow_big", tuple(axv * (H * 0.5 + 0.10)), tuple(axv), Lb, 0.085 * H, pc, 7.0)
         _arrow("arrow_small", tuple(-axv * (H * 0.5 + 0.08 + Ls)), tuple(axv), Ls, 0.04 * H, pc, 7.0)
     if ctx.native:
         B.animate(piv, "location", (0, 0, 0), tuple(axv * 0.28), 1, ctx.frames, 'LINEAR')
