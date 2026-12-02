@@ -8,9 +8,9 @@ format: what_if_pov_timeline
 title: What If You Drank Nothing for 3 Days?
 hook_lines: 2
 hooks:
-  - ["You stop drinking for 3 days.", "Why does your brain suffer first?"]
+  - ["You stop drinking for 3 days.", "What fails first, and when?"]
   - ["You drink nothing for 72 hours.", "How does your body start to fail?"]
-  - ["You lose 2% of your water.", "Your focus drops before you feel thirsty."]
+  - ["You drink nothing. Thirst is just the start.", "What fails next?"]
   - ["You stop drinking and never notice the warnings.", "Why does day three become dangerous?"]
   - ["You drink nothing. Day three is dangerous.", "Here's what happens before it."]
 lines:
@@ -19,39 +19,50 @@ lines:
   - text: "More than half of you is water."
     label: "~60% WATER"
     warn: "Adult bodies are roughly 50-60% water | USGS Water Science School"
-    shot: {scene: interior.gauge, params: {value: 0.6, label: "BODY WATER"}, move: orbit_left}
+    checked: true
+    shot: {scene: interior.gauge, params: {value: 0.6, label: "BODY WATER", invert: true}, move: orbit_left}
   - text: "Thirst starts when your blood gets saltier."
     warn: "Small rises in blood concentration trigger thirst via the hypothalamus | NIH / physiology textbooks"
+    checked: true
     shot: {scene: character.lookdev, params: {outfit: hoodie, expr: neutral, shot: bust, bg: warm}, move: slide_right}
   - text: "Day one: dry mouth, dark urine, headache."
     label: "DAY 1"
     warn: "Dehydration signs include thirst, dark urine, headache, dry mouth | Mayo Clinic / NHS"
+    checked: true
     shot: {scene: character.lookdev, params: {outfit: hoodie, expr: tired, shot: bust, bg: warm}, move: drift_down}
   - text: "Even 2% water loss blurs your focus."
     warn: "1-2% fluid loss can impair attention and mood | Armstrong et al. 2012 (J Nutrition); Ganio et al. 2011 (Br J Nutr)"
+    checked: true
     shot: {scene: interior.brain, params: {power: 0.6}, move: push_in}
   - text: "Day two: blood volume drops. Your heart races."
     label: "DAY 2"
     warn: "Dehydration lowers blood volume and can raise heart rate | Mayo Clinic / MedlinePlus"
+    checked: true
     shot: {scene: interior.gauge, params: {value: 0.85, label: "HEART RATE"}, move: crane_down}
-  - text: "Standing up makes the room spin."
-    warn: "Low blood volume can cause dizziness and low blood pressure on standing | Mayo Clinic"
+  - text: "Standing up makes you dizzy and lightheaded."
+    warn: "Low blood volume can cause dizziness and low blood pressure on standing | NHS low blood pressure; MedlinePlus 000982"
+    checked: true
     shot: {scene: interior.bedroom, params: {time: dawn, max: awake_bed, warp: 0.5, mood: normal, view: wide}, move: orbit_right}
   - text: "Your kidneys save every drop they can."
     warn: "Kidneys concentrate urine when water is scarce (ADH) | NIDDK / physiology textbooks"
-    shot: {scene: interior.gauge, params: {value: 0.2, label: "URINE OUTPUT"}, move: pull_out}
+    checked: true
+    shot: {scene: interior.gauge, params: {value: 0.2, label: "URINE OUTPUT", invert: true}, move: pull_out}
   - text: "Day three: confusion, weakness, almost no urine."
     label: "DAY 3"
     warn: "Severe dehydration: confusion, weakness, very little urine, sunken eyes | NHS / Mayo Clinic"
+    checked: true
     shot: {scene: character.lookdev, params: {outfit: hoodie, expr: sleepy, shot: bust, bg: night}, move: push_in}
   - text: "Doctors call this a medical emergency."
     warn: "Severe dehydration needs urgent medical care | NHS / Mayo Clinic"
+    checked: true
     shot: {scene: interior.clock, params: {text: "72:00:00", glitch: true}, move: slide_left}
   - text: "Survival without water usually runs out in days."
     warn: "Survival without water is usually a few days and depends heavily on heat and activity | Wilderness Medical Society / Mayo Clinic"
+    checked: true
     shot: {scene: interior.brain, params: {battery: 0.1}, move: pull_out}
-  - text: "The fix is simple: small sips, steadily."
+  - text: "Caught early, small steady sips fix it."
     warn: "Mild-moderate dehydration is treated by drinking fluids/oral rehydration | NHS / Mayo Clinic"
+    checked: true
     shot: {scene: interior.kitchen, params: {power: on, glass: half}, move: orbit_left}
   - text: "Your body had warned you all along."
     shot: {scene: character.lookdev, params: {outfit: hoodie, expr: calm, shot: bust, bg: warm}, move: drift_up}

@@ -1,4 +1,4 @@
-"""Interior / prop scenes for "What If Lab": bedroom, clock, brain, gauge (Cycles, bpy).
+"""Interior / prop scenes for "What If Lab": bedroom, clock, brain, gauge, kitchen (Cycles, bpy).
 
 All scenes return the blender_job contract dict: camera, target, subject, move_scale, glare (+ optional
 jitter_scale, light_jitter_scale, exposure).  Deterministic (ctx.rng only).  Max comes from character.build_max
@@ -1399,9 +1399,13 @@ def _seg_color(v):
     return tuple(y[i] * (1 - t) + r[i] * t for i in range(3))
 
 
-def gauge(ctx, value=0.86, label="IMPAIRMENT"):
-    """Photoreal dial gauge: chrome bezel, glass dome, glowing green->yellow->red arc, needle swinging to `value`."""
+def gauge(ctx, value=0.86, label="IMPAIRMENT", unit=None, invert=False):
+    """Photoreal dial gauge: chrome bezel, glass dome, glowing green->yellow->red arc, needle swinging to `value`.
+    unit: small line under the label (default: "% BAC EQUIV." for IMPAIRMENT, none otherwise).
+    invert: red at the low end (for readings where LOW is bad, e.g. urine output)."""
     value = max(0.0, min(1.0, float(value)))
+    if unit is None:
+        unit = "% BAC EQUIV." if label == "IMPAIRMENT" else ""
     n = ctx.frames
     # ---- world: nearly black
     B.world_gradient(top="#030409", bottom="#010103", strength=0.4)
@@ -1432,7 +1436,7 @@ def gauge(ctx, value=0.86, label="IMPAIRMENT"):
     for i in range(nseg):
         v0, v1 = i / nseg + gap, (i + 1) / nseg - gap
         vm = (i + 0.5) / nseg
-        col = _seg_color(vm)
+        col = _seg_color(1.0 - vm if invert else vm)
         m = B.emit("seg%d" % i, col, 0.5)
         o = _prism("seg%d" % i, _wedge(v0, v1, 0.385, 0.44), 0.006, 0.0, m)
         o.location.y = -0.004
@@ -1471,8 +1475,9 @@ def gauge(ctx, value=0.86, label="IMPAIRMENT"):
         rr = 0.325
         t = B.text3d(num, (rr * math.cos(a), -0.003, rr * math.sin(a)), size=0.036, m=txt_m, extrude=0.0015, bevel=0.0, font=FONT_BOLD)
     B.text3d(label, (0, -0.003, -0.20), size=0.050, m=txt_m, extrude=0.002, bevel=0.0, font=FONT_BLACK, spacing=1.12)
-    B.text3d("% BAC EQUIV.", (0, -0.003, -0.265), size=0.024, m=B.pbr("g_txt2", "#9AA0AA", rough=0.5, emission="#9AA0AA", emit=0.3),
-             extrude=0.001, bevel=0.0, font=FONT_BOLD, spacing=1.2)
+    if unit:
+        B.text3d(unit, (0, -0.003, -0.265), size=0.024, m=B.pbr("g_txt2", "#9AA0AA", rough=0.5, emission="#9AA0AA", emit=0.3),
+                 extrude=0.001, bevel=0.0, font=FONT_BOLD, spacing=1.2)
     # needle
     nd = B.pbr("needle", "#FF4A1C", rough=0.22, coat=0.8, coat_rough=0.05, emission="#FF3A10", emit=0.9, bump=0.0)
     poly = [(-0.010, -0.085), (-0.018, -0.03), (-0.013, 0.0), (-0.0035, 0.43), (0.0035, 0.43), (0.013, 0.0), (0.018, -0.03), (0.010, -0.085)]
@@ -1530,3 +1535,217 @@ def gauge(ctx, value=0.86, label="IMPAIRMENT"):
     return {"camera": cam, "target": t, "subject": (0, 0, 0), "move_scale": 1.4,
             "glare": {"kind": "Bloom", "strength": 0.6, "threshold": 1.0, "size": 0.7},
             "jitter_scale": 0.3, "light_jitter_scale": 0.0, "exposure": 0.2}
+
+
+# =============================================================== kitchen (glass of water on the counter)
+_GH = 0.125      # glass height (m)
+
+
+def _r_out(z):
+    return 0.0335 + (0.0400 - 0.0335) * (z / _GH)
+
+
+def _r_in(z):
+    return _r_out(z) - 0.0024
+
+
+def _lathe_obj(name, profile, mat, sides=96):
+    """Surface of revolution about Z from [(r, z), ...] (r ~ 0 = pole), outward normals, smooth with sharp rims."""
+    verts, faces, rows = [], [], []
+    for r, z in profile:
+        if r < 1e-7:
+            verts.append((0.0, 0.0, z))
+            rows.append([len(verts) - 1])
+        else:
+            idx = []
+            for k in range(sides):
+                a = 2 * math.pi * k / sides
+                verts.append((r * math.cos(a), r * math.sin(a), z))
+                idx.append(len(verts) - 1)
+            rows.append(idx)
+    for i in range(len(rows) - 1):
+        a, b = rows[i], rows[i + 1]
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            if len(a) == 1 and len(b) == 1:
+                continue
+            if len(a) == 1:
+                faces.append((a[0], b[k2], b[k]))
+            elif len(b) == 1:
+                faces.append((a[k], a[k2], b[0]))
+            else:
+                faces.append((a[k], a[k2], b[k2], b[k]))
+    ob = _mesh_obj(name, verts, faces, mat, smooth=True)
+    if hasattr(ob.data, "set_sharp_from_angle"):
+        ob.data.set_sharp_from_angle(angle=R(50))
+    return ob
+
+
+def _glass_profile():
+    p = [(0.0, 0.0), (0.028, 0.0), (0.0325, 0.0012), (0.0335, 0.004)]
+    for z in (0.02, 0.05, 0.08, 0.11, _GH - 0.002):
+        p.append((_r_out(z), z))
+    p += [(_r_out(_GH) - 0.0003, _GH), (_r_out(_GH) - 0.0012, _GH + 0.0006), (_r_in(_GH) + 0.0003, _GH)]
+    for z in (0.11, 0.08, 0.05, 0.025, 0.016):
+        p.append((_r_in(z), z))
+    p += [(_r_in(0.016) - 0.003, 0.0125), (0.0, 0.0135)]
+    return p
+
+
+def _water_profile(level):
+    """Water body overlapping the inner wall by 0.6 mm (clean refraction), meniscus climbing the wall."""
+    rr = lambda z: _r_in(z) + 0.0006
+    p = [(0.0, 0.0118), (rr(0.016) - 0.002, 0.0118), (rr(0.016), 0.016)]
+    for z in (0.03, 0.05, 0.07, 0.09, 0.11):
+        if z < level - 0.004:
+            p.append((rr(z), z))
+    p += [(rr(level - 0.002), level - 0.002), (_r_in(level) - 0.0012, level + 0.0016),
+          (_r_in(level) - 0.006, level + 0.0003), (0.0, level)]
+    return p
+
+
+def _tile_mat(name, col="#EEF1F0", col2="#E2E8E6", grout="#B4B8B6"):
+    """Glossy subway tiles (0.15 x 0.075 m) on a wall in the XZ plane."""
+    m, nt, o = B._new_mat(name)
+    b = B.N(nt, "ShaderNodeBsdfPrincipled", (300, 0))
+    tc = B.N(nt, "ShaderNodeTexCoord", (-900, 0))
+    mp = B.N(nt, "ShaderNodeMapping", (-700, 0))
+    mp.inputs["Rotation"].default_value = (R(90), 0.0, 0.0)
+    B.L(nt, tc.outputs["Object"], mp.inputs["Vector"])
+    br = B.N(nt, "ShaderNodeTexBrick", (-450, 0))
+    br.offset = 0.5
+    for k, v in (("Scale", 1.0), ("Mortar Size", 0.0035), ("Mortar Smooth", 0.3), ("Brick Width", 0.15),
+                 ("Row Height", 0.075), ("Bias", 0.0)):
+        br.inputs[k].default_value = v
+    br.inputs["Color1"].default_value = B.rgba(col)
+    br.inputs["Color2"].default_value = B.rgba(col2)
+    br.inputs["Mortar"].default_value = B.rgba(grout)
+    B.L(nt, mp.outputs[0], br.inputs["Vector"])
+    B.L(nt, br.outputs["Color"], b.inputs["Base Color"])
+    rmap = B.N(nt, "ShaderNodeMapRange", (-200, -150))
+    rmap.inputs["To Min"].default_value = 0.08
+    rmap.inputs["To Max"].default_value = 0.7
+    B.L(nt, br.outputs["Fac"], rmap.inputs["Value"])
+    B.L(nt, rmap.outputs[0], b.inputs["Roughness"])
+    bp = B.N(nt, "ShaderNodeBump", (0, -300), Strength=0.6, Distance=0.002)
+    inv = B.N(nt, "ShaderNodeMath", (-200, -300), a_operation='SUBTRACT')
+    inv.inputs[0].default_value = 1.0
+    B.L(nt, br.outputs["Fac"], inv.inputs[1])
+    B.L(nt, inv.outputs[0], bp.inputs["Height"])
+    B.L(nt, bp.outputs[0], b.inputs["Normal"])
+    b.inputs["Coat Weight"].default_value = 0.6
+    b.inputs["Coat Roughness"].default_value = 0.05
+    B.L(nt, b.outputs[0], o.inputs["Surface"])
+    return m
+
+
+def _faucet(x, y, chrome):
+    cd = bpy.data.curves.new("faucet_curve", 'CURVE')
+    cd.dimensions = '3D'
+    cd.bevel_depth = 0.011
+    cd.bevel_resolution = 6
+    cd.resolution_u = 24
+    sp = cd.splines.new('BEZIER')
+    pts = [(x, y, 0.0), (x, y, 0.29), (x, y - 0.06, 0.365), (x, y - 0.14, 0.33), (x, y - 0.16, 0.265)]
+    sp.bezier_points.add(len(pts) - 1)
+    for bp, p in zip(sp.bezier_points, pts):
+        bp.co = p
+        bp.handle_left_type = bp.handle_right_type = 'AUTO'
+    ob = bpy.data.objects.new("faucet", cd)
+    B.coll().objects.link(ob)
+    ob.data.materials.append(chrome)
+    B.cylinder("faucet_base", (x, y, 0.012), r=0.026, depth=0.024, m=chrome, verts=48, bevel=0.003)
+    B.cylinder("faucet_tip", (x, y - 0.16, 0.262), r=0.0135, depth=0.018, m=chrome, verts=32)
+    B.cylinder("faucet_lever", (x + 0.03, y, 0.16), r=0.006, depth=0.07, m=chrome, rot=(0, 70, 0), verts=24)
+    return ob
+
+
+def kitchen(ctx, power="on", glass="full"):
+    """Close-up of a glass of water on a kitchen counter; faucet, lemons and a bright window soft behind it.
+    power: on (daylight + warm key) | off (night, moonlight only).  glass: full | half | empty."""
+    rng = ctx.rng
+    on = power != "off"
+    if on:
+        B.world_sky(sun_elev=32.0, sun_rot=160.0, strength=0.22, sun_disc=False)
+    else:
+        B.world_gradient(top="#0B1633", bottom="#03060E", strength=0.22)
+    # ---- counter, wall with a window behind the counter
+    stone = B.pbr("counter", "#2C3130", rough=0.24, bump=0.03, bump_scale=320, color_var=0.10, coat=0.55, coat_rough=0.05)
+    B.cube("counter", (0.0, 0.25, -0.02), (2.6, 1.4, 0.04), stone, bevel=0.003)
+    B.cube("counter_front", (0.0, -0.45, -0.32), (2.6, 0.02, 0.56), B.pbr("cab", "#5E7F72", rough=0.45, bump=0.05))
+    WY, W0, W1, Z0, Z1 = 0.63, -0.55, 0.55, 0.16, 1.15
+    tiles = _tile_mat("tiles")
+    paint = B.pbr("wall", "#EFE9DF", rough=0.8, bump=0.04, bump_scale=220)
+    B.cube("wall_low", (0.0, WY, Z0 / 2), (2.6, 0.02, Z0), tiles)
+    B.cube("wall_l", ((W0 - 1.3) / 2, WY, (Z0 + 2.0) / 2), (W0 + 1.3, 0.02, 2.0 - Z0), tiles)
+    B.cube("wall_r", ((W1 + 1.3) / 2, WY, (Z0 + 2.0) / 2), (1.3 - W1, 0.02, 2.0 - Z0), tiles)
+    B.cube("wall_top", (0.0, WY, (Z1 + 2.0) / 2), (W1 - W0, 0.02, 2.0 - Z1), paint)
+    frame_m = B.pbr("win_frame", "#F4F1EA", rough=0.35, bump=0.02)
+    B.cube("sill", (0.0, WY - 0.03, Z0 + 0.012), (W1 - W0 + 0.08, 0.10, 0.024), frame_m, bevel=0.004)
+    for nm, loc, size in (("fr_l", (W0, WY + 0.02, (Z0 + Z1) / 2), (0.04, 0.07, Z1 - Z0)),
+                          ("fr_r", (W1, WY + 0.02, (Z0 + Z1) / 2), (0.04, 0.07, Z1 - Z0)),
+                          ("fr_t", (0.0, WY + 0.02, Z1), (W1 - W0, 0.07, 0.04)),
+                          ("fr_m", (0.0, WY + 0.04, (Z0 + Z1) / 2), (0.025, 0.04, Z1 - Z0)),
+                          ("fr_h", (0.0, WY + 0.04, 0.66), (W1 - W0, 0.04, 0.025))):
+        B.cube(nm, loc, size, frame_m, bevel=0.003)
+    # garden outside (soft green bokeh by day, dark shapes by night)
+    leaf = B.pbr("bush", "#3F7A3A" if on else "#0E1A14", rough=0.7, bump=0.4, bump_scale=60, color_var=0.25, sss=0.1)
+    for i in range(9):
+        B.sphere("bush%d" % i, (rng.uniform(-1.3, 1.3), rng.uniform(1.6, 2.8), rng.uniform(-0.1, 0.55)),
+                 rng.uniform(0.35, 0.7), leaf, segs=24, rings=12)
+    # ---- props behind the glass
+    chrome = B.pbr("chrome", "#E4E8EE", rough=0.06, metal=1.0, bump=0.005, bump_scale=300, rough_var=0.02, color_var=0.02)
+    _faucet(-0.17, 0.50, chrome)
+    bowl = B.pbr("bowl", "#F3EFE8", rough=0.18, coat=0.6, bump=0.02)
+    _lathe_obj("bowl", [(0.0, 0.0), (0.045, 0.0), (0.085, 0.03), (0.11, 0.07), (0.106, 0.072), (0.08, 0.034),
+                        (0.042, 0.008), (0.0, 0.008)], bowl, sides=64).location = (0.22, 0.34, 0.0)
+    lemon = B.pbr("lemon", "#F2C21E", rough=0.42, bump=0.35, bump_scale=180, color_var=0.15, sss=0.05, coat=0.2)
+    for i, (dx, dy, dz) in enumerate(((-0.03, -0.01, 0.05), (0.035, 0.02, 0.05), (0.0, 0.03, 0.085))):
+        B.sphere("lemon%d" % i, (0.22 + dx, 0.34 + dy, dz), 0.036, lemon, segs=32, rings=16, scale=(1.0, 1.0, 1.25),
+                 rot=(rng.uniform(-30, 30), 80, rng.uniform(0, 180)))
+    board = B.wood("board", "#A8743F", "#6B4422", scale=6.0, rough=0.5)
+    B.cube("board", (0.40, WY - 0.05, 0.16), (0.26, 0.018, 0.33), board, bevel=0.006, rot=(-10, 0, 4))
+    pot = B.pbr("pot", "#B5653F", rough=0.7, bump=0.2, bump_scale=90)
+    B.cylinder("pot", (-0.36, 0.44, 0.05), r=0.05, depth=0.10, m=pot, verts=40, bevel=0.004)
+    herb = B.pbr("herb", "#4E8F3A", rough=0.55, sss=0.15, color_var=0.2)
+    for i in range(14):
+        B.sphere("herb%d" % i, (-0.36 + rng.uniform(-0.05, 0.05), 0.44 + rng.uniform(-0.05, 0.05), 0.12 + rng.uniform(0, 0.09)),
+                 rng.uniform(0.018, 0.03), herb, segs=12, rings=6, scale=(1.0, 0.5, 1.6))
+    # ---- the glass + water
+    gm = B.glass("glass", "#FFFFFF", rough=0.0, ior=1.5)
+    _lathe_obj("glass", _glass_profile(), gm, sides=128)
+    wm = B.glass("water", "#EAF6FF", rough=0.0, ior=1.333)
+    level = {"full": 0.104, "half": 0.064}.get(glass)
+    if level:
+        _lathe_obj("water", _water_profile(level), wm, sides=128)
+    else:
+        # just emptied: a thin film at the bottom + droplets clinging to the inner wall
+        _lathe_obj("water_film", [(0.0, 0.0128), (_r_in(0.016) - 0.0025, 0.0128), (_r_in(0.016) - 0.0035, 0.0142),
+                                  (0.0, 0.0146)], wm, sides=96)
+        for i in range(16):
+            z = rng.uniform(0.022, 0.11)
+            a = rng.uniform(0, 2 * math.pi)
+            rd = rng.uniform(0.0012, 0.0028)
+            rr = _r_in(z) - rd * 0.35
+            B.sphere("drop%d" % i, (rr * math.cos(a), rr * math.sin(a), z), rd, wm, segs=16, rings=8,
+                     scale=(1.0, 1.0, 1.35))
+    # ---- lights
+    if on:
+        sun_d = Vector((0.28, -1.0, -0.62)).normalized()          # direction the sunlight travels (through the window)
+        s = B.sun("kitchen_sun", (0, 0, 0), 2.6, "#FFE4BF", 2.2)
+        s.rotation_euler = (-sun_d).to_track_quat('Z', 'Y').to_euler()
+        s["no_jitter"] = True
+        B.area("window_fill", (0.0, WY + 0.15, 0.62), (0.0, 0.0, 0.08), 38, "#CFE2FF", 1.0, 'RECTANGLE')
+        B.area("key", (-0.45, -0.38, 0.42), (0.0, 0.0, 0.06), 9, ctx.col("key", "#FFE3C4"), 0.45)
+        B.area("glass_strip", (0.32, -0.10, 0.10), (0.0, 0.0, 0.06), 6, "#FFFFFF", 0.25, 'RECTANGLE').scale = (0.15, 1.0, 1.0)
+        expo = -0.35
+    else:
+        mo = B.sun("moon", (0, 0, 0), 0.35, "#8FB0FF", 1.5)
+        mo.rotation_euler = Vector((0.3, 1.0, 0.75)).normalized().to_track_quat('Z', 'Y').to_euler()
+        B.area("window_fill", (0.0, WY + 0.2, 0.6), (0.0, 0.0, 0.08), 9, "#6F90E8", 1.0, 'RECTANGLE')
+        B.area("glass_strip", (0.32, -0.10, 0.10), (0.0, 0.0, 0.06), 0.8, "#9DB8FF", 0.25, 'RECTANGLE').scale = (0.15, 1.0, 1.0)
+        expo = 0.9
+    cam, t = B.camera((0.0, -0.50, 0.165), (0.0, 0.0, 0.064), lens=50, fstop=2.2, focus=(0.0, -0.036, 0.06))
+    return {"camera": cam, "target": t, "subject": (0.0, 0.0, 0.065), "move_scale": 0.2,
+            "glare": {"kind": "Bloom", "strength": 0.35, "threshold": 1.2, "size": 0.6},
+            "jitter_scale": 0.25, "light_jitter_scale": 0.0, "exposure": expo}

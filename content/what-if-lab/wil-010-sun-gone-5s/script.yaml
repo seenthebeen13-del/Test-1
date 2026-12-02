@@ -20,12 +20,14 @@ lines:
     shot: {scene: character.lookdev, params: {outfit: hoodie, expr: neutral, shot: bust, bg: warm}, move: slide_right}
   - text: "Sunlight takes 8 minutes to reach you."
     label: "8 MIN 20 SEC"
-    warn: "Light from Sun to Earth takes ~8 min 20 s | NASA Sun facts"
+    warn: "Light from Sun to Earth takes ~8 min 20 s | Smithsonian NASM; NASA Earth fact sheet (149.6 million km / c = 499 s)"
+    checked: true
     shot: {scene: space_earth.sun_earth, params: {sun: on, view: wide, wave: true}, move: orbit_left}
   - text: "The light already in flight keeps coming."
     shot: {scene: space_earth.sun_earth, params: {sun: off, view: close, wave: true}, move: drift_up}
   - text: "Gravity travels at the speed of light too."
     warn: "Gravity changes propagate at the speed of light | LIGO/Virgo GW170817 (2017); Einstein's general relativity"
+    checked: true
     shot: {scene: space_earth.sun_earth, params: {sun: off, view: wide, wave: true, orbit_ring: true}, move: pull_out}
   - text: "So Earth keeps orbiting for 8 more minutes."
     shot: {scene: space_earth.earth, params: {view: wide, axis: false, tilt: 23.4, climate: normal}, move: slide_left}
@@ -36,16 +38,20 @@ lines:
     shot: {scene: earth.night_coast, params: {moon: false, max: look_up, tide: high, stars: 1.4}, move: push_in}
   - text: "The Moon goes dark too. It only reflects."
     warn: "The Moon shines by reflected sunlight | NASA Moon facts"
+    checked: true
     shot: {scene: space_earth.earth_moon, params: {orbit_ring: true}, move: drift_down}
-  - text: "Earth shoots off in a straight line."
+  - text: "Without gravity, Earth coasts in a straight line."
     warn: "Without the Sun's gravity Earth would move in a straight line at its orbital speed | Newton's first law"
-    shot: {scene: space_earth.sun_earth, params: {sun: off, view: wide, orbit_ring: true}, move: orbit_right}
+    checked: true
+    shot: {scene: space_earth.sun_earth, params: {sun: off, view: wide, orbit_ring: true, path: true}, move: orbit_right}
   - text: "But only 150 kilometers in five seconds."
     label: "150 KM"
     warn: "Earth's orbital speed ~29.8 km/s, so ~150 km in 5 s | NASA Earth fact sheet"
-    shot: {scene: space_earth.sun_earth, params: {sun: off, view: close, orbit_ring: true}, move: push_in}
+    checked: true
+    shot: {scene: space_earth.sun_earth, params: {sun: off, view: close, orbit_ring: true, path: true}, move: push_in}
   - text: "Barely off course. Temperatures barely move."
     warn: "Atmosphere and oceans hold heat for far longer than 5 s | NOAA / NASA Earth energy budget"
+    checked: true
     shot: {scene: space_earth.earth, params: {view: wide, axis: false, tilt: 23.4, climate: normal}, move: pull_out}
   - text: "Second five: the Sun's light returns. Day again."
     label: "SECOND 5"

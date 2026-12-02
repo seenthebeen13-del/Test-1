@@ -622,3 +622,187 @@ def _tilt_marks_at(ctx, c, tilt, axis_len):
         a = R(tilt) * i / 12
         arc.append((c.x + math.sin(a) * rad, c.y, c.z + math.cos(a) * rad))
     _dots("tarc", arc, 0.032, B.emit("tilt_arc", col, 10.0))
+
+
+# ------------------------------------------------------------------ scene: sun_earth
+SUN_D, SUN_R = 16.0, 3.0      # scene distance Earth->Sun and Sun radius (diagram scale, Earth radius 1)
+
+
+def sun_material(fade=0.0, strength=4.2, name="sun_surface"):
+    """Photosphere: granulation cells + limb darkening, emissive. fade 0..1 eats it away with noise holes."""
+    m, nt, out_ = B._new_mat(name)
+    t = T(nt)
+    tc = t.node("ShaderNodeTexCoord")
+    P = tc.outputs["Object"]
+    cells = t.ramp(t.voro(P, 9.0, 'F1', 1.0), 0.6, 0.0)
+    big = t.noise(P, 1.3, detail=7.0, rough=0.6, dist=0.5)
+    lw = t.node("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.5
+    limb = t.math('POWER', t.math('SUBTRACT', 1.0, lw.outputs["Facing"]), 0.55)
+    grain = t.math('ADD', t.math('MULTIPLY', cells, 0.55), t.math('MULTIPLY', big, 0.45))
+    heat = t.math('ADD', t.math('MULTIPLY', limb, 0.7), t.math('MULTIPLY', grain, 0.3))
+    col = t.cramp(heat, [(0.0, "#9A2204"), (0.35, "#F25C0C"), (0.62, "#FFA21F"), (0.9, "#FFE07A")])
+    em = B.N(nt, "ShaderNodeEmission", (300, 100))
+    t.put(em.inputs["Color"], col)
+    t.put(em.inputs["Strength"], t.math('MULTIPLY', t.math('ADD', heat, 0.3), strength * (1.0 - 0.6 * fade)))
+    if fade <= 0.0:
+        nt.links.new(em.outputs[0], out_.inputs["Surface"])
+        return m
+    thr = 0.78 - 0.4 * fade
+    keep = t.ramp(t.noise(P, 1.5, detail=8.0, rough=0.62, dist=1.2), thr + 0.03, thr - 0.03)
+    tr = B.N(nt, "ShaderNodeBsdfTransparent", (300, -100))
+    mx = B.N(nt, "ShaderNodeMixShader", (500, 0))
+    t.put(mx.inputs[0], keep)
+    nt.links.new(tr.outputs[0], mx.inputs[1])
+    nt.links.new(em.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out_.inputs["Surface"])
+    return m
+
+
+def _glow_billboard(name, center, radius, color, strength, cam_pos, power=2.4):
+    """Soft radial glow on a camera-facing plane (additive, no hard edge), placed just behind `center`."""
+    m, nt, out_ = B._new_mat(name)
+    t = T(nt)
+    tc = t.node("ShaderNodeTexCoord")
+    d = t.vmath('LENGTH', tc.outputs["Object"])
+    fall = t.math('POWER', t.math('MAXIMUM', t.math('SUBTRACT', 1.0, d), 0.0), power)
+    em = B.N(nt, "ShaderNodeEmission", (300, 100))
+    em.inputs["Color"].default_value = B.rgba(color)
+    t.put(em.inputs["Strength"], t.math('MULTIPLY', fall, strength))
+    tr = B.N(nt, "ShaderNodeBsdfTransparent", (300, -100))
+    ad = B.N(nt, "ShaderNodeAddShader", (500, 0))
+    nt.links.new(tr.outputs[0], ad.inputs[0])
+    nt.links.new(em.outputs[0], ad.inputs[1])
+    nt.links.new(ad.outputs[0], out_.inputs["Surface"])
+    away = (Vector(center) - Vector(cam_pos)).normalized()
+    o = B.plane(name, tuple(Vector(center) + away * SUN_R * 1.05), 2.0, m)
+    o.scale = (radius, radius, radius)
+    o.rotation_euler = (-away).to_track_quat('Z', 'Y').to_euler()
+    _hide_from_rays(o)
+    return o
+
+
+def _plane_ring(name, center, radius, normal, minor, mat, halo=None):
+    """Thin glowing circle (torus) in the plane with `normal`, seen only by the camera."""
+    segs = max(96, min(480, int(radius * 26)))
+    objs = []
+    o = B.torus(name, tuple(center), radius, minor, mat, maj_seg=segs, min_seg=10)
+    o.rotation_euler = normal.to_track_quat('Z', 'Y').to_euler()
+    _hide_from_rays(o)
+    objs.append(o)
+    if halo is not None:
+        h = B.torus(name + "_halo", tuple(center), radius, minor * 4.5, halo, maj_seg=segs, min_seg=14)
+        h.rotation_euler = o.rotation_euler.copy()
+        _hide_from_rays(h)
+        objs.append(h)
+    return objs
+
+
+def sun_earth(ctx, sun="on", view="wide", wave=False, orbit_ring=False, path=None):
+    """The Sun and Earth (diagram scale). Earth is seen from its night side, so sunlight shows as a bright crescent
+    and city lights glow on the dark face.
+    sun: on | fading (dissolving, light still arriving) | off (gone: dotted outline where it was)
+    wave: light / gravity wavefronts as rings in the orbital plane; with sun off they are the last light still in
+          flight, behind a cool 'darkness front' bubble that has not reached Earth yet (Earth stays lit).
+    orbit_ring: Earth's orbit.  path: straight-line tangent from Earth (default: on when sun off, no wave, orbit)."""
+    if path is None:
+        path = sun == "off" and orbit_ring and not wave
+    _world_stars(ctx)
+    E = Vector((0.0, 0.0, 0.0))
+    S = SUN_DIR * SUN_D
+    lit = sun != "off" or wave              # light already in flight still reaches Earth
+    lamp = _sun_lamp(ctx, strength=7.5)
+    if not lit:
+        lamp.data.energy = 0.0
+    _earth(ctx, tuple(E), 1.0, 23.4, "normal", lon=-35.0, xt=9.0, seed=0.0)
+    if not lit:
+        for nm in ("atmo", "atmo_inner"):
+            o = bpy.data.objects.get(nm)
+            if o is not None:
+                o.hide_render = True
+    # camera (framing solved numerically: Earth lower right, Sun upper left, crescent phase ~143 deg)
+    w = Vector((math.cos(R(18)) * math.cos(R(18)), math.cos(R(18)) * math.sin(R(18)), math.sin(R(18))))
+    if view == "close":
+        C, Tg, lens, subj, ms = w * 4.2, S * 0.16, 30, E, 2.0
+    else:
+        C, Tg, lens, subj, ms = w * 6.0, S * 0.25, 32, S * 0.25, 4.0
+    f = (Tg - C).normalized()
+    right = f.cross(Vector((0, 0, 1))).normalized()
+    u = SUN_DIR.normalized()
+    vel = (right - u * right.dot(u)).normalized()      # Earth's orbital velocity, pointing screen-right
+    nrm = u.cross(vel).normalized()                     # orbital plane normal
+    # ---- the Sun
+    if sun in ("on", "fading"):
+        fade = 0.65 if sun == "fading" else 0.0
+        so = B.sphere("sun_body", tuple(S), SUN_R, sun_material(fade), segs=128, rings=64)
+        _hide_from_rays(so)
+        k = 1.0 - 0.6 * fade
+        _glow_billboard("sun_glow", S, SUN_R * 2.6, "#FF9A3C", 3.2 * k, C, power=2.2)
+        _glow_billboard("sun_haze", S, SUN_R * 5.0, "#FF7A2A", 0.35 * k, C, power=3.0)
+    else:
+        # where the Sun was: a dotted outline facing the camera
+        face = (C - S).normalized()
+        a1 = face.cross(Vector((0, 0, 1))).normalized()
+        a2 = face.cross(a1).normalized()
+        pts = [tuple(S + (a1 * math.cos(2 * math.pi * i / 36) + a2 * math.sin(2 * math.pi * i / 36)) * SUN_R)
+               for i in range(36)]
+        _dots("sun_ghost", pts, 0.055, B.emit("sun_ghost", "#FFE2B0", 2.2))
+    # ---- orbit + straight-line path
+    if orbit_ring:
+        col = ctx.col("primary", "#2EC5FF")
+        _plane_ring("orbit", S, SUN_D, nrm, 0.022, B.emit("orbit_glow", col, 6.0),
+                    shell_glow_material(col, 0.9, 1.0, 0.0, "orbit_halo"))
+    if path:
+        acc = ctx.col("accent", "#FFC23D")
+        d = -vel                                         # head off across the frame (screen-left)
+        L = 3.0 if view == "close" else 9.0          # close-up: 'barely off course'
+        n = 12 if view == "close" else 26
+        pts = [tuple(E + d * (1.18 + L * i / (n - 1))) for i in range(n)]
+        _dots("path", pts, 0.045, B.emit("path_glow", acc, 7.0))
+        tip = B.cone("path_tip", tuple(E + d * (1.18 + L + 0.45)), r1=0.2, r2=0.0, depth=0.55, m=B.emit("path_tip", acc, 4.0))
+        tip.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+        _hide_from_rays(tip)
+    # ---- wavefronts
+    rings = []
+    if wave:
+        warm = B.emit("light_ring", "#FFD27A", 4.5)
+        warm_h = shell_glow_material("#FFC15A", 0.35, 1.0, 0.0, "light_ring_halo")
+        if sun == "off":
+            radii, front = (0.66, 0.82), 0.5
+        elif sun == "fading":
+            radii, front = (0.32, 0.52, 0.72), 0.12
+        else:
+            radii, front = (0.22, 0.42, 0.62, 0.82), None
+        for i, rr in enumerate(radii):
+            rings += _plane_ring("light%d" % i, S, rr * SUN_D, nrm, 0.022, warm, warm_h)
+        if front:
+            cool = "#C08CFF"
+            rings += _plane_ring("front", S, front * SUN_D, nrm, 0.03, B.emit("front_ring", cool, 6.0),
+                                 shell_glow_material(cool, 0.8, 1.0, 0.0, "front_halo"))
+    if ctx.native and rings:
+        f1 = max(2, ctx.frames)
+        for o in rings:
+            r0 = o.dimensions.x / 2 if o.dimensions.x > 0 else 1.0
+            s1 = 1.0 + 0.06 * SUN_D / max(1.0, r0)
+            B.animate(o, "scale", (1, 1, 1), (s1, s1, s1), 1, f1, 'LINEAR')
+    if path:
+        d = -vel
+        side = (u - d * u.dot(d)).normalized()           # in-plane, toward the Sun (the orbit bends this way)
+        up = nrm if (w * 6.0).dot(nrm) > 0 else -nrm
+        if view == "close":
+            C, Tg, lens = E - d * 2.4 + up * 3.6 + side * 0.2, E + d * 1.9 + side * 0.2, 30
+        else:
+            C, Tg, lens = E - d * 3.4 + up * 6.2 + side * 0.35, E + d * 3.8 + side * 0.35, 28
+        subj, ms = E + d * 2.0, 2.0
+    cam, tgt = B.camera(tuple(C), tuple(Tg), lens=lens)
+    if path:
+        # looking down on the orbital plane, screen-up = the straight path; the orbit bends away to one side
+        from mathutils import Matrix
+        cam.constraints.clear()
+        fwd = (Tg - C).normalized()
+        upv = (d - fwd * d.dot(fwd)).normalized()
+        rgt = fwd.cross(upv).normalized()
+        cam.rotation_euler = Matrix((rgt, upv, -fwd)).transposed().to_euler()
+    return {"camera": cam, "target": tgt, "subject": tuple(subj), "move_scale": ms,
+            "glare": {"kind": "Bloom", "strength": 0.5, "threshold": 1.0, "size": 0.7},
+            "jitter_scale": 0.0 if path else 0.3, "light_jitter_scale": 0.0, "exposure": 0.0 if lit else 0.6}
