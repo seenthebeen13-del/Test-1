@@ -20,8 +20,8 @@ log() { echo "[pod $(date -u +%H:%M:%S)] $*"; }
 self_delete() {                           # best effort; runpod_job.py also deletes the pod when it sees the results
   [ -n "${RUNPOD_POD_ID:-}" ] || return 0
   if [ -n "${RUNPOD_API_KEY:-}" ]; then
-    curl -fsS https://api.runpod.io/graphql -H "Authorization: Bearer $RUNPOD_API_KEY" -H "Content-Type: application/json" \
-      -d "{\"query\":\"mutation { podTerminate(input: {podId: \\\"$RUNPOD_POD_ID\\\"}) }\"}" && return 0
+    curl -fsS -X DELETE "https://api.runpod.io/v2/pods/$RUNPOD_POD_ID" -H "Authorization: Bearer $RUNPOD_API_KEY" \
+      && return 0
   fi
   command -v runpodctl >/dev/null && runpodctl remove pod "$RUNPOD_POD_ID"
 }
