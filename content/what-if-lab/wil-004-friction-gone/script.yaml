@@ -78,7 +78,7 @@ tiktok:
   caption: "Friction gone for 5 seconds: what would you notice first? 🛞"
 cover:
   text: "NO GRIP"
-  shot: 2
+  shot: 12   # Max mid-slip on the street (line 12)
   brief: "Max in hoodie mid-slip, arms flailing, on a bright street; high-contrast motion lines. 'GRIP' in accent amber."
 hashtags:
   youtube: ["#shorts", "#science", "#physics", "#friction", "#whatif"]

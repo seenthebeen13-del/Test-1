@@ -73,3 +73,31 @@ date,run_id,gpu,cloud,video_id,shot,kind,seconds_per_frame,samples,resolution,de
 2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,"10 space_earth.sun_earth (re-render, solo)",still,6.6,512,1620x2880,GPU
 2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,"11 space_earth.sun_earth (re-render, solo)",still,8.8,512,1620x2880,GPU
 2026-12-02,20261202-pc-937hphbytdwjw6,NVIDIA GeForce RTX 4090,SECURE,wil-010-sun-gone-5s,"13 space_earth.sun_earth (re-render, solo)",still,7.4,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,1 earth.street,still,39.47,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,2 character.lookdev,still,39.178,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,3 earth.street,still,50.139,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,4 earth.street,still,48.98,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,5 earth.street,still,51.623,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,6 earth.street,still,49.03,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,7 character.lookdev,still,33.159,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,8 earth.street,still,38.364,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,9 earth.street,still,50.453,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,10 character.lookdev,still,42.283,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,11 earth.street,still,48.655,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,12 earth.street,still,37.052,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,13 character.lookdev,still,26.933,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-004-friction-gone,14 earth.street,still,38.51,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,1 earth.street,still,30.85,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,2 earth.street,still,49.999,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,3 earth.street,still,38.19,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,4 interior.kitchen,still,37.61,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,5 interior.clock,still,52.167,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,6 character.lookdev,still,38.405,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,7 earth.street,still,32.817,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,8 earth.street,still,36.699,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,9 interior.gauge,still,14.617,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,10 interior.gauge,still,24.508,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,11 earth.street,still,30.533,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,12 interior.bedroom,still,61.798,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,13 earth.street,still,33.174,512,1620x2880,GPU
+2026-12-02,20261202-pc-dn88wmx6h6rpbv,NVIDIA GeForce RTX 4090,SECURE,wil-007-power-off,14 interior.kitchen,still,40.932,512,1620x2880,GPU

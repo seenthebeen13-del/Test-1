@@ -81,7 +81,7 @@ tiktok:
   caption: "Five seconds of no power: what's the first thing you'd lose? 💡"
 cover:
   text: "BLACKOUT"
-  shot: 2
+  shot: 1    # dark skyline with Max on the roof (line 1)
   brief: "A city skyline half in darkness, Max small in the foreground with phone light; 'OUT' in accent amber."
 hashtags:
   youtube: ["#shorts", "#science", "#electricity", "#blackout", "#whatif"]
