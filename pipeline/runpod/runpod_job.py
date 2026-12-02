@@ -15,38 +15,35 @@ Keys (none of them live in this repo):
                     or as the environment variable RUNPOD_API_KEY.
   GitHub token    - saved in RunPod (Settings > Secrets) as `github_token`; only the pod ever reads it.
 """
-import json, os, shlex, shutil, subprocess, sys, time, urllib.error, urllib.request
+import json, os, shlex, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
-API = "https://api.runpod.io/graphql"
+API = "https://api.runpod.io/v2"            # REST v2 (GraphQL is retired in January 2027)
 REPO = "https://github.com/seenthebeen13-del/Test-1.git"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 IMAGE = "nvidia/cuda:12.4.1-base-ubuntu22.04"
 
 
-def gql(query, variables=None):
+def api(method, path, body=None, ok404=False):
     key = os.environ.get("RUNPOD_API_KEY", "placeholder-injected-by-proxy")
-    req = urllib.request.Request(API, data=json.dumps({"query": query, "variables": variables or {}}).encode(),
+    req = urllib.request.Request(API + path, method=method, data=None if body is None else json.dumps(body).encode(),
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
-            out = json.loads(r.read())
+            raw = r.read()
     except urllib.error.HTTPError as e:
-        sys.exit(f"RunPod API: HTTP {e.code} {e.read().decode(errors='replace')[:500]}")
-    if out.get("errors"):
-        sys.exit(f"RunPod API error: {out['errors']}")
-    return out["data"]
-
-
-POD_FIELDS = "id name desiredStatus costPerHr machine { gpuDisplayName }"
+        if ok404 and e.code == 404:
+            return None
+        sys.exit(f"RunPod API: {method} {path}: HTTP {e.code} {e.read().decode(errors='replace')[:500]}")
+    return json.loads(raw) if raw.strip() else {}
 
 
 def get_pod(pid):
-    return gql(f"query($id: String!) {{ pod(input: {{podId: $id}}) {{ {POD_FIELDS} }} }}", {"id": pid}).get("pod") or {}
+    return api("GET", f"/pods/{pid}", ok404=True) or {}
 
 
 def terminate(pid):
-    gql("mutation($id: String!) { podTerminate(input: {podId: $id}) }", {"id": pid})
+    api("DELETE", f"/pods/{pid}")
 
 
 def git(*a, check=True):
@@ -58,12 +55,18 @@ def current_branch():
 
 
 def cmd_list():
-    pods = gql(f"query {{ myself {{ pods {{ {POD_FIELDS} }} }} }}")["myself"]["pods"]
+    pods, cursor = [], None
+    while True:                                  # GET /v2/pods is paged
+        page = api("GET", "/pods?limit=100" + (f"&cursor={urllib.parse.quote(cursor)}" if cursor else ""))  # rp-migrate: ignore (api() prefixes /v2)
+        pods += page.get("pods") or []
+        cursor = (page.get("pagination") or {}).get("nextCursor")
+        if not (page.get("pagination") or {}).get("hasNextPage") or not cursor:
+            break
     if not pods:
         print("No pods."); return
     for p in pods:
-        print(f"{p['id']}  {(p.get('name') or '')[:30]:30s}  {p.get('desiredStatus','?'):10s}  "
-              f"${p.get('costPerHr', '?')}/h  {(p.get('machine') or {}).get('gpuDisplayName', '')}")
+        print(f"{p['id']}  {(p.get('name') or '')[:30]:30s}  {p.get('status','?'):12s}  "
+              f"${p.get('cost', '?')}/h  {(p.get('gpu') or {}).get('id', '')}")
 
 
 def fetch(run_id):
@@ -99,16 +102,15 @@ def cmd_render(a):
         env["CYCLES_SAMPLES"] = opt("--samples")
     start = ("apt-get update -qq && apt-get install -y -qq curl >/dev/null && "
              f"curl -fsSL https://raw.githubusercontent.com/seenthebeen13-del/Test-1/{branch}/pipeline/runpod/pod_render.sh | bash")
-    inp = {"name": f"render-{run_id}", "imageName": IMAGE, "gpuTypeId": gpu, "gpuCount": 1,
-           "cloudType": "COMMUNITY" if "--community" in a else "SECURE", "containerDiskInGb": 40, "volumeInGb": 0,
-           "env": [{"key": k, "value": v} for k, v in env.items()], "dockerArgs": f"bash -c {shlex.quote(start)}"}
+    inp = {"name": f"render-{run_id}", "image": IMAGE, "gpu": {"id": gpu, "count": 1},   # no `mounts`: no volume
+           "cloud": "COMMUNITY" if "--community" in a else "SECURE", "disk": 40,
+           "env": env, "args": f"bash -c {shlex.quote(start)}"}
     print(f"Run {run_id}: {len(specs)} Short(s) on 1x {gpu}, branch {branch}, hard limit {minutes} min")
     if "--yes" not in a and input("Start the pod (this costs money while it runs)? [y/N] ").strip().lower() != "y":
         sys.exit("cancelled")
-    pod = gql(f"mutation($i: PodFindAndDeployOnDemandInput) {{ podFindAndDeployOnDemand(input: $i) {{ {POD_FIELDS} }} }}",
-              {"i": inp})["podFindAndDeployOnDemand"]
+    pod = api("POST", "/pods", inp)  # rp-migrate: ignore (api() prefixes /v2)
     pid = (pod or {}).get("id") or sys.exit(f"no pod id in the reply (that GPU may be sold out; try another --gpu): {pod}")
-    print(f"pod {pid} started (${pod.get('costPerHr', '?')}/h). Waiting for results on branch runpod/{run_id} ...")
+    print(f"pod {pid} started (${pod.get('cost', '?')}/h). Waiting for results on branch runpod/{run_id} ...")
     t0, res = time.time(), None
     try:
         while time.time() - t0 < (minutes + 15) * 60:
@@ -117,8 +119,8 @@ def cmd_render(a):
             if res:
                 break
             st = get_pod(pid)
-            print(f"  {int((time.time()-t0)/60)} min: pod {st.get('desiredStatus', '?')}", flush=True)
-            if (not st or st.get("desiredStatus") in ("TERMINATED", "EXITED")) and not fetch(run_id):
+            print(f"  {int((time.time()-t0)/60)} min: pod {st.get('status', '?')}", flush=True)
+            if (not st or st.get("status") in ("TERMINATED", "EXITED")) and not fetch(run_id):
                 print("  pod ended without results"); break
     finally:
         try:
