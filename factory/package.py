@@ -116,8 +116,10 @@ def _next_publish(cfg):
         return None
 
 
-def _tags(cfg, platform, n=5):
-    tags = list((cfg.get("hashtags", {}) or {}).get(platform, []))[:n]
+def _tags(cfg, platform, n=5, script=None):
+    """3-5 hashtags per platform: the script's own (topic-specific) list wins over the channel defaults."""
+    own = ((script or {}).get("hashtags") or {}).get(platform)
+    tags = list(own or (cfg.get("hashtags", {}) or {}).get(platform, []))[:n]
     if platform == "youtube" and "#shorts" not in [t.lower() for t in tags]:
         tags = ["#shorts"] + tags[:n - 1]
     return tags
@@ -129,7 +131,7 @@ def metadata(script, timeline, cfg, qa, extra, out_json):
     yt, tt = script.get("youtube") or {}, script.get("tiktok") or {}
     title = yt.get("title") or script.get("title") or timeline.get("video_id", "")
     desc = yt.get("description") or script.get("description") or ""
-    yt_tags, tt_tags = _tags(cfg, "youtube"), _tags(cfg, "tiktok")
+    yt_tags, tt_tags = _tags(cfg, "youtube", script=script), _tags(cfg, "tiktok", script=script)
     warns = [{"line": i, "text": l.get("text"), "warn": l["warn"]}
              for i, l in enumerate(script.get("lines") or []) if l.get("warn")]
     tt_cap = tt.get("caption") or title

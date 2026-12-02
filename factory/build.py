@@ -5,6 +5,7 @@
 
 --cpu      run the chosen profile on CPU (OptiX -> OpenImageDenoise)
 --stills   render every shot as a still + 2D move (the draft path), even with the final profile
+--repackage  only redo cover.jpg + metadata.json from an existing render
 --quick    tiny 8-spp renders at 1/4 size: tests the whole pipeline in minutes (never for review)
 
 Steps (factory/CONTRACTS.md): validate script -> pick hook (deterministic) -> TTS per line -> timeline ->
@@ -203,11 +204,36 @@ def build(script_path, profile="draft", out=None, cpu=False, stills=False, paral
     return report
 
 
+def repackage(script_path, out=None):
+    """Redo cover.jpg + metadata.json from an existing render (after a title/hashtag/cover edit)."""
+    from factory import package
+    s = S.load(script_path)
+    cfg = C.load(s["channel"])
+    out = out or C.path("out", s["channel"], s["id"])
+    tl = json.load(open(os.path.join(out, "timeline.json")))
+    qa_res = json.load(open(os.path.join(out, "qa_report.json")))
+    rep = json.load(open(os.path.join(out, "build_report.json"))) if os.path.exists(os.path.join(out, "build_report.json")) else {}
+    best, scored = S.pick_hook(s)
+    cv = s.get("cover", {})
+    ci = min(len(tl["shots"]) - 1, max(0, int(cv.get("shot", 1)) - 1))
+    sh = tl["shots"][ci]
+    src = sh["src"] if sh["kind"] == "still" else os.path.join(sh["src"], f"{max(1, sh['nframes'] // 2):04d}.png")
+    package.cover(src, cv.get("text") or s["title"], tl["palette"], os.path.join(out, "cover.jpg"))
+    extra = {k: rep.get(k) for k in ("profile", "device", "render_seconds", "shots_native", "shots_still",
+                                     "build_seconds", "cost_usd", "notes")}
+    extra["hook_scores"] = scored
+    package.metadata(dict(s, hook={"text": best["hook"], "formula": best["formula"], "score": best["total"]}),
+                     tl, cfg, qa_res, extra, os.path.join(out, "metadata.json"))
+    log(f"repackaged {s['id']} -> {out}")
+
+
 def main():
     a = sys.argv[1:]
     if not a:
         print(__doc__); sys.exit(1)
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
+    if "--repackage" in a:
+        repackage(a[0], opt("--out")); return
     build(a[0], profile=opt("--profile", "draft"), out=opt("--out"), cpu="--cpu" in a, stills="--stills" in a,
           parallel=int(opt("--parallel", 0)) or None, force_render="--force-render" in a, quick="--quick" in a)
 

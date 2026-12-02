@@ -65,3 +65,6 @@ cover:                       # /yt-package: <= 3 words, never repeats the title
   text: "DAY 3"
   shot: 1                    # 1-based line whose frame is used
   brief: "Max wide awake in bed, clock glowing 11:59 in the dark; cool clock light on his face against a deep-blue room. '3' in accent amber."
+hashtags:                    # 3-5 per platform, topic-specific (overrides channel defaults)
+  youtube: ["#shorts", "#science", "#sleep", "#humanbody", "#whatif"]
+  tiktok: ["#science", "#sleep", "#humanbody", "#whatif", "#learnontiktok"]

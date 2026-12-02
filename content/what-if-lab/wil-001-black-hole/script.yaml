@@ -67,3 +67,6 @@ cover:                       # /yt-package: <= 3 words, never repeats the title
   text: "FEET FIRST"
   shot: 2                    # 1-based line whose frame is used
   brief: "Max close-up in the astronaut suit, worried, falling feet-first; the golden disk glow behind the helmet holds contrast against black space. 'FIRST' in accent amber."
+hashtags:                    # 3-5 per platform, topic-specific (overrides channel defaults)
+  youtube: ["#shorts", "#science", "#space", "#blackhole", "#whatif"]
+  tiktok: ["#science", "#space", "#blackhole", "#whatif", "#learnontiktok"]
