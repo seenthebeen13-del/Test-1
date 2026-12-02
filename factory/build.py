@@ -5,6 +5,7 @@
 
 --cpu      run the chosen profile on CPU (OptiX -> OpenImageDenoise)
 --stills   render every shot as a still + 2D move (the draft path), even with the final profile
+--quick    tiny 8-spp renders at 1/4 size: tests the whole pipeline in minutes (never for review)
 
 Steps (factory/CONTRACTS.md): validate script -> pick hook (deterministic) -> TTS per line -> timeline ->
 Cycles shots (cached) -> audio mix -> compose 60 fps -> QA (auto re-run once) -> cover + metadata.
@@ -76,7 +77,8 @@ def make_timeline(s, lines, tts, cfg, style, video_id):
             "hook_end": out_lines[n_hook - 1]["end"], "seed": style["video_seed"], "palette": style["palette"]}
 
 
-def build(script_path, profile="draft", out=None, cpu=False, stills=False, parallel=None, force_render=False):
+def build(script_path, profile="draft", out=None, cpu=False, stills=False, parallel=None, force_render=False,
+          quick=False):
     t_all = time.time()
     s = S.load(script_path)
     cfg = C.load(s["channel"])
@@ -113,6 +115,8 @@ def build(script_path, profile="draft", out=None, cpu=False, stills=False, paral
         prof["device"] = "CPU"
         if prof.get("denoiser") == "OPTIX":
             prof["denoiser"] = "OPENIMAGEDENOISE"
+    if quick:      # pipeline smoke test: tiny, noisy renders (never for review or posting)
+        prof.update(samples=8, oversize=0.25, adaptive_threshold=0.1)
     native_mode = prof.get("motion_mode") == "native" and not stills
     rng = C.rng_for(style["seed"], vid, "moves")
     moves = pick_moves(lines, cfg, rng, two_d=not native_mode)
@@ -205,7 +209,7 @@ def main():
         print(__doc__); sys.exit(1)
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     build(a[0], profile=opt("--profile", "draft"), out=opt("--out"), cpu="--cpu" in a, stills="--stills" in a,
-          parallel=int(opt("--parallel", 0)) or None, force_render="--force-render" in a)
+          parallel=int(opt("--parallel", 0)) or None, force_render="--force-render" in a, quick="--quick" in a)
 
 
 if __name__ == "__main__":

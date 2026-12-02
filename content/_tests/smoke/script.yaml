@@ -1,0 +1,41 @@
+# Smoke test for the cloud path (not a real video): 2 native 60 fps shots + 10 stills on the final profile.
+id: smoke
+channel: what-if-lab
+idea: pipeline smoke test
+format: test
+title: Factory Smoke Test
+hook_lines: 2
+hooks:
+  - ["Three spheres sit on a floor.", "Why does one of them glow?"]
+  - ["This is only a test.", "The pipeline checks every frame."]
+  - ["You are watching a smoke test.", "Nothing here will be posted."]
+lines:
+  - text: "Three spheres sit on a floor."
+    shot: {scene: test_scene.spheres, params: {n: 3}, move: push_in, motion: native}
+  - text: "Why does one of them glow?"
+    shot: {scene: test_scene.spheres, params: {n: 2}, move: orbit_left, motion: native}
+  - text: "The light comes from three sides."
+    shot: {scene: test_scene.spheres, params: {n: 1}, move: pull_out, motion: still}
+  - text: "A rim light draws the edges."
+    shot: {scene: test_scene.spheres, params: {n: 3}, move: slide_right, motion: still}
+  - text: "The camera never repeats a move."
+    shot: {scene: test_scene.spheres, params: {n: 2}, move: push_in, motion: still}
+  - text: "Captions pop in, word by word."
+    shot: {scene: test_scene.spheres, params: {n: 1}, move: drift_up, motion: still}
+  - text: "Numbers like 42 turn amber."
+    label: "42"
+    shot: {scene: test_scene.spheres, params: {n: 3}, move: pull_out, motion: still}
+  - text: "Music ducks under the voice."
+    shot: {scene: test_scene.spheres, params: {n: 2}, move: slide_left, motion: still}
+  - text: "Loudness lands at minus fourteen."
+    shot: {scene: test_scene.spheres, params: {n: 1}, move: push_in, motion: still}
+  - text: "Every frame gets checked twice."
+    shot: {scene: test_scene.spheres, params: {n: 3}, move: drift_down, motion: still}
+  - text: "Then the pod deletes itself."
+    shot: {scene: test_scene.spheres, params: {n: 2}, move: pull_out, motion: still}
+  - text: "So, did the spheres glow?"
+    shot: {scene: test_scene.spheres, params: {n: 1}, move: push_in, motion: still}
+loop_line_checked: true
+youtube: {title: "Factory Smoke Test", description: "Test only. Not for posting.", tags: ["test"]}
+tiktok: {caption: "test"}
+cover: {text: "SMOKE TEST", shot: 1}

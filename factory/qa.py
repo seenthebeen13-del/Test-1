@@ -38,6 +38,27 @@ def _row(name, ok, value, limit=""):
     return {"check": name, "pass": bool(ok), "value": value, "limit": limit}
 
 
+
+def _exact_duplicates(mp4, w=270, h=480, tol=2):
+    """Frames identical to the previous one (max abs luma diff <= tol, i.e. encoder noise). Slow smooth moves
+    are NOT duplicates (mpdecimate's near-duplicate thresholds flag them, so it is not used here)."""
+    import numpy as np
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", mp4, "-vf", f"scale={w}:{h}:flags=area,format=gray",
+                          "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
+    n, dups, prev = 0, 0, None
+    size = w * h
+    while True:
+        buf = p.stdout.read(size)
+        if len(buf) < size:
+            break
+        cur = np.frombuffer(buf, np.uint8).astype(np.int16)
+        if prev is not None and int(np.abs(cur - prev).max()) <= tol:
+            dups += 1
+        prev = cur
+        n += 1
+    p.wait()
+    return dups, n
+
 def run(mp4, timeline, cfg, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     if isinstance(timeline, str):
@@ -99,10 +120,9 @@ def run(mp4, timeline, cfg, out_dir):
     rows.append(_row("no black frames", not blacks, f"{len(blacks)} segment(s) {blacks[:3]}", "0 (> 0.1 s)"))
     freezes = re.findall(r"freeze_duration: ([\d.]+)", err)
     rows.append(_row("no freeze", not freezes, f"{len(freezes)} segment(s) {freezes[:3]}", "none > 1.0 s"))
-    err = _ff(mp4, vf="mpdecimate,showinfo")
-    kept = len(re.findall(r"Parsed_showinfo.*? n:\s*\d+", err))
-    dup = max(0, nread - kept) / nread * 100 if nread > 0 and kept else 0.0
-    rows.append(_row("duplicate frames", dup <= 0.5, f"{dup:.2f} % ({nread - kept} of {nread})", "<= 0.5 %"))
+    ndup, nfr = _exact_duplicates(mp4)
+    dup = ndup / nfr * 100 if nfr else 0.0
+    rows.append(_row("duplicate frames", dup <= 0.5, f"{dup:.2f} % ({ndup} of {nfr})", "<= 0.5 % (max pixel diff <= 2)"))
 
     # caption safe zones
     cb = None

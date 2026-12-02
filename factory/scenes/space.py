@@ -93,7 +93,7 @@ def _time_driver(nt, speed):
 
 # ============================================================== black hole parameter sets
 GIANT = dict(
-    rin=1.5, rout=6.0, heat_pow=1.15, fall_pow=1.55, base=5.2, beta=0.62, fr=15.0, fa=2.6, omega=0.75,
+    rin=1.5, rout=6.0, heat_pow=1.15, fall_pow=1.55, base=4.4, beta=0.62, fr=15.0, fa=2.6, omega=0.75,
     contrast=1.0, beam_pow=2.7, tilt=7.5, ring_k=2.6, ring_w=1.0, ring_gain=0.9, photon=13.0,
     stops=[(0.0, "#000000"), (0.09, "#4A0A00"), (0.28, "#B02A06"), (0.5, "#F2650F"), (0.7, "#FFA531"),
            (0.86, "#FFD98A"), (1.0, "#FFF6E0")],
@@ -219,38 +219,77 @@ def ring_material(P, roll_deg, speed=1.0, name="bh_ring"):
     pr = _m(nt, 'MULTIPLY', _ss(nt, rho, 0.998, 1.004), _ss(nt, rho, 1.010, 1.040, 1.0, 0.0))
     beamn = _m(nt, 'ADD', 0.55, _m(nt, 'MULTIPLY', dleft, 0.35))
     pstr = _m(nt, 'MULTIPLY', _m(nt, 'MULTIPLY', pr, P["photon"]), beamn)
+    pstr = _m(nt, 'MULTIPLY', pstr, _ss(nt, sin_t, -0.8, 0.3, 0.12, 1.0))      # lower photon arc dimmer
     em1 = nt.nodes.new("ShaderNodeEmission")
-    nt.links.new(col, em1.inputs["Color"]); nt.links.new(s2, em1.inputs["Strength"])
+    nt.links.new(col, em1.inputs["Color"])
+    nt.links.new(_m(nt, 'MULTIPLY', s2, a2), em1.inputs["Strength"])
     em2 = nt.nodes.new("ShaderNodeEmission")
     em2.inputs["Color"].default_value = (*B.hexc(P["photon_col"]), 1)
     nt.links.new(pstr, em2.inputs["Strength"])
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-    mx = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(a2, mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em1.outputs[0], mx.inputs[2])
     ad = nt.nodes.new("ShaderNodeAddShader")
-    nt.links.new(mx.outputs[0], ad.inputs[0])
-    # photon ring is additive on top (never masked by the disk alpha)
-    mx2 = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(_m(nt, 'MINIMUM', pr, 1.0), mx2.inputs[0])
-    nt.links.new(tr.outputs[0], mx2.inputs[1]); nt.links.new(em2.outputs[0], mx2.inputs[2])
-    nt.links.new(mx2.outputs[0], ad.inputs[1])
+    ad2 = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(em1.outputs[0], ad.inputs[0]); nt.links.new(em2.outputs[0], ad.inputs[1])
+    nt.links.new(ad.outputs[0], ad2.inputs[0]); nt.links.new(tr.outputs[0], ad2.inputs[1])
+    nt.links.new(ad2.outputs[0], o.inputs["Surface"])
+    return m
+
+
+def halo_material(P, roll_deg, name="bh_halo"):
+    """Soft additive glow around the shadow (resolution independent, replaces a huge bloom)."""
+    m, nt, o = B._new_mat(name)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    x, y = sep.outputs["X"], sep.outputs["Y"]
+    rho = _m(nt, 'MAXIMUM', _m(nt, 'SQRT', _m(nt, 'ADD', _m(nt, 'MULTIPLY', x, x), _m(nt, 'MULTIPLY', y, y))), 0.001)
+    fall = _m(nt, 'POWER', 2.718, _m(nt, 'MULTIPLY', _m(nt, 'SUBTRACT', rho, 1.0), -1.5))
+    fall = _m(nt, 'MULTIPLY', fall, _ss(nt, rho, 1.5, 6.5, 1.0, 0.0))
+    fall = _m(nt, 'MULTIPLY', fall, _ss(nt, rho, 0.99, 1.02))
+    sy = _m(nt, 'DIVIDE', y, rho)
+    fall = _m(nt, 'MULTIPLY', fall, _m(nt, 'ADD', 0.75, _m(nt, 'MULTIPLY', _ss(nt, sy, -1.0, 1.0), 0.5)))
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*B.hexc(P["glow"]), 1)
+    nt.links.new(_m(nt, 'MULTIPLY', fall, P.get("halo", 0.16)), em.inputs["Strength"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    ad = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(tr.outputs[0], ad.inputs[0]); nt.links.new(em.outputs[0], ad.inputs[1])
     nt.links.new(ad.outputs[0], o.inputs["Surface"])
     return m
 
 
-def make_bh(ctx, loc, S, kind="giant", tilt=None, roll=-8.0, cam=None, tag="bh", speed=None):
+def _tilt_for(cam_pos, loc, open_deg):
+    """Disk tilt (deg about X) so the camera sees the disk plane at an apparent opening angle `open_deg`."""
+    u = (Vector(cam_pos) - Vector(loc)).normalized()
+    best, bt = 1e9, 0.0
+    for i in range(-900, 901):
+        t = i / 15.0
+        n = Vector((0, -math.sin(R(t)), math.cos(R(t))))
+        e = abs(n.dot(u) - math.sin(R(open_deg)))
+        if e < best:
+            best, bt = e, t
+    return bt
+
+
+def make_bh(ctx, loc, S, kind="giant", tilt=None, roll=-8.0, cam=None, tag="bh", speed=None, open_deg=None, rout=None):
     """Build shadow + disk + lens ring. Returns dict(P, shadow, disk, ring, loc, S)."""
     P = dict(GIANT if kind == "giant" else SMALL)
+    if rout is not None:
+        P["rout"] = rout
+    if open_deg is not None and cam is not None:
+        tilt = _tilt_for(cam.location, loc, open_deg)
     tilt = P["tilt"] if tilt is None else tilt
     if speed is None:
         speed = 1.0 if ctx.native else 0.0
     shadow = B.sphere(tag + "_shadow", loc, S, B.holdout_black(tag + "_void"), segs=96, rings=48)
     # disk plane (local radius = rout)
-    disk = B.plane(tag + "_disk", loc, 2 * P["rout"] * S, disk_material(P, speed, tag + "_dmat"))
+    disk = B.plane(tag + "_disk", loc, 2 * P["rout"], disk_material(P, speed, tag + "_dmat"))
     disk.rotation_euler = (R(tilt), R(roll), 0)
+    disk.scale = (S, S, S)
     # lens ring plane, always facing the camera
     Rr = 1.0 + 1.5 * P["ring_w"] + 0.5
-    ring = B.plane(tag + "_ring", loc, 2 * Rr * S, ring_material(P, roll, speed, tag + "_rmat"))
+    ring = B.plane(tag + "_ring", loc, 2 * Rr, ring_material(P, roll, speed, tag + "_rmat"))
+    ring.scale = (S, S, S)
     if cam is not None:
         c = ring.constraints.new('TRACK_TO')
         c.target = cam
@@ -258,9 +297,17 @@ def make_bh(ctx, loc, S, kind="giant", tilt=None, roll=-8.0, cam=None, tag="bh",
         c.up_axis = 'UP_Y'
         view = (Vector(loc) - cam.location).normalized()
         ring.location = Vector(loc) + view * 0.04 * S
-    for o in (disk, ring, shadow):
+    halo = B.plane(tag + "_halo", loc, 14.0, halo_material(P, roll, tag + "_hmat"), rot=(0, 0, 0))
+    halo.scale = (S, S, S)
+    if cam is not None:
+        c = halo.constraints.new('TRACK_TO')
+        c.target = cam
+        c.track_axis = 'TRACK_Z'
+        c.up_axis = 'UP_Y'
+        halo.location = Vector(loc) + view * 0.08 * S
+    for o in (disk, ring, shadow, halo):
         o.visible_shadow = False
-    return dict(P=P, shadow=shadow, disk=disk, ring=ring, loc=Vector(loc), S=S, kind=kind)
+    return dict(halo=halo, P=P, shadow=shadow, disk=disk, ring=ring, loc=Vector(loc), S=S, kind=kind)
 
 
 def bh_light(ctx, bh, target, energy, size=None, shape='DISK', name="bhglow", off=None):
@@ -271,25 +318,514 @@ def bh_light(ctx, bh, target, energy, size=None, shape='DISK', name="bhglow", of
     return B.area(name, tuple(pos), target, energy, col, size or 2.0 * S, shape)
 
 
+# ============================================================== world / compositor
+def _deep_space(nebula="#2A2A7A", nebula2="#0B5C7A", neb=0.14, seed=0.0, base="#02030A"):
+    """Star field (fine dense + sparse bright) with a faint two-tone nebula."""
+    w, nt, o = B._world()
+    s1, tc = B._stars(nt, density=1.0, scale=430.0, size=0.06, bright=7.0, seed=seed)
+    s2, _ = B._stars(nt, density=0.4, scale=110.0, size=0.07, bright=34.0, seed=seed + 11.0)
+    tot = _m(nt, 'ADD', s1, s2)
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Location"].default_value = (seed * 1.7, 0, 0)
+    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 1.6
+    nz.inputs["Detail"].default_value = 12.0
+    nz.inputs["Roughness"].default_value = 0.62
+    nz.inputs["Distortion"].default_value = 0.6
+    nt.links.new(mp.outputs[0], nz.inputs["Vector"])
+    cr = _ramp(nt, nz.outputs["Fac"], [(0.42, base), (0.62, nebula2), (0.80, nebula)])
+    nb = nt.nodes.new("ShaderNodeEmission")
+    nb.inputs["Strength"].default_value = neb
+    nt.links.new(cr, nb.inputs["Color"])
+    st = nt.nodes.new("ShaderNodeEmission")
+    st.inputs["Color"].default_value = (1.0, 0.96, 0.9, 1)
+    nt.links.new(tot, st.inputs["Strength"])
+    ad = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(st.outputs[0], ad.inputs[0]); nt.links.new(nb.outputs[0], ad.inputs[1])
+    nt.links.new(ad.outputs[0], o.inputs["Surface"])
+    return w
+
+
+def _comp(shadows, strength=0.5, threshold=1.0, size=0.7, kind="Bloom", keep_black=True):
+    """Compositor bloom; glow is removed inside the shadow so the horizon stays perfectly black."""
+    sc = bpy.context.scene
+    vl = bpy.context.view_layer
+    ng = bpy.data.node_groups.new("comp", "CompositorNodeTree")
+    sc.compositing_node_group = ng
+    ng.interface.new_socket("Image", in_out='OUTPUT', socket_type='NodeSocketColor')
+    rl = ng.nodes.new("CompositorNodeRLayers")
+    g = ng.nodes.new("CompositorNodeGlare")
+    g.inputs["Type"].default_value = kind
+    g.inputs["Quality"].default_value = "High"
+    g.inputs["Threshold"].default_value = threshold
+    g.inputs["Strength"].default_value = strength
+    g.inputs["Size"].default_value = size
+    go = ng.nodes.new("NodeGroupOutput")
+    ng.links.new(rl.outputs["Image"], g.inputs["Image"])
+    if not (shadows and keep_black):
+        ng.links.new(g.outputs["Image"], go.inputs[0])
+        return g
+    vl.use_pass_object_index = True
+    for o in shadows:
+        o.pass_index = 77
+    rl.update() if hasattr(rl, "update") else None
+    idm = ng.nodes.new("CompositorNodeIDMask")
+    idm.inputs["Index"].default_value = 77
+    idm.inputs["Anti-Alias"].default_value = True
+    ng.links.new(rl.outputs["Object Index"], idm.inputs["ID value"])
+    mul = ng.nodes.new("ShaderNodeMix")
+    mul.data_type = 'RGBA'
+    mul.blend_type = 'MIX'
+    ng.links.new(idm.outputs["Alpha"], mul.inputs["Factor"])
+    ng.links.new(g.outputs["Glare"], mul.inputs[6])
+    mul.inputs[7].default_value = (0, 0, 0, 1)
+    add = ng.nodes.new("ShaderNodeMix")
+    add.data_type = 'RGBA'
+    add.blend_type = 'ADD'
+    add.inputs["Factor"].default_value = 1.0
+    ng.links.new(rl.outputs["Image"], add.inputs[6])
+    ng.links.new(mul.outputs[2], add.inputs[7])
+    ng.links.new(add.outputs[2], go.inputs[0])
+    return g
+
+
+# ============================================================== Max helpers
+def _fallback_max(ctx, outfit="astronaut", expr="calm", pose="float", look=(0, 0), loc=(0, 0, 0), rot_z=0.0,
+                  scale=1.0, stretch=1.0, tint=None, name="Max", **kw):
+    """Stand-in astronaut (white capsule body + glass helmet) used when character.py is missing/broken."""
+    root = B.empty(name, loc)
+    root.rotation_euler = (0, 0, R(rot_z))
+    root.scale = (scale, scale, scale * stretch)
+    col = tint or "#F2F4F7"
+    suit = B.pbr(name + "_suit", col, rough=0.45, coat=0.4, bump=0.05)
+    dark = B.pbr(name + "_dark", "#20242C" if not tint else tint, rough=0.4)
+    parts = []
+
+    def add(o):
+        B.parent(o, root, keep=True)
+        parts.append(o)
+        return o
+
+    o, caps = B.capsule("legL", (-0.1, 0, 0.12), (-0.1, 0, 0.7), 0.1, suit)
+    for x in [o] + caps: add(x)
+    o, caps = B.capsule("legR", (0.1, 0, 0.12), (0.1, 0, 0.7), 0.1, suit)
+    for x in [o] + caps: add(x)
+    o, caps = B.capsule("torso", (0, 0, 0.78), (0, 0, 1.12), 0.2, suit)
+    for x in [o] + caps: add(x)
+    o, caps = B.capsule("armL", (-0.24, 0, 1.12), (-0.42, 0.04, 0.78), 0.075, suit)
+    for x in [o] + caps: add(x)
+    o, caps = B.capsule("armR", (0.24, 0, 1.12), (0.42, 0.04, 0.78), 0.075, suit)
+    for x in [o] + caps: add(x)
+    add(B.cube("pack", (0, 0.2, 1.0), (0.3, 0.14, 0.4), dark, bevel=0.03))
+    head = add(B.sphere("helmet", (0, 0, 1.33), 0.24, suit))
+    add(B.sphere("visor", (0, -0.1, 1.34), 0.19, B.pbr(name + "_vis", "#101820", rough=0.05, coat=1.0, coat_rough=0.02),
+                 scale=(1.0, 0.7, 0.9)))
+    eyes = []
+    return {"root": root, "head": head, "eyes": eyes, "chest": parts[2], "feet": parts[0], "height": 1.5 * stretch}
+
+
+def _max(ctx, **kw):
+    """build_max with graceful fallback; never raises."""
+    kw.setdefault("outfit", "astronaut")
+    try:
+        import importlib
+        mod = importlib.import_module("factory.scenes.character")
+        before = set(bpy.data.objects)
+        try:
+            return mod.build_max(ctx, **kw)
+        except Exception as e:                       # partial build: remove leftovers, use stand-in
+            print("space: build_max failed, using stand-in:", repr(e))
+            for o in set(bpy.data.objects) - before:
+                bpy.data.objects.remove(o, do_unlink=True)
+    except Exception as e:
+        print("space: character module unavailable, using stand-in:", repr(e))
+    kw.pop("lids", None); kw.pop("mouth_open", None); kw.pop("head_tilt", None)
+    return _fallback_max(ctx, **kw)
+
+
+def _pivot(name, loc, rot=(0, 0, 0), scale=1.0):
+    p = B.empty(name, loc)
+    p.rotation_euler = tuple(R(a) for a in rot)
+    p.scale = (scale, scale, scale)
+    return p
+
+
+def _lights_scaled(k, names=None):
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT' and (names is None or o.name in names):
+            o.data.energy *= k
+
+
+# ============================================================== props: ship, arrows, streaks
+def _ship(ctx, loc, rot=(0, 0, 0), scale=1.0, name="ship"):
+    """Stylised spaceship, nose along local +X. Clean white/grey panels, glowing cockpit, engine glow."""
+    root = B.empty(name, loc)
+    root.rotation_euler = tuple(R(a) for a in rot)
+    root.scale = (scale, scale, scale)
+    white = B.pbr(name + "_hull", "#E9ECF0", rough=0.32, coat=0.5, coat_rough=0.12, bump=0.06, bump_scale=60, color_var=0.05)
+    grey = B.pbr(name + "_grey", "#6D737D", rough=0.35, metal=0.8, bump=0.05, bump_scale=90)
+    dark = B.pbr(name + "_dark", "#1A1D24", rough=0.4, metal=0.6)
+    prim = B.pbr(name + "_stripe", ctx.col("primary", "#2EC5FF"), rough=0.35, coat=0.3)
+    glass = B.pbr(name + "_glass", "#0A1424", rough=0.04, coat=1.0, coat_rough=0.02, spec=0.9)
+    cock = B.emit(name + "_cockpit", "#FFD9A0", 7.0)
+    eng = B.emit(name + "_engine", "#9CD8FF", 22.0)
+    objs = []
+
+    def add(o):
+        B.parent(o, root, keep=True)
+        objs.append(o)
+        return o
+
+    add(B.sphere(name + "_body", (0, 0, 0), 1.0, white, scale=(1.55, 0.42, 0.38)))
+    add(B.sphere(name + "_nose", (1.38, 0, -0.01), 0.2, grey, scale=(1.4, 0.9, 0.9)))
+    add(B.sphere(name + "_canopy", (0.62, 0, 0.2), 1.0, glass, scale=(0.42, 0.26, 0.2)))
+    add(B.sphere(name + "_cockpit", (0.66, 0, 0.19), 1.0, cock, scale=(0.34, 0.2, 0.15)))
+    for sgn in (-1, 1):
+        w = B.cube(name + f"_wing{sgn}", (-0.25, sgn * 0.62, -0.05), (0.85, 0.9, 0.045), white, bevel=0.015,
+                   rot=(0, 0, -sgn * 24))
+        add(w)
+        add(B.cube(name + f"_wstripe{sgn}", (-0.22, sgn * 0.64, -0.022), (0.5, 0.5, 0.012), prim, rot=(0, 0, -sgn * 24)))
+        add(B.sphere(name + f"_tip{sgn}", (-0.62, sgn * 1.02, -0.05), 0.035,
+                     B.emit(name + f"_tipl{sgn}", "#FF3030" if sgn < 0 else "#30FF60", 12.0)))
+        add(B.cylinder(name + f"_nac{sgn}", (-1.22, sgn * 0.2, -0.07), 0.13, 0.5, grey, rot=(0, 90, 0)))
+        add(B.cylinder(name + f"_ering{sgn}", (-1.46, sgn * 0.2, -0.07), 0.11, 0.05, dark, rot=(0, 90, 0)))
+        add(B.cylinder(name + f"_eglow{sgn}", (-1.49, sgn * 0.2, -0.07), 0.095, 0.02, eng, rot=(0, 90, 0)))
+        B.point(name + f"_eng_l{sgn}", (-1.7 * scale + root.location.x, sgn * 0.2 * scale + root.location.y, root.location.z),
+                200 * scale ** 2, "#9CD8FF", 0.05)
+    add(B.cube(name + "_fin", (-1.05, 0, 0.36), (0.55, 0.045, 0.36), white, bevel=0.015, rot=(0, 0, 0)))
+    add(B.cylinder(name + "_ant", (-0.95, 0, 0.62), 0.008, 0.28, grey))
+    return root
+
+
+def _arrow(name, base, direction, length, width, color, strength=6.0):
+    """Glowing 3D arrow from base along direction."""
+    d = Vector(direction).normalized()
+    root = B.empty(name, base)
+    root.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    m = B.emit(name + "_m", color, strength)
+    sh = B.cylinder(name + "_shaft", (0, 0, 0), width * 0.5, length * 0.66, m, verts=32)
+    sh.location = (0, 0, 0)
+    hd = B.cone(name + "_head", (0, 0, 0), width * 1.3, 0.0, length * 0.36, m, verts=40)
+    B.parent(sh, root, keep=False); B.parent(hd, root, keep=False)
+    sh.location = (0, 0, length * 0.33)
+    hd.location = (0, 0, length * 0.66 + length * 0.18)
+    sh.rotation_euler = (0, 0, 0); hd.rotation_euler = (0, 0, 0)
+    return root
+
+
+def _streaks(ctx, center, axis, n, length, spread, color, strength=3.0, width=0.012, name="streak", sides=1):
+    """Thin light streaks parallel to `axis` (speed lines)."""
+    ax = Vector(axis).normalized()
+    quat = ax.to_track_quat('Z', 'Y')
+    side = quat @ Vector((1, 0, 0))
+    up = quat @ Vector((0, 1, 0))
+    m, nt, o = B._new_mat(name + "_m")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sp = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sp.inputs[0])
+    g = _m(nt, 'MULTIPLY', _ss(nt, sp.outputs["Z"], 0.0, 0.35), _ss(nt, sp.outputs["Z"], 1.0, 0.45, 0.0, 1.0))
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*B.hexc(color), 1)
+    nt.links.new(_m(nt, 'MULTIPLY', g, strength), em.inputs["Strength"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(g, mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], o.inputs["Surface"])
+    out = []
+    for i in range(n):
+        a = ctx.rng.uniform(0, 2 * math.pi)
+        rad = spread * (0.35 + 0.65 * ctx.rng.random())
+        off = side * math.cos(a) * rad + up * math.sin(a) * rad
+        shift = ax * ctx.rng.uniform(-0.2, 0.2) * length
+        L_ = length * ctx.rng.uniform(0.5, 1.0)
+        c = Vector(center) + off + shift
+        cy = B.cylinder(f"{name}{i}", tuple(c), width * ctx.rng.uniform(0.6, 1.4), L_, m, verts=8)
+        cy.rotation_euler = quat.to_euler()
+        cy.visible_shadow = False
+        out.append(cy)
+    return out
+
+
+def _rim_rig(ctx, target, glow_col, glow_pos, glow_e, key_e=250, rim_e=700, fill_e=60, dist=5.0, size=1.6,
+             cool=None, fade=0.0, tint=None):
+    """Lighting for a lone astronaut: cool key (front-left), strong rim, disk glow (warm) from the hole, faint fill."""
+    cool = cool or ctx.col("rim", "#5CC8FF")
+    fill = ctx.col("fill", "#2A3B66")
+    k = 1.0 - 0.85 * fade
+    t = Vector(target)
+    lights = []
+    lights.append(B.area("key", tuple(t + Vector((-dist * 0.7, -dist, dist * 0.45))), t, key_e * k * (dist / 5) ** 2,
+                         cool, size * 1.5))
+    lights.append(B.area("rim", tuple(t + Vector((dist * 0.8, dist * 0.7, dist * 0.4))), t, rim_e * k * (dist / 5) ** 2,
+                         cool, size))
+    lights.append(B.area("fill", tuple(t + Vector((dist * 0.9, -dist * 0.6, -dist * 0.1))), t, fill_e * k * (dist / 5) ** 2,
+                         fill, size * 2))
+    lights.append(B.area("glow", tuple(glow_pos), t, glow_e * k, glow_col, size * 2.0))
+    return lights
+
+
 # ============================================================== scenes
-def _bh_world(ctx, kind, seed=0.0):
-    pal = ctx.palette
-    if kind == "giant":
-        B.world_space(nebula="#2A2A7A", nebula2="#0B5C7A", nebula_strength=0.16, stars=1.0, seed=seed, base="#02030A")
-    else:
-        B.world_space(nebula="#4A1E7A", nebula2="#0B3C8C", nebula_strength=0.16, stars=1.0, seed=seed + 3.0, base="#02030A")
+def _glare_dict(shadows, strength=0.5, threshold=1.0, size=0.7):
+    _comp(shadows, strength, threshold, size)
+    return None
+
+
+def _cam_xyz(D, elev_deg, lens, tgt=(0, 0, 0), fstop=None, az=0.0):
+    p = (D * math.sin(R(az)), -D * math.cos(R(az)), tgt[2] + D * math.sin(R(elev_deg)))
+    return B.camera(p, tgt, lens, fstop=fstop)
+
+
+def _ndc(camp, lens, nx, ny, d):
+    """World point at depth d (along +Y) seen at normalised screen coords (nx right, ny up, -1..1); 9:16 frame,
+    sensor 36 mm fitted to the long (vertical) side, camera looking +Y."""
+    tv = 18.0 / lens
+    th = tv * 9.0 / 16.0
+    return (camp[0] + nx * th * d, camp[1] + d, camp[2] + ny * tv * d)
+
+
+def _dir_screen(p_from, p_to, cam_pos, lens=35, sensor=36):
+    """Direction on the (x right, z up) screen from one world point to another, pinhole, camera looks +Y."""
+    def pr(p):
+        d = p[1] - cam_pos[1]
+        return ((p[0] - cam_pos[0]) / d, (p[2] - cam_pos[2]) / d)
+    a, b = pr(p_from), pr(p_to)
+    return (b[0] - a[0], b[1] - a[1])
+
+
+def _feet_rot_y(dx, dz):
+    """Euler Y (deg) turning a standing figure (feet toward -Z) so its feet point along screen dir (dx,dz)."""
+    return math.degrees(math.atan2(-dx, -dz))
 
 
 def black_hole(ctx, size="giant", view="wide", astronaut="none", ship=False):
     giant = size == "giant"
     kind = "giant" if giant else "small"
-    _bh_world(ctx, kind, 1.0 if giant else 2.0)
+    _deep_space(*(("#2A2A7A", "#0B5C7A") if giant else ("#4A1E7A", "#0B3C8C")), neb=0.14,
+                seed=1.0 if giant else 5.0)
     if view == "wide":
         D, elev, lens = (11.5, 3.0, 50) if giant else (10.0, 5.0, 50)
     else:
-        D, elev, lens = (5.6, 8.0, 40) if not giant else (6.4, 5.0, 40)
-    cam, tgt = B.camera((0, -D, D * math.sin(R(elev))), (0, 0, 0.0), lens, fstop=None)
+        D, elev, lens = (6.2, 7.0, 40) if not giant else (7.5, 4.0, 40)
+    cam, tgt = _cam_xyz(D, elev, lens, fstop=None)
     bh = make_bh(ctx, (0, 0, 0), 1.0, kind, roll=-9.0 if giant else 10.0, cam=cam)
-    return {"camera": cam, "target": tgt, "subject": (0, 0, 0), "move_scale": 5.0,
-            "glare": {"kind": "Bloom", "strength": 0.5, "threshold": 1.0, "size": 0.7}, "jitter_scale": 0.4,
-            "light_jitter_scale": 0.3}
+    camp = cam.location
+    ctx_scale = 0.4
+    if astronaut in ("far", "tiny", "frozen_red"):
+        red = astronaut == "frozen_red"
+        tint = "#FF4A2A" if red else None
+        if astronaut == "far":
+            mp = _ndc(camp, lens, -0.42, -0.30, 4.6)
+            sc_ = 0.30
+        elif astronaut == "tiny":
+            mp = _ndc(camp, lens, -0.62, 0.12, 8.5)
+            sc_ = 0.15
+        else:
+            mp = _ndc(camp, lens, -0.55, 0.08, 10.0)
+            sc_ = 0.16
+        dx, dz = _dir_screen(mp, (0, 0, 0), camp)
+        ry = _feet_rot_y(dx, dz)
+        piv = _pivot("fallpiv", mp, (0, ry, 0), sc_)
+        mx = _max(ctx, expr="worried" if astronaut == "far" else ("calm" if red else "awe"), pose="float",
+                  loc=(0, 0, 0), tint=tint)
+        B.parent(mx["root"], piv, keep=False)
+        mx["root"].location = (0, 0, -0.75)
+        k = 0.35 if red else 1.0
+        wp = Vector(mp)
+        glow = bh["P"]["glow"] if not red else "#FF5A30"
+        B.area("glow", tuple(Vector((0.0, 0, 0)) + Vector((mp[0] * 0.3, mp[1] * 0.1 - 0.3, 0.3))), mp,
+               (900 if astronaut == "far" else 60) * k, glow, 1.5)
+        B.area("key", (mp[0] - 1.2, mp[1] - 2.0, mp[2] + 1.6), mp, (140 if astronaut == "far" else 8) * k,
+               ctx.col("rim"), 1.2)
+        B.area("rim", (mp[0] + 1.5, mp[1] + 1.5, mp[2] + 1.2), mp, (180 if astronaut == "far" else 10) * k,
+               ctx.col("rim"), 1.0)
+        if ctx.native:
+            B.animate(piv, "location", mp, (mp[0] + 0.12 * (0 - mp[0]) * 0.3, mp[1], mp[2] + 0.12 * (0 - mp[2]) * 0.3),
+                      1, ctx.frames, 'LINEAR')
+            B.animate(piv, "rotation_euler", (0, R(ry), 0), (R(4), R(ry + 8), R(3)), 1, ctx.frames, 'BEZIER')
+        if red:
+            # faint red halo so the frozen speck reads
+            B.sphere("halo", mp, 0.55, B.emit("halo_m", "#FF3A1A", 0.35), segs=24, rings=12)
+    if ship:
+        ctx_scale = 0.3
+        _ship(ctx, (2.2, -6.4, -0.2), (0, 0, 205), 0.62)
+        B.area("shipkey", (0.0, -9.0, 1.5), (2.2, -6.4, -0.2), 160, "#FFC890", 2.0)
+    glare = _glare_dict([bh["shadow"]], 0.55, 1.0, 0.3)
+    return {"camera": cam, "target": tgt, "subject": (0, 0, 0), "move_scale": 5.0, "glare": glare,
+            "jitter_scale": ctx_scale, "light_jitter_scale": 0.3}
+
+
+def astronaut_fall(ctx, expr="worried", stretch=1.0, bh="giant", view="front", arrows=False, tint=None, fade=0.0):
+    giant = bh == "giant"
+    kind = "giant" if giant else "small"
+    _deep_space(*(("#2A2A7A", "#0B5C7A") if giant else ("#4A1E7A", "#0B3C8C")), neb=0.14,
+                seed=3.0 if giant else 7.0)
+    front = view == "front"
+    lens = 40
+    tv, th = 18.0 / lens, 18.0 / lens * 9 / 16
+    mx = _max(ctx, expr=expr, pose="float", loc=(0, 0, 0), rot_z=0.0 if front else 70.0, stretch=stretch, tint=tint)
+    H = float(mx.get("height", 1.5 * stretch))
+    piv = _pivot("fallpiv", (0, 0, 0))
+    B.parent(mx["root"], piv, keep=False)
+    mx["root"].location = (0, 0, -H * 0.5)
+    D = max(4.6, H / 0.46 / 0.9 * (1.0 if front else 1.05))
+    # camera looks straight along +Y; Max centre sits at NDC (nx0, ny0)
+    nx0, ny0 = (0.0, 0.06) if front else (-0.20, 0.10)
+    cx, cz = -nx0 * th * D, -ny0 * tv * D
+    cam, tgt = B.camera((cx, -D, cz), (cx, 0, cz), lens, fstop=None)
+    # black hole backdrop
+    depth_h = D + (11.0 if front else 12.0) * max(1.0, D / 5.5)
+    if front:
+        hn = (0.0, -0.34)
+        Sx = 0.115 * depth_h * (1.0 if giant else 0.62)
+    else:
+        hn = (0.52, -0.20)
+        Sx = 0.115 * depth_h * (1.0 if giant else 0.62)
+    hp = _ndc(cam.location, lens, hn[0], hn[1], depth_h)
+    hloc = (hp[0], hp[1], hp[2])
+    b = make_bh(ctx, hloc, Sx, kind, roll=(-6.0 if front else -13.0) if giant else (7.0 if front else 12.0),
+                cam=cam, tag="fb", open_deg=8.0 if front else 6.0)
+    # fall axis on screen (feet toward the hole)
+    dx, dz = _dir_screen((0, 0, 0), hloc, cam.location)
+    ry = 0.0 if front else _feet_rot_y(dx, dz) * 0.85
+    piv.rotation_euler = (0, R(ry), 0)
+    axv = Vector((-math.sin(R(ry)), 0, -math.cos(R(ry))))     # feet direction in world (screen plane)
+    # lighting: cool key + strong rim + warm disk glow from the hole side
+    k = (D / 4.8) ** 2
+    fk = 1.0 - 0.85 * fade
+    glow = b["P"]["glow"]
+    if tint:
+        glow = "#FF5A30"
+    key_col = ctx.col("rim", "#5CC8FF")
+    B.area("key", (-2.3 * D / 4.8, -4.2 * D / 4.8, 2.6 * D / 4.8), (0, 0, 0), 300 * k * fk, key_col, 1.6 * D / 4.8)
+    B.area("rim", (2.4 * D / 4.8, 3.0 * D / 4.8, 2.0 * D / 4.8), (0, 0, 0), 900 * k * fk, "#BFE4FF", 1.2 * D / 4.8)
+    B.area("rim2", (-2.6 * D / 4.8, 3.0 * D / 4.8, 1.0 * D / 4.8), (0, 0, 0), 500 * k * fk, ctx.col("key", "#FFE3C4"), 1.2 * D / 4.8)
+    B.area("fillL", (3.0 * D / 4.8, -3.0 * D / 4.8, -0.5), (0, 0, 0), 60 * k * fk, ctx.col("fill", "#2A3B66"), 3.0)
+    gp = tuple(axv * (H * 0.5 + 1.8 * D / 4.8) + Vector((0, 0.6, 0)))
+    B.area("glow", gp, (0, 0, 0), (1500 if giant else 2200) * k * fk, glow, 2.8 * D / 4.8)
+    B.area("glow2", (axv.x * 2.0, -2.6 * D / 4.8, axv.z * 2.0), (0, 0, 0), (350 if giant else 500) * k * fk, glow, 3.0)
+    # speed streaks (stronger when stretched)
+    if stretch > 1.05:
+        n_st = int(5 + 7 * (stretch - 1.0))
+        _streaks(ctx, tuple(-axv * H * 0.5), tuple(axv), n_st, H * 1.5, 1.1 * (D / 4.8),
+                 "#CFE6FF" if not giant else "#FFD9A0", strength=1.3 + 0.5 * (stretch - 1.0),
+                 width=0.010 * D / 4.8, name="spd")
+    if arrows:
+        pc = ctx.col("primary", "#2EC5FF")
+        foot = axv * (H * 0.5 + 0.12)
+        head_ = -axv * (H * 0.5)
+        _arrow("arrow_big", tuple(foot), tuple(axv), 1.25, 0.20, pc, 7.0)
+        _arrow("arrow_small", tuple(head_ - axv * 0.55 + Vector((0, 0, 0))), tuple(axv), 0.45, 0.075, pc, 7.0)
+    if ctx.native:
+        B.animate(piv, "location", (0, 0, 0), tuple(axv * 0.28), 1, ctx.frames, 'LINEAR')
+        B.animate(piv, "rotation_euler", (R(-1.5), R(ry - 2.0), R(-1.0)), (R(1.5), R(ry + 2.0), R(1.0)), 1, ctx.frames)
+    glare = _glare_dict([b["shadow"]], 0.5, 1.0, 0.3)
+    return {"camera": cam, "target": tgt, "subject": (0, 0, 0), "move_scale": D * 0.5, "glare": glare,
+            "jitter_scale": 0.5, "light_jitter_scale": 0.3}
+
+
+def noodle_spiral(ctx):
+    _deep_space("#4A1E7A", "#0B3C8C", neb=0.14, seed=9.0)
+    lens = 45
+    cam, tgt = B.camera((0, -13.5, 7.4), (0, 0, 0.0), lens, fstop=None)
+    b = make_bh(ctx, (0, 0, 0), 1.0, "small", roll=-5.0, cam=cam, tag="ns", open_deg=26.0)
+    root = B.empty("noodle_root", (0, 0, 0))
+    n = 160
+    th0, turns = math.radians(205), 1.45
+    pts, radii = [], []
+    for i in range(n):
+        t = i / (n - 1)
+        rho = 3.05 - 1.55 * t ** 0.85
+        th = th0 + 2 * math.pi * turns * t
+        z = 0.12 + 0.95 * (1 - t) ** 1.6
+        pts.append((rho * math.cos(th), rho * math.sin(th), z))
+        radii.append(0.15 * (1 - t) ** 0.8 + 0.028)
+    cu = bpy.data.curves.new("noodle", 'CURVE')
+    cu.dimensions = '3D'
+    cu.bevel_depth = 1.0
+    cu.bevel_resolution = 8
+    cu.use_fill_caps = True
+    sp = cu.splines.new('NURBS')
+    sp.points.add(n - 1)
+    for i, (p, r) in enumerate(zip(pts, radii)):
+        sp.points[i].co = (*p, 1.0)
+        sp.points[i].radius = r
+    sp.order_u = 4
+    sp.use_endpoint_u = True
+    sp.resolution_u = 3
+    ob = bpy.data.objects.new("noodle", cu)
+    B.coll().objects.link(ob)
+    # suit-white noodle with soft orange suit stripes along its length
+    m, nt, o = B._new_mat("noodle_m")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sp_ = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["UV"], sp_.inputs[0])
+    wv = nt.nodes.new("ShaderNodeTexWave")
+    wv.inputs["Scale"].default_value = 1.0
+    nt.links.new(_m(nt, 'MULTIPLY', sp_.outputs["X"], 38.0), wv.inputs["Vector"]) if False else None
+    stripe = _m(nt, 'SINE', _m(nt, 'MULTIPLY', sp_.outputs["X"], 2 * math.pi * 22.0))
+    mask = _ss(nt, stripe, 0.55, 0.62)
+    col = _mixc(nt, mask, (*B.hexc("#F4F5F7"), 1.0), (*B.hexc("#FF8A2B"), 1.0))
+    nt.links.new(col, bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.28
+    bsdf.inputs["Coat Weight"].default_value = 0.8
+    bsdf.inputs["Coat Roughness"].default_value = 0.08
+    bsdf.inputs["Subsurface Weight"].default_value = 0.15
+    bsdf.inputs["Subsurface Scale"].default_value = 0.05
+    nt.links.new(bsdf.outputs[0], o.inputs["Surface"])
+    ob.data.materials.append(m)
+    B.parent(ob, root, keep=False)
+    # helmet head at the outer end: bigger, with cartoon panicked eyes
+    hp = Vector(pts[0])
+    ht = (Vector(pts[1]) - hp).normalized()
+    helm = B.empty("helm", tuple(hp))
+    B.parent(helm, root, keep=False)
+    hs = B.sphere("helmet", (0, 0, 0), 0.40, B.pbr("helm_m", "#F4F5F7", rough=0.3, coat=0.6, bump=0.03), segs=48, rings=24)
+    B.parent(hs, helm, keep=False)
+    vis = B.sphere("visor", (0, -0.17, 0.02), 0.30, B.pbr("vis_m", "#0B121C", rough=0.04, coat=1.0, coat_rough=0.02, spec=1.0),
+                   segs=40, rings=20, scale=(1.05, 0.7, 0.95))
+    B.parent(vis, helm, keep=False)
+    eye_w = B.emit("eye_w", "#F8FBFF", 1.6)
+    eye_p = B.pbr("eye_p", "#05070B", rough=0.2)
+    for sgn in (-1, 1):
+        e = B.sphere(f"eye{sgn}", (sgn * 0.095, -0.37, 0.07), 0.062, eye_w, segs=24, rings=12, scale=(1, 0.5, 1.1))
+        pu = B.sphere(f"pup{sgn}", (sgn * 0.095 + sgn * 0.004, -0.395, 0.07), 0.027, eye_p, segs=16, rings=8)
+        B.parent(e, helm, keep=False); B.parent(pu, helm, keep=False)
+    mo = B.torus("mouth", (0, -0.385, -0.075), major=0.032, minor=0.012, m=eye_p, rot=(90, 0, 0), maj_seg=24, min_seg=8)
+    B.parent(mo, helm, keep=False)
+    # lights: warm disk glow + cool key + rim
+    B.point("diskglow", (0, 0, 0.5), 5200, "#8FC0FF", 0.5)
+    B.area("key", (-5.5, -8.0, 7.5), (0, 0, 0.5), 1400, ctx.col("rim", "#5CC8FF"), 4.0)
+    B.area("rim", (5.0, 6.0, 5.0), (0, 0, 0.5), 900, "#FFE3C4", 3.0)
+    if ctx.native:
+        B.animate(root, "rotation_euler", (0, 0, R(-12)), (0, 0, R(14)), 1, ctx.frames)
+    glare = _glare_dict([b["shadow"]], 0.5, 1.0, 0.3)
+    return {"camera": cam, "target": tgt, "subject": (0, 0, 0.3), "move_scale": 6.0, "glare": glare,
+            "jitter_scale": 0.5, "light_jitter_scale": 0.3}
+
+
+def horizon_cross(ctx):
+    _deep_space("#2A2A7A", "#0B5C7A", neb=0.13, seed=11.0)
+    lens = 36
+    D = 5.0
+    cam, tgt = B.camera((0, -D, 4.9), (0, 8.0, 1.6), lens, fstop=None)
+    S = 8.2
+    loc = (0, 17.0, 0.0)
+    b = make_bh(ctx, loc, S, "giant", roll=-7.0, cam=cam, tag="hc", open_deg=11.0, rout=2.6)
+    mx = _max(ctx, expr="awe", pose="float", loc=(0, 0, 0), rot_z=180.0)
+    H = float(mx.get("height", 1.5))
+    piv = _pivot("hcpiv", (0, 0.5, 3.1), (0, 0, 0), 1.0)
+    B.parent(mx["root"], piv, keep=False)
+    mx["root"].location = (0, 0, -H * 0.5)
+    # glow comes from in front of him (the disk), strong cool rim from above-behind camera, soft key
+    B.area("glowL", (0.0, 9.0, 0.2), (0, 0.5, 3.1), 3500, "#FFB060", 5.0)
+    B.area("glowH", (-3.0, 7.5, 1.0), (0, 0.5, 3.1), 1200, "#FFD090", 3.0)
+    B.area("key", (-2.5, -5.5, 6.5), (0, 0.5, 3.1), 260, ctx.col("rim", "#5CC8FF"), 2.0)
+    B.area("fill", (3.0, -4.0, 2.0), (0, 0.5, 3.1), 90, ctx.col("fill", "#2A3B66"), 3.0)
+    if ctx.native:
+        B.animate(piv, "location", (0, 0.5, 3.1), (0, 1.6, 3.15), 1, ctx.frames, 'LINEAR')
+        B.animate(piv, "rotation_euler", (R(-2), R(-3), R(2)), (R(2), R(3), R(-2)), 1, ctx.frames)
+    glare = _glare_dict([b["shadow"]], 0.55, 1.0, 0.3)
+    return {"camera": cam, "target": tgt, "subject": (0, 0.5, 3.1), "move_scale": 3.0, "glare": glare,
+            "jitter_scale": 0.35, "light_jitter_scale": 0.25}

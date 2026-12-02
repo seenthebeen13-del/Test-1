@@ -347,14 +347,18 @@ class CaptionRenderer:
             return
         gi, g = grp
         ws = g["words"]
+        # The whole 2-4 word group is on screen (centred, stable layout); the group pops in as a unit and the
+        # word being spoken pops + turns primary. Numbers are always accent. (Standard karaoke Shorts style.)
+        gage = t - g["t0"]
+        gs = (0.86 + 0.14 * _back(min(1.0, gage / 0.11), 1.6)) if gage < 0.11 else 1.0
+        spoken = [k for k in range(len(ws)) if ws[k]["t0"] <= t]
+        active = spoken[-1] if spoken else None
         for wi, w in enumerate(ws):
-            if t < w["t0"]:
-                break
-            age = t - w["t0"]
             nxt_t0 = ws[wi + 1]["t0"] if wi + 1 < len(ws) else w["t1"]
+            is_active = wi == active and t < max(nxt_t0, w["t1"]) + 0.15
             if w["num"]:
                 col = self.accent
-            elif t < max(nxt_t0, w["t1"]) and wi == max(k for k in range(len(ws)) if ws[k]["t0"] <= t):
+            elif is_active:
                 col = self.primary
             else:
                 col = self.white
@@ -362,7 +366,21 @@ class CaptionRenderer:
             lay, (iw, ih), (l, tt) = self._word_layer(text, g["size"], col)
             x, base = g["pos"][wi]
             cx, cy = x + l + iw / 2, base + tt + ih / 2
-            s = self._scale(age)
+            s = 1.0
+            if is_active:
+                age = t - w["t0"]
+                peak = 1.0 + (self.pop - 1.0) * 0.67           # ~1.12 at pop_scale 1.18
+                if age < 0.07:
+                    s = 1.0 + (peak - 1.0) * _eo3(age / 0.07)
+                else:
+                    s = 1.04 + (peak - 1.04) * max(0.0, 1.0 - (age - 0.07) / 0.12)
+            s *= gs
+            cx = self.W / 2 + (cx - self.W / 2) * gs
+            cy = self.cy + (cy - self.cy) * gs
+            # never let a pop push a word outside the side margins (safe zone)
+            room = min(cx - self.margin_x, self.W - self.margin_x - cx)
+            if iw * s / 2 > room > 0:
+                s = 2 * room / iw
             if s != 1.0:
                 lay = lay.resize((max(1, round(lay.width * s)), max(1, round(lay.height * s))), Image.BILINEAR)
             img.paste(lay, (round(cx - lay.width / 2), round(cy - lay.height / 2)), lay)

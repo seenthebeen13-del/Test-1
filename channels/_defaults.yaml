@@ -102,7 +102,7 @@ cloud_gpu:
     - {id: "NVIDIA RTX A6000", cloud: SECURE}
   image: "nvidia/cuda:12.4.1-base-ubuntu22.04"
   container_disk_gb: 80
-  max_minutes: 150            # hard per-pod limit; pod self-terminates
+  max_minutes: 240            # hard per-pod limit (pod self-terminates); the $ caps still bound it
 
 llm:                          # creative text only; everything else is code
   titles: claude-haiku-5-5

@@ -182,19 +182,29 @@ def earth_material(climate="normal", seed=0.0, name="earth_surface"):
         sea_n = t.mix(t.ramp(n_a, 0.35, 0.7), sea_n, B.hexc("#F4FAFF"))
         land_n = t.mix(t.ramp(n_a, 0.3, 0.8), B.hexc("#E4F1FB"), B.hexc("#FFFFFF"))
         north = t.mix(land, sea_n, land_n)
-        sea_s = t.cramp(shallow, [(0.0, "#4A1608"), (0.6, "#7C2A0E"), (1.0, "#B04A14")])
-        land_s = t.cramp(n_a, [(0.0, "#7A260C"), (0.4, "#C2501A"), (0.7, "#E8802A"), (1.0, "#F5B24A")])
+        veins = t.ramp(t.voro(Pw if False else P, 9.0, 'DISTANCE_TO_EDGE'), 0.03, 0.0)
+        north = t.mix(t.math('MULTIPLY', veins, 0.55), north, B.hexc("#5FA3D6"))
+        north = t.mix(t.math('MULTIPLY', t.ramp(n_s, 0.55, 0.8), 0.5), north, B.hexc("#8EBFE6"))
+        sea_s = t.cramp(shallow, [(0.0, "#6A2008"), (0.6, "#A03C12"), (1.0, "#D06A1E")])
+        land_s = t.cramp(n_a, [(0.0, "#8A2E0E"), (0.4, "#D2601E"), (0.7, "#F09030"), (1.0, "#FFC060")])
         south = t.mix(land, sea_s, land_s)
-        cracks_d = t.voro(P, 14.0, 'DISTANCE_TO_EDGE')
-        cracks = t.math('MULTIPLY', t.ramp(cracks_d, 0.06, 0.0), t.ramp(n_d, 0.35, 0.55))
+        wn = t.node("ShaderNodeTexNoise")
+        wn.noise_dimensions = '3D'
+        wn.inputs["Scale"].default_value = 3.0
+        wn.inputs["Detail"].default_value = 5.0
+        t.put(wn.inputs["Vector"], P)
+        Pw = t.vmath('ADD', P, t.vmath('SCALE', t.vmath('SUBTRACT', wn.outputs["Color"], (0.5, 0.5, 0.5)), scale=0.55))
+        cracks_d = t.voro(Pw, 7.0, 'DISTANCE_TO_EDGE')
+        cracks = t.math('MULTIPLY', t.ramp(cracks_d, 0.045, 0.0), t.ramp(t.noise(P, 3.0, detail=4.0), 0.42, 0.58))
         south = t.mix(cracks, south, B.hexc("#2A0C04"))
         base = t.mix(ns, south, north)
         rough = t.lerp(ns, 0.55, 0.28)
         height = t.math('MULTIPLY', t.noise(P, 30.0, detail=7.0), 1.0)
         # molten glow in the cracks + a hot line at the divide
         glow = t.math('MULTIPLY', cracks, t.math('SUBTRACT', 1.0, ns))
+        t.put(bsdf.inputs["Emission Color"], t.mix(ns, B.hexc("#FF5A10"), B.hexc("#9FC8F0")))
         edge = t.math('MULTIPLY', t.ramp(t.math('ABSOLUTE', t.math('ADD', z, wob)), 0.05, 0.0), 0.7)
-        emit_col, emit_k = (1.0, 0.32, 0.06), t.math('MULTIPLY', t.math('ADD', glow, edge), 2.4)
+        emit_col, emit_k = None, t.math('ADD', t.math('MULTIPLY', t.math('ADD', glow, edge), 2.4), t.math('MULTIPLY', ns, 0.12))
     else:
         # city lights: only on land, night side, not polar
         day = t.ramp(t.vmath('DOT_PRODUCT', B_normal(t), tuple(SUN_DIR)), -0.10, 0.14)
@@ -213,7 +223,8 @@ def earth_material(climate="normal", seed=0.0, name="earth_surface"):
     bp = B.N(nt, "ShaderNodeBump", (200, -300), Strength=0.35, Distance=0.004)
     t.put(bp.inputs["Height"], height)
     nt.links.new(bp.outputs[0], bsdf.inputs["Normal"])
-    bsdf.inputs["Emission Color"].default_value = (*emit_col, 1.0)
+    if emit_col is not None:
+        bsdf.inputs["Emission Color"].default_value = (*emit_col, 1.0)
     t.put(bsdf.inputs["Emission Strength"], emit_k)
     nt.links.new(bsdf.outputs[0], out_.inputs["Surface"])
     return m
@@ -273,12 +284,12 @@ def atmosphere_material(strength=2.2, color="#4FA8FF", power=2.6, sun_dir=SUN_DI
     return m
 
 
-def moon_material(name="moon_surface", seed=0.0, bump=1.0, albedo=1.0):
+def moon_material(name="moon_surface", seed=0.0, bump=1.0, albedo=1.0, rad=0.55):
     """Grey regolith: layered voronoi craters (bowl + raised rim), darker maria, ejecta-bright highlands."""
     m, nt, out_ = B._new_mat(name)
     t = T(nt)
     tc = t.node("ShaderNodeTexCoord")
-    P = t.vmath('ADD', tc.outputs["Object"], (seed * 2.3, seed * 1.1, seed * 3.7))
+    P = t.vmath('ADD', t.vmath('SCALE', tc.outputs["Object"], scale=0.55 / rad), (seed * 2.3, seed * 1.1, seed * 3.7))
 
     def crater(scale, rnd=0.9, amp=1.0):
         d = t.voro(P, scale, 'F1', rnd)
@@ -301,7 +312,7 @@ def moon_material(name="moon_surface", seed=0.0, bump=1.0, albedo=1.0):
     ma = t.cramp(var, [(0.0, "#2F2E30"), (0.5, "#454446"), (1.0, "#5A5857")])
     col = t.mix(maria, hl, ma)
     # bright young craters (rays/ejecta): inside small radius of big craters brighten
-    col = t.mix(t.math('MULTIPLY', t.ramp(d1, 0.40, 0.28), 0.45), col, B.hexc("#D8D4CB"))
+    col = t.mix(t.math('MULTIPLY', t.ramp(d1, 0.36, 0.30), 0.16), col, B.hexc("#D8D4CB"))
     if albedo != 1.0:
         col = t.vmath('SCALE', col, scale=albedo)
     b = B.N(nt, "ShaderNodeBsdfPrincipled", (500, 0))
@@ -478,10 +489,10 @@ def earth(ctx, view="wide", axis=False, tilt=23.4, wobble=False, climate="normal
     _world_stars(ctx, dark=(view == "lonely"))
     _sun_lamp(ctx, strength=5.0 if climate != "ice" else 5.5)
     if view == "close":
-        d, r, lens, xt, lon = 3.1, 1.0, 35, 12.0, -42.0
-        axis_len = 1.55
+        d, r, lens, xt, lon = (4.3 if axis else 3.1), 1.0, 35, 12.0, -42.0
+        axis_len = 1.45
     elif view == "lonely":
-        d, r, lens, xt, lon = 15.0, 1.0, 35, 8.0, -30.0
+        d, r, lens, xt, lon = 12.5, 1.0, 35, 8.0, -30.0
         axis_len = 1.4
     else:
         d, r, lens, xt, lon = 4.7, 1.0, 35, 9.0, -20.0
@@ -530,11 +541,11 @@ def earth_moon(ctx, bulge=False, axis=False, orbit_ring=False, recede=False):
     _world_stars(ctx)
     _sun_lamp(ctx, strength=5.2)
     tilt = 23.4
-    rE, rM = 1.25, 0.46
-    ec = Vector((0.0, 0.0, -0.55))
-    Rorb = 3.55 if not bulge else 3.7
+    rE, rM = 1.6, 0.6
+    ec = Vector((0.0, 0.0, -0.9))
+    Rorb = 3.9 if not bulge else 4.0
     inc = 14.0 if not bulge else 6.0
-    a_m = R(72.0)
+    a_m = R(64.0)
     # orbital frame: face-on circle (XZ plane) tipped by `inc` around X
     from mathutils import Matrix
     rot = Matrix.Rotation(R(inc), 3, 'X')
@@ -544,7 +555,7 @@ def earth_moon(ctx, bulge=False, axis=False, orbit_ring=False, recede=False):
 
     mp0 = moon_pos(Rorb, a_m)
     E = _earth(ctx, tuple(ec), rE, tilt, "normal", lon=-40.0, xt=9.0, axis=axis, axis_len=1.38, seed=0.0)
-    moon = B.sphere("moon", tuple(mp0), rM, moon_material(seed=1.3), segs=128, rings=64)
+    moon = B.sphere("moon", tuple(mp0), rM, moon_material(seed=1.3, rad=rM), segs=128, rings=64)
     moon.rotation_euler = (R(80), 0, R(-35))
     if orbit_ring:
         col = ctx.col("primary", "#2EC5FF")
@@ -559,19 +570,19 @@ def earth_moon(ctx, bulge=False, axis=False, orbit_ring=False, recede=False):
     if bulge:
         u = (mp0 - ec).normalized()
         # ellipsoid stretched toward (and away from) the Moon
-        sh = B.sphere("tide_bulge", tuple(ec), 1.0, shell_glow_material("#35B6FF", 3.2, 1.7, 0.10, "tide"), segs=96, rings=48)
+        sh = B.sphere("tide_bulge", tuple(ec), 1.0, shell_glow_material("#35B6FF", 2.6, 2.4, 0.03, "tide"), segs=96, rings=48)
         sh.rotation_euler = u.to_track_quat('Z', 'Y').to_euler()
-        sh.scale = (rE * 1.10, rE * 1.10, rE * 1.40)
+        sh.scale = (rE * 1.08, rE * 1.08, rE * 1.42)
         _hide_from_rays(sh)
         # gravity pull: dotted lines from the bulge tip toward the Moon
-        for off in (-0.3, 0.0, 0.3):
-            side = u.cross(Vector((0, 1, 0))).normalized()
-            p0 = ec + u * (rE * 1.45) + side * off * 0.9
-            p1 = mp0 - u * (rM * 1.5) + side * off * 0.35
-            n = 7
-            pts = [p0.lerp(p1, i / n) for i in range(1, n)]
-            sizes = [0.028 + 0.012 * math.sin(math.pi * i / n) for i in range(1, n)]
-            _dots("pull", pts, sizes, B.emit("pull_glow", "#9FE0FF", 7.0))
+        side = u.cross(Vector((0, 1, 0))).normalized()
+        for off in (-1.0, 1.0):
+            p0 = ec + u * (rE * 1.52) + side * off * 0.55
+            p1 = mp0 - u * (rM * 1.45) + side * off * 0.16
+            n = 9
+            pts = [p0.lerp(p1, i / n) for i in range(0, n + 1)]
+            sizes = [0.022 + 0.020 * (i / n) for i in range(0, n + 1)]
+            _dots("pull", pts, sizes, B.emit("pull_glow", "#9FE0FF", 9.0))
     if recede:
         col = "#BFE4FF"
         trail = []
@@ -588,7 +599,7 @@ def earth_moon(ctx, bulge=False, axis=False, orbit_ring=False, recede=False):
             B.animate(moon, "location", tuple(moon_pos(Rorb, a_m)), tuple(moon_pos(Rorb + 1.1, a_m)), 1, f1, 'BEZIER')
         # faint arrow chevron-ish markers along the trail are the dots themselves
 
-    d = 13.0
+    d = 12.0
     dz = -0.075 * 1.02 * d
     cam, tgt = B.camera((0, -d, 0.0), (0, 0, dz + 0.0), lens=35)
     return {"camera": cam, "target": tgt, "subject": tuple(ec + Vector((0, 0, 1.0))), "move_scale": 6.0,

@@ -21,10 +21,10 @@ R = math.radians
 PI = math.pi
 
 # eye / face layout (head-centre local coordinates, face looks to -Y)
-EYE_R = 0.050          # eyeball radius
+EYE_R = 0.052          # eyeball radius
 EYE_X = 0.076          # eye centre |x|
-EYE_Z = 0.006          # eye centre z
-EYE_DEPTH = 0.0205     # eye centre depth behind the skin surface
+EYE_Z = -0.012         # eye centre z
+EYE_DEPTH = 0.027     # eye centre depth behind the skin surface
 IRIS_DEG = 33.0        # iris half angle on the eyeball
 HEAD_ABC = (0.190, 0.176, 0.190)
 HC_Z = 1.30            # head centre height (standing)
@@ -509,17 +509,39 @@ def clear_glass(nm, ior=1.33, tint="#FFFFFF"):
     return m
 
 
-def bubble_mat(nm, tint="#DDF1FF"):
-    """Thin helmet glass: Fresnel-weighted glossy over a (very slightly tinted) transparent shader."""
+def wet_mat(nm, tint="#EAF6FF"):
+    """Readable water droplet: fresnel glossy over a faint translucent film (no refraction noise)."""
     m, nt, o = _nodes(nm)
-    gl = B.N(nt, "ShaderNodeBsdfGlossy", (100, 100), Roughness=0.02)
+    gl = B.N(nt, "ShaderNodeBsdfGlossy", (100, 100), Roughness=0.03)
+    tr = B.N(nt, "ShaderNodeBsdfTransparent", (100, -100))
+    tr.inputs["Color"].default_value = B.rgba(tint)
+    gl2 = B.N(nt, "ShaderNodeBsdfGlossy", (100, -300), Roughness=0.25)
+    gl2.inputs["Color"].default_value = B.rgba(tint)
+    lw = B.N(nt, "ShaderNodeLayerWeight", (-200, 200), Blend=0.3)
+    mu = B.N(nt, "ShaderNodeMath", (0, 200), a_operation='MULTIPLY_ADD')
+    mu.inputs[1].default_value = 0.7
+    mu.inputs[2].default_value = 0.3
+    B.L(nt, lw.outputs["Fresnel"], mu.inputs[0])
+    mx = B.N(nt, "ShaderNodeMixShader", (350, 0))
+    B.L(nt, mu.outputs[0], mx.inputs["Fac"])
+    B.L(nt, tr.outputs[0], mx.inputs[1])
+    B.L(nt, gl.outputs[0], mx.inputs[2])
+    B.L(nt, mx.outputs[0], o.inputs["Surface"])
+    return m
+
+
+def bubble_mat(nm, tint="#F2F8FF"):
+    """Thin helmet glass: physical Fresnel glossy over a (barely tinted) transparent shader -> only faint
+    reflections face-on, brighter rim reflections at grazing angles."""
+    m, nt, o = _nodes(nm)
+    gl = B.N(nt, "ShaderNodeBsdfGlossy", (100, 100), Roughness=0.04)
     gl.inputs["Color"].default_value = (1, 1, 1, 1)
     tr = B.N(nt, "ShaderNodeBsdfTransparent", (100, -100))
     tr.inputs["Color"].default_value = B.rgba(tint)
-    lw = B.N(nt, "ShaderNodeLayerWeight", (-200, 200), Blend=0.5)
+    fr = B.N(nt, "ShaderNodeFresnel", (-200, 200), IOR=1.45)
     mu = B.N(nt, "ShaderNodeMath", (0, 200), a_operation='MULTIPLY')
-    mu.inputs[1].default_value = 0.75
-    B.L(nt, lw.outputs["Fresnel"], mu.inputs[0])
+    mu.inputs[1].default_value = 0.9
+    B.L(nt, fr.outputs[0], mu.inputs[0])
     mx = B.N(nt, "ShaderNodeMixShader", (350, 0))
     B.L(nt, mu.outputs[0], mx.inputs["Fac"])
     B.L(nt, tr.outputs[0], mx.inputs[1])
@@ -584,7 +606,7 @@ def build_max(ctx, outfit="hoodie", expr="neutral", pose="stand", look=(0.0, 0.0
     M["lip"] = B.pbr(nm + "_lip", B.mix_hex(skin_hex, "#9E3F45", 0.62), rough=0.35, bump=0.02, sss=0.2,
                      sss_scale=0.02, spec=0.5, coat=0.15, coat_rough=0.2)
     M["hair"] = B.pbr(nm + "_hair", "#3A2314", rough=0.34, bump=0.6, bump_scale=420, rough_var=0.14, color_var=0.25,
-                      sheen=0.6, coat=0.35, coat_rough=0.18, aniso=0.55, spec=0.6)
+                      sheen=0.12, coat=0.22, coat_rough=0.2, aniso=0.55, spec=0.5)
     stretch_mapping(M["hair"], (1.0, 0.07, 1.0))
     M["brow"] = B.pbr(nm + "_brow", "#2B1A10", rough=0.45, bump=0.3, bump_scale=500, sheen=0.3)
     M["teeth"] = B.pbr(nm + "_teeth", "#F3EEE4", rough=0.28, bump=0.02, coat=0.3, coat_rough=0.1, sss=0.1,
@@ -597,21 +619,22 @@ def build_max(ctx, outfit="hoodie", expr="neutral", pose="stand", look=(0.0, 0.0
     M["iris"] = iris_mat(nm + "_iris", pupil)
     M["blush"] = soft_decal_mat(nm + "_blush", B.mix_hex(skin_hex, "#E8456A", 0.7) if False else "#E9707A", 0.55)
     M["bags"] = soft_decal_mat(nm + "_bags", "#8C5F7E", 0.45, 1.3)
-    M["tear"] = clear_glass(nm + "_tear", 1.33)
+    M["tear"] = wet_mat(nm + "_tear")
     M["white"] = B.pbr(nm + "_white", "#F2F2F0", rough=0.42, bump=0.05, coat=0.3, coat_rough=0.2)
     dark = "#262B35"
     if outfit == "hoodie":
-        M["top"] = B.fabric(nm + "_hoodie", prim, sheen=0.35, weave=170)
+        M["top"] = B.fabric(nm + "_hoodie", B.scale_col(prim, 0.78), sheen=0.35, weave=170)
         M["rib"] = B.fabric(nm + "_rib", B.mix_hex(prim, "#102030", 0.30), sheen=0.7, weave=420)
         M["string"] = B.fabric(nm + "_string", "#ECE8DF", sheen=0.5, weave=300)
         M["pants"] = B.fabric(nm + "_jeans", "#2A3552", sheen=0.3, weave=150, rough=0.75)
         M["shoe"] = B.pbr(nm + "_shoe", "#F4F2EC", rough=0.42, bump=0.06, bump_scale=120, coat=0.2)
         M["sole"] = B.pbr(nm + "_sole", B.mix_hex("#EFE3C7", accent, 0.25), rough=0.55, bump=0.04)
     elif outfit == "pajamas":
-        base = B.mix_hex(prim, "#FFFFFF", 0.62)
-        M["top"] = patternize(B.fabric(nm + "_pj", base, sheen=0.9, weave=190), "#FFFFFF", scale=34, width=0.55)
-        M["rib"] = B.fabric(nm + "_pjrib", B.mix_hex(prim, "#FFFFFF", 0.38), sheen=0.7, weave=380)
-        M["pants"] = patternize(B.fabric(nm + "_pjp", base, sheen=0.9, weave=190), "#FFFFFF", scale=34, width=0.55)
+        base = B.mix_hex(prim, "#FFFFFF", 0.80)
+        stripe = B.scale_col(prim, 0.62)
+        M["top"] = patternize(B.fabric(nm + "_pj", base, sheen=0.4, weave=190), stripe, scale=42, width=0.60)
+        M["rib"] = B.fabric(nm + "_pjrib", B.scale_col(prim, 0.7), sheen=0.4, weave=380)
+        M["pants"] = patternize(B.fabric(nm + "_pjp", base, sheen=0.4, weave=190), stripe, scale=42, width=0.60)
         M["shoe"] = B.fabric(nm + "_slipper", B.mix_hex(accent, "#FFFFFF", 0.25), sheen=1.0, weave=200)
         M["sole"] = M["shoe"]
         M["string"] = M["white"]
@@ -704,8 +727,8 @@ def build_max(ctx, outfit="hoodie", expr="neutral", pose="stand", look=(0.0, 0.0
     last = len(hv) - 1
     for k in range(nu):
         hf.append((last, 1 + (nv - 2) * nu + k, 1 + (nv - 2) * nu + (k + 1) % nu))
-    mkobj(nm + "_head_mesh", hv, hf, M["skin"], hc)
-    bvh = BVHTree.FromPolygons([Vector(p) for p in hv], hf)
+    ho_ = mkobj(nm + "_head_mesh", hv, hf, M["skin"], hc)
+    bvh = BVHTree.FromPolygons([v.co.copy() for v in ho_.data.vertices], [tuple(p.vertices) for p in ho_.data.polygons])
 
     def surf(x, z, off=0.0):
         hit = bvh.ray_cast(Vector((x, -1.0, z)), Vector((0, 1, 0)))
@@ -745,7 +768,7 @@ def build_max(ctx, outfit="hoodie", expr="neutral", pose="stand", look=(0.0, 0.0
         ear = blob(nm + "_ear", hc, (s * 0.181, 0.012, -0.022), 0.042, M["skin"], (0.42, 0.55, 1.05), (0, 0, s * -12))
         blob(nm + "_ear_in", hc, (s * 0.1895, 0.006, -0.022), 0.026, B.pbr(nm + "_earin", B.mix_hex(skin_hex, "#D4766E", 0.4),
              rough=0.5, sss=0.3, sss_scale=0.03) if False else M["lip"], (0.25, 0.5, 1.0), (0, 0, s * -12))
-    nose_p, nose_n = surf(0, -0.040)
+    nose_p, nose_n = surf(0, -0.052)
     blob(nm + "_nose", hc, nose_p + nose_n * 0.001, 0.021, M["skin"], (0.95, 1.0, 0.82), (-10, 0, 0))
 
     # ---------------------------------------------------------------- eyes
@@ -810,7 +833,7 @@ def build_max(ctx, outfit="hoodie", expr="neutral", pose="stand", look=(0.0, 0.0
             mo["ot"] = 0.3
         mo.setdefault("tongue", 0.3)
     w = mo["w"]
-    z0 = -0.088
+    z0 = -0.100
     asym, wave = mo.get("asym", 0.0), mo.get("wave", 0.0)
     openh = mo.get("open", 0.0)
     ot = mo.get("ot", 0.0)
@@ -906,18 +929,18 @@ def build_max(ctx, outfit="hoodie", expr="neutral", pose="stand", look=(0.0, 0.0
         from mathutils import Euler
         e.rotation = Euler(tuple(R(q) for q in rot)).to_quaternion()
 
-    hb((0, 0.030, 0.082), (0.198, 0.188, 0.130))
-    hb((0, 0.115, 0.000), (0.150, 0.090, 0.120))                     # nape / back
-    hb((-0.176, 0.000, 0.040), (0.026, 0.060, 0.070))                # sideburns
-    hb((0.176, 0.000, 0.040), (0.026, 0.060, 0.070))
+    hb((0, 0.045, 0.150), (0.200, 0.172, 0.105))                     # top cap
+    hb((0, 0.095, 0.030), (0.176, 0.125, 0.130))                     # back / nape
+    hb((-0.172, 0.005, 0.085), (0.030, 0.075, 0.062))                # temples
+    hb((0.172, 0.005, 0.085), (0.030, 0.075, 0.062))
     # swooping quiff over the forehead (viewer's right to left) + front tuft
-    hb((-0.040, -0.138, 0.168), (0.070, 0.038, 0.042), (0, 8, 20))
-    hb((0.030, -0.145, 0.172), (0.060, 0.036, 0.040), (0, -6, -14))
-    hb((0.090, -0.125, 0.150), (0.045, 0.040, 0.044), (0, -10, -30))
-    hb((0.000, -0.060, 0.214), (0.075, 0.075, 0.040))
-    hb((-0.030, -0.040, 0.236), (0.035, 0.040, 0.042), (0, 0, 30))
-    hb((0.050, 0.060, 0.222), (0.050, 0.060, 0.040))
-    hb((-0.110, -0.090, 0.160), (0.050, 0.045, 0.045), (0, 0, 30))
+    hb((-0.045, -0.118, 0.182), (0.070, 0.040, 0.040), (0, 8, 20))
+    hb((0.030, -0.124, 0.184), (0.060, 0.038, 0.038), (0, -6, -14))
+    hb((0.092, -0.104, 0.170), (0.045, 0.042, 0.042), (0, -10, -30))
+    hb((0.000, -0.050, 0.236), (0.080, 0.080, 0.042))
+    hb((-0.030, -0.030, 0.256), (0.036, 0.040, 0.044), (0, 0, 30))
+    hb((0.050, 0.060, 0.236), (0.050, 0.060, 0.040))
+    hb((-0.115, -0.070, 0.180), (0.050, 0.045, 0.045), (0, 0, 30))
     place(ho, hc)
     ho.data.materials.append(M["hair"])
 
@@ -945,8 +968,8 @@ def build_max(ctx, outfit="hoodie", expr="neutral", pose="stand", look=(0.0, 0.0
         place(bpy.context.object, wr, (0, 0, 0.002))
         # hand: mitten palm + thumb (+ glove for the suit)
         hmat = M["skin"] if outfit != "astronaut" else M["top"]
-        hs = 1.0 if outfit != "astronaut" else 1.22
-        limb(nm + "_palm", wr, 0.060 * hs, 0.031 * hs, 0.026 * hs, hmat, loc=(0, 0.0, 0.012), bulge=0.003, scale=(1, 0.58, 1))
+        hs = 1.22 if outfit != "astronaut" else 1.40
+        limb(nm + "_palm", wr, 0.060 * hs, 0.031 * hs, 0.026 * hs, hmat, loc=(0, 0.0, 0.012), bulge=0.003, scale=(1, 0.72, 1))
         limb(nm + "_thumb", wr, 0.032 * hs, 0.0115 * hs, 0.0095 * hs, hmat, loc=(-s * 0.024 * hs, -0.011 * hs, -0.012),
              rot=(-18, 0, s * 28))
         for fi, fx in enumerate((-0.0155, -0.005, 0.0055, 0.0165)):
@@ -1144,6 +1167,8 @@ def lookdev(ctx, outfit="hoodie", expr="neutral", pose=None, shot="bust", bg="st
     floor_z = min(feet.z, 0.0) - 0.0
     if float_pose:
         floor_z = feet.z - 0.55
+    if lie:
+        floor_z = -0.32
 
     # ------------------------------------------------------------------ framing
     if shot == "bust":
@@ -1157,8 +1182,8 @@ def lookdev(ctx, outfit="hoodie", expr="neutral", pose=None, shot="bust", bg="st
         move = 0.5
     elif shot == "medium":
         lens, fstop = 50.0, 2.8
-        dist = 1.95
-        tgt = Vector((0.0, 0.0, head.z - 0.42))
+        dist = 1.75
+        tgt = Vector((0.0, 0.0, head.z - 0.20))
         focus = tuple(eyes)
         cam_pos = Vector((0.0, -dist, tgt.z + 0.06))
         lt_target = Vector((0, 0, head.z - 0.25))
@@ -1218,7 +1243,7 @@ def lookdev(ctx, outfit="hoodie", expr="neutral", pose=None, shot="bust", bg="st
         cyc_c = B.mix_hex(ctx.col("bg", "#050A1A"), prim, 0.28)
         cyc = B.pbr("studio_cyc", cyc_c, rough=0.85, bump=0.02, bump_scale=30, color_var=0.03)
         _cove("studio_cyc", cyc, floor_z)
-        glow = B.area("bgglow", (0.0, 1.35, floor_z + 1.9), (0, 3.4, floor_z + 1.5), energy=260, color=B.mix_hex(rim_c, prim, 0.5),
+        glow = B.area("bgglow", (0.0, 1.35, floor_z + 1.9), (0, 3.4, floor_z + 1.5), energy=200, color=B.mix_hex(rim_c, prim, 0.5),
                       size=3.2, shape='DISK', spread=150)
         glow["no_jitter"] = True
         glow2 = B.area("bgglow2", (0.0, 0.9, floor_z + 0.1), (0, 3.4, floor_z + 0.4), energy=70, color=accent, size=3.0,
@@ -1228,8 +1253,8 @@ def lookdev(ctx, outfit="hoodie", expr="neutral", pose=None, shot="bust", bg="st
     # ------------------------------------------------------------------ lighting
     k = (key_dist / 3.0) ** 2
     t = lt_target
-    lk, lr, lf = B.three_point(t, key_dist, key_c, rim_c, fill_c, key_az=-38, key_el=32,
-                               key_e=190 if shot == "bust" else 230, rim_e=700, fill_e=80, size=1.6)
+    lk, lr, lf = B.three_point(t, key_dist, key_c, rim_c, fill_c, key_az=-38, key_el=26,
+                               key_e=150 if shot == "bust" else 190, rim_e=620, fill_e=120, size=1.6)
     # second, warm accent rim from the opposite side + a tiny catch-light over the camera
     az = R(-130)
     pos2 = t + Vector((math.sin(az) * key_dist * 0.9, -math.cos(az) * key_dist * 0.9, key_dist * 0.35))
@@ -1237,24 +1262,29 @@ def lookdev(ctx, outfit="hoodie", expr="neutral", pose=None, shot="bust", bg="st
     cl_pos = cam_pos + Vector((0.18, 0.0, 0.32))
     cl = B.area("catch", cl_pos, eyes, 55 * (dist if shot == "bust" else 2.0) ** 2 / 3.0 if shot == "bust" else 40, "#FFFFFF", 0.10)
     cl["no_jitter"] = True
+    # warm low bounce (floor / hoodie) so eye sockets never go grey
+    B.area("bounce", t + Vector((0.0, -key_dist * 0.8, -key_dist * 0.45)), t, 260 * k, key_c, 1.8)
     # soft top light for the hair crown
-    B.area("hairlight", t + Vector((0.2, 0.9, 1.6 * key_dist / 3.0)), t, 200 * k, rim_c, 0.8)
+    B.area("hairlight", t + Vector((0.2, 0.9, 1.6 * key_dist / 3.0)), t, 120 * k, rim_c, 0.8)
 
     # ------------------------------------------------------------------ props
     if lie:
         top_z = mx["back_of_head"][2]
         mattress_top = 0.0
         # mattress + sheet, pillow under the head
-        mat_c = B.mix_hex(prim, "#FFFFFF", 0.78)
+        mat_c = B.scale_col(B.mix_hex(prim, "#6B7FA8", 0.45), 0.55)
         sheet = B.fabric("sheet", mat_c, sheen=0.7, weave=120, rough=0.85)
-        mb = B.cube("mattress", (0, mid.y, -0.12), (1.5, 2.3, 0.24), sheet, bevel=0.04)
+        mb = B.cube("mattress", (0, mid.y, -0.11), (1.5, 2.3, 0.22), sheet, bevel=0.04)
         pil_c = B.fabric("pillow", "#F6F3EE", sheen=0.9, weave=160, rough=0.85)
         ph_ = max(0.07, top_z - mattress_top + 0.02)
-        pb = B.sphere("pillow", (0, head.y + 0.04, mattress_top + (top_z - mattress_top - 0.03) / 2 - 0.0), 1.0, pil_c,
-                      segs=48, rings=24, scale=(0.36, 0.29, max(0.05, (top_z - mattress_top + 0.045) / 2)))
+        pb = B.sphere("pillow", (0, head.y + 0.07, mattress_top + (top_z - mattress_top - 0.03) / 2 - 0.0), 1.0, pil_c,
+                      segs=48, rings=24, scale=(0.27, 0.21, max(0.05, (top_z - mattress_top + 0.045) / 2)))
         blanket = B.fabric("blanket", B.mix_hex(prim, "#FFFFFF", 0.35), sheen=0.9, weave=90, rough=0.85)
         B.sphere("blanket", (0, mid.y - 0.62, 0.0), 1.0, blanket, segs=48, rings=24, scale=(0.50, 0.34, 0.075)) if False else None
 
     glare = {"kind": "Bloom", "strength": 0.22, "threshold": 1.4, "size": 0.35}
     cam, tg = B.camera(tuple(cam_pos), tuple(tgt), lens, fstop=fstop, focus=focus)
-    return {"camera": cam, "target": tg, "subject": tuple(tgt), "move_scale": move, "glare": glare}
+    out = {"camera": cam, "target": tg, "subject": tuple(tgt), "move_scale": move, "glare": glare}
+    if lie:
+        out["exposure"] = -0.5
+    return out

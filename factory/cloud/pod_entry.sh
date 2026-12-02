@@ -22,6 +22,12 @@ terminate_self() {
   log "self-terminate failed; exiting so the controller sees it"; return 1
 }
 
+# restart guard: if this pod's results branch already exists (container restarted after a successful run),
+# do not redo (and re-bill) the work: terminate immediately.
+if curl -fsS -m 20 -o /dev/null "https://api.github.com/repos/$REPO_SLUG/branches/runpod%2F$RUN_ID-$POD_INDEX" 2>/dev/null; then
+  log "results already pushed for $RUN_ID-$POD_INDEX; terminating"; terminate_self; sleep 60; exit 0
+fi
+
 # watchdog: hard stop after MAX_MINUTES
 ( sleep $((MAX_MINUTES * 60)); echo "[watchdog] time limit reached"; terminate_self || kill -9 1 2>/dev/null || true ) &
 
@@ -81,7 +87,7 @@ PY
 R=/workspace/results; rm -rf "$R"; mkdir -p "$R"
 for d in out/*/*/; do
   [ -d "$d" ] || continue; mkdir -p "$R/$d"
-  for f in video.mp4 cover.jpg metadata.json qa_report.json qa_report.md contact_sheet.jpg timeline.json; do
+  for f in video.mp4 cover.jpg metadata.json qa_report.json qa_report.md contact_sheet.jpg timeline.json build_report.json caption_boxes.json; do
     if [ -f "$d$f" ]; then
       if [ "$(stat -c %s "$d$f")" -lt 99000000 ]; then cp "$d$f" "$R/$d$f"; else log "skip $d$f (>95MB)"; fi
     fi

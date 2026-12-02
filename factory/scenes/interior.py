@@ -221,16 +221,16 @@ def build_clock(ctx, text, loc, scale=1.0, glitch=False, strength=14.0, brand=Tr
     # digits
     lit, ghost = _seg_mats(ctx, red, strength)
     zc = cz + H / 2
-    dly = fy + 0.004 * s
-    gh, _ = seg_object("clock_ghost", _ghost_text(text), h, ghost, depth=0.004 * s, loc=(cx, dly + 0.002 * s, zc), ghost=True)
+    dly = fy - 0.0075 * s
+    gh, _ = seg_object("clock_ghost", _ghost_text(text), h, ghost, depth=0.004 * s, loc=(cx, dly + 0.0005 * s, zc), ghost=True)
     d, _ = seg_object("clock_digits", text, h, lit, depth=0.006 * s, loc=(cx, dly, zc))
     out = {"digits": d, "ghost": gh, "lit": lit, "W": W, "H": H, "D": D, "front": (cx, fy, zc), "red": red, "h": h, "tw": tw,
            "split": []}
     if glitch:
         cy_ = (0.10, 0.9, 1.0)
         for nm, off, col in (("cyan", -1, (0.05, 0.9, 1.0)), ("red2", 1, (1.0, 0.1, 0.1))):
-            m = B.emit("seg_" + nm, col, strength * 0.9)
-            o, _ = seg_object("clock_" + nm, text, h, m, depth=0.006 * s, loc=(cx + off * 0.0035 * s, dly - 0.0015 * s, zc))
+            m = B.emit("seg_" + nm, col, strength * 0.45)
+            o, _ = seg_object("clock_" + nm, text, h, m, depth=0.006 * s, loc=(cx + off * 0.0022 * s, dly - 0.0015 * s, zc))
             out["split"].append((o, m, off))
     return out
 
@@ -254,12 +254,12 @@ def _animate_glitch(ctx, ck, text_digits_obj=None):
         en.inputs["Strength"].default_value = v
         en.inputs["Strength"].keyframe_insert("default_value", frame=f)
         for (o, m, off) in ck["split"]:
-            amp = rng.choice([0.002, 0.004, 0.010, 0.014]) * ck["h"] / 0.045
+            amp = rng.choice([0.0015, 0.003, 0.006, 0.009]) * ck["h"] / 0.045
             o.location.x = ck["front"][0] + off * amp
             o.location.z = ck["front"][2] + rng.uniform(-0.0015, 0.0015)
             o.keyframe_insert("location", frame=f)
             e2 = _emit_node(m)
-            e2.inputs["Strength"].default_value = base * 0.9 * (v / base) * rng.choice([0.5, 1.0, 1.2])
+            e2.inputs["Strength"].default_value = base * 0.45 * (v / base) * rng.choice([0.5, 1.0, 1.2])
             e2.inputs["Strength"].keyframe_insert("default_value", frame=f)
         f += rng.choice([1, 2, 3, 4, 6])
     _linear(ck["digits"]); [_linear(o) for o, m, off in ck["split"]]
@@ -288,12 +288,12 @@ DOOR = (1.8, 2.7, 0.0, 2.1)  # front-wall door rect
 
 def _wall_mat(ctx, mood, time, name="wall"):
     if mood == "hallucination":
-        m = B.pbr(name, "#7A6A9A", rough=0.75, bump=0.06, bump_scale=60, color_var=0.05, coords="World")
+        m = B.pbr(name, "#7A6A9A", rough=0.75, bump=0.06, bump_scale=60, color_var=0.05, coords="Object")
         nt = m.node_tree
         b = nt.nodes[m["bsdf"]]
         tc = B.N(nt, "ShaderNodeTexCoord", (-1100, 400))
         mp = B.N(nt, "ShaderNodeMapping", (-900, 400), Scale=(0.9, 0.9, 0.9))
-        B.L(nt, tc.outputs["World"], mp.inputs["Vector"])
+        B.L(nt, tc.outputs["Object"], mp.inputs["Vector"])
         nz = B.N(nt, "ShaderNodeTexNoise", (-700, 400), Scale=1.3, Detail=4.0, Roughness=0.55, Distortion=1.2)
         nz.noise_dimensions = '4D'
         B.L(nt, mp.outputs[0], nz.inputs["Vector"])
@@ -307,7 +307,7 @@ def _wall_mat(ctx, mood, time, name="wall"):
         B.L(nt, cr.outputs["Color"], b.inputs["Base Color"])
         b.inputs["Emission Color"].default_value = (0.5, 0.2, 0.7, 1)
         B.L(nt, cr.outputs["Color"], b.inputs["Emission Color"])
-        b.inputs["Emission Strength"].default_value = 0.10
+        b.inputs["Emission Strength"].default_value = 0.035
         m["noise"] = nz.name
         return m
     if time == "dawn":
@@ -335,9 +335,9 @@ def _poster_mat(i, c1, c2, c3):
     B.L(nt, ln.outputs["Value"], mr.inputs["Value"])
     mix = B.N(nt, "ShaderNodeMix", (-50, 0), a_data_type='RGBA')
     B.L(nt, mr.outputs[0], mix.inputs["Factor"])
-    B.L(nt, g.outputs["Color"], mix.inputs["A"])
-    mix.inputs["B"].default_value = (*B.hexc(c3), 1)
-    B.L(nt, mix.outputs["Result"], b.inputs["Base Color"])
+    B.L(nt, g.outputs["Color"], mix.inputs[6])
+    mix.inputs[7].default_value = (*B.hexc(c3), 1)
+    B.L(nt, mix.outputs[2], b.inputs["Base Color"])
     B.L(nt, b.outputs[0], o.inputs["Surface"])
     return m
 
@@ -347,7 +347,7 @@ def _rug_mat(c1, c2):
     b = B.N(nt, "ShaderNodeBsdfPrincipled", (300, 0), Roughness=0.95)
     b.inputs["Sheen Weight"].default_value = 0.5
     tc = B.N(nt, "ShaderNodeTexCoord", (-900, 0))
-    wv = B.N(nt, "ShaderNodeTexWave", (-600, 100), Scale=5.5, Distortion=1.5, Detail=2.0)
+    wv = B.N(nt, "ShaderNodeTexWave", (-600, 100), Scale=3.5, Distortion=2.5, Detail=2.0)
     wv.wave_type = 'BANDS'
     wv.bands_direction = 'X'
     B.L(nt, tc.outputs["Object"], wv.inputs["Vector"])
@@ -369,7 +369,7 @@ def _rug_mat(c1, c2):
 def _skyline_mat(night=True):
     m, nt, o = B._new_mat("skyline")
     tc = B.N(nt, "ShaderNodeTexCoord", (-900, 0))
-    mp = B.N(nt, "ShaderNodeMapping", (-700, 0), Scale=(22.0, 22.0, 22.0))
+    mp = B.N(nt, "ShaderNodeMapping", (-700, 0), Scale=(90.0, 90.0, 90.0))
     B.L(nt, tc.outputs["Object"], mp.inputs["Vector"])
     ck = B.N(nt, "ShaderNodeTexChecker", (-450, 100), Scale=1.0)
     B.L(nt, mp.outputs[0], ck.inputs["Vector"])
@@ -379,11 +379,11 @@ def _skyline_mat(night=True):
     sep = B.N(nt, "ShaderNodeSeparateColor", (-250, -150))
     B.L(nt, vo.outputs["Color"], sep.inputs[0])
     th = B.N(nt, "ShaderNodeMath", (-50, -150), a_operation='GREATER_THAN')
-    th.inputs[1].default_value = 0.82
+    th.inputs[1].default_value = 0.9
     B.L(nt, sep.outputs[0], th.inputs[0])
     mu = B.N(nt, "ShaderNodeMath", (150, -50), a_operation='MULTIPLY')
     B.L(nt, th.outputs[0], mu.inputs[0]); B.L(nt, ck.outputs["Fac"], mu.inputs[1])
-    em = B.N(nt, "ShaderNodeEmission", (350, -100), Strength=6.0)
+    em = B.N(nt, "ShaderNodeEmission", (350, -100), Strength=3.0)
     em.inputs["Color"].default_value = (1.0, 0.72, 0.38, 1)
     tr = B.N(nt, "ShaderNodeBsdfDiffuse", (350, 100))
     tr.inputs["Color"].default_value = (*B.hexc("#0A1022"), 1)
@@ -523,15 +523,15 @@ def _build_bed(ctx, time, has_body, rng, blanket_col="#2E7C86"):
         for sy in (by0 + 0.05, by1 - 0.05):
             _box("bed_leg", (BX + sx * (bw / 2 - 0.04), sy, 0.1), (0.07, 0.07, 0.2), wood_m, bevel=0.01)
     _box("headboard", (BX, by1 - 0.03, 0.78), (bw + 0.06, 0.07, 1.08), wood_m, bevel=0.02)
-    _box("footboard", (BX, by0 + 0.02, 0.5), (bw + 0.02, 0.05, 0.48), wood_m, bevel=0.015)
+    _box("footboard", (BX, by0 + 0.02, 0.44), (bw + 0.02, 0.05, 0.34), wood_m, bevel=0.015)
     sheet = B.fabric("sheet", "#E9E2D2", sheet := 0.5, 300, 0.85) if False else B.fabric("sheet", "#E9E2D2", 0.5, 300, 0.85)
     _box("mattress", (BX, cy, 0.41), (bw - 0.1, by1 - by0 - 0.1, 0.22), sheet, bevel=0.045)
     # pillows
     pm = B.fabric("pillow", "#F1ECE0", 0.7, 260, 0.85)
     pm2 = B.fabric("pillow2", "#D98A4E", 0.7, 260, 0.85)
-    for nm, loc, sz, rz, m in (("pillow1", (BX, 3.28, top + 0.075), (0.62, 0.40, 0.15), 0, pm),
-                               ("pillow2", (BX + 0.46, 3.45, top + 0.08), (0.45, 0.30, 0.15), 8, pm2),
-                               ("pillow3", (BX - 0.46, 3.43, top + 0.08), (0.45, 0.30, 0.15), -6, pm)):
+    for nm, loc, sz, rz, m in (("pillow1", (BX, 3.30, top + 0.055), (0.66, 0.42, 0.13), 0, pm),
+                               ("pillow2", (BX + 0.50, 3.45, top + 0.07), (0.45, 0.30, 0.14), 8, pm2),
+                               ("pillow3", (BX - 0.50, 3.43, top + 0.07), (0.45, 0.30, 0.14), -6, pm)):
         p = B.cube(nm, loc, sz, m, bevel=0.06, rot=(0, 0, rz))
         s = p.modifiers.new("sub", 'SUBSURF'); s.levels = s.render_levels = 2
         # soften
@@ -551,12 +551,10 @@ def _build_bed(ctx, time, has_body, rng, blanket_col="#2E7C86"):
         t = max(0.0, ad - 0.68) / 0.22
         z -= 0.34 * (t ** 0.75)
         if has_body:
-            lw = _smooth(2.6, 2.15, y)                      # leg weight
-            hl = 0.075 + 0.02 * _smooth(1.6, 2.1, y)
-            leg = hl * (math.exp(-((dx - 0.115) / 0.075) ** 2) + math.exp(-((dx + 0.115) / 0.075) ** 2))
-            tor = (0.13 + 0.05 * _smooth(2.35, 2.85, y)) * math.exp(-(dx / 0.185) ** 2)
-            hips = 0.03 * math.exp(-((y - 2.35) / 0.2) ** 2)
-            z += leg * lw + tor * (1 - lw) + hips
+            prof = 0.255 + 0.015 * _smooth(1.6, 2.0, y) - 0.02 * _smooth(2.3, 2.0, y) * 0.0
+            lw = _smooth(2.55, 2.1, y)                       # slightly narrower over the legs
+            sig = 0.20 + 0.07 * (1 - lw)
+            z += prof * math.exp(-(dx / sig) ** 4 * 0.5) * (1.0 - 0.08 * math.cos((y - 2.0) * 9) * lw)
             z *= 1.0 - 0.9 * _smooth(1.62, 1.72, -y + 3.4) * 0.0
         else:
             z += 0.045 * mnoise.fractal((x * 2.2 + seed, y * 2.2, 3.0), 0.5, 2.0, 3) + 0.04 * math.exp(-((dx + 0.3) / 0.25) ** 2) * _smooth(2.0, 2.6, y)
@@ -575,7 +573,7 @@ def _build_bed(ctx, time, has_body, rng, blanket_col="#2E7C86"):
 
 def _nightstand(ctx, time, mood, clock_text, glitch=False, big=1.0):
     wood_m = B.wood("ns_wood", color="#9A6B40", dark="#5A381E", scale=2.2, rough=0.35)
-    nx, ny = 1.38, 3.40
+    nx, ny = 1.22, 3.42
     _box("ns_top", (nx, ny, 0.545), (0.48, 0.42, 0.04), wood_m, bevel=0.01)
     _box("ns_body", (nx, ny, 0.30), (0.44, 0.38, 0.46), wood_m, bevel=0.008)
     _box("ns_drawer", (nx, ny - 0.195, 0.38), (0.38, 0.015, 0.16), B.wood("ns_dr", "#A87848", "#6A4426", 2.4, 0.35), bevel=0.006)
@@ -584,7 +582,7 @@ def _nightstand(ctx, time, mood, clock_text, glitch=False, big=1.0):
     top = 0.565
     out = {"top": top, "nx": nx, "ny": ny}
     if clock_text is not None:
-        ck = build_clock(ctx, clock_text, (nx - 0.06, ny - 0.15, top), 1.0 * big, glitch)
+        ck = build_clock(ctx, clock_text, (nx - 0.02, ny - 0.15, top), 1.0 * big, glitch)
         out["clock"] = ck
     return out
 
@@ -687,7 +685,7 @@ def _frames(ctx, time):
              (0.85, 2.0, 0.34, 0.46, ("#5A2F6A", "#F2C46E", "#FFE9B8"))]
     for i, (x, z, w, h, cols) in enumerate(specs):
         _box("pf%d" % i, (x, Y1 - 0.015, z), (w + 0.04, 0.025, h + 0.04), fm, bevel=0.004)
-        p = B.plane("poster%d" % i, (x, Y1 - 0.0275, z), 1.0, _poster_mat(i, *cols), rot=(90, 0, 0))
+        p = B.plane("poster%d" % i, (x, Y1 - 0.0345, z), 1.0, _poster_mat(i, *cols), rot=(90, 0, 0))
         p.scale = (w, h, 1)
         p.rotation_euler = (R(90), 0, R(180))
     # side wall corkboard/shelf with books on right wall
@@ -720,16 +718,16 @@ def _door(ctx, time, mood, open_deg=38, shadow=False, view="wide"):
     # hallway
     hw = B.pbr("hall_wall", "#46506A" if mood != "hallucination" else "#4A3A66", rough=0.9, bump=0.03, bump_scale=100)
     hf = B.wood("hall_floor", "#6A4A30", "#3A2616", 2.0, 0.4)
-    _box("hall_floor", (0.35, Y0 - 1.4, -0.015), (1.8, 2.8, 0.03), hf)
-    _box("hall_wl", (-0.55, Y0 - 1.4, 1.3), (0.04, 2.8, 2.6), hw)
-    _box("hall_wr", (1.25, Y0 - 1.4, 1.3), (0.04, 2.8, 2.6), hw)
-    _box("hall_ceil", (0.35, Y0 - 1.4, 2.6), (1.8, 2.8, 0.04), hw)
+    _box("hall_floor", (0.35, Y0 - 1.45, -0.015), (1.8, 2.8, 0.03), hf)
+    _box("hall_wl", (-0.55, Y0 - 1.45, 1.3), (0.04, 2.8, 2.6), hw)
+    _box("hall_wr", (1.25, Y0 - 1.45, 1.3), (0.04, 2.8, 2.6), hw)
+    _box("hall_ceil", (0.35, Y0 - 1.45, 2.6), (1.8, 2.8, 0.04), hw)
     lightcol = "#BFD2FF" if mood != "hallucination" else "#C8FFB0"
-    em = B.emit("hall_light", lightcol, 9.0 if shadow else 3.0)
+    em = B.emit("hall_light", lightcol, 16.0 if shadow else 3.0)
     _box("hall_window", (0.35, Y0 - 2.78, 1.45), (1.3, 0.04, 1.8), em)
-    B.area("hall_fill", (0.35, Y0 - 2.4, 2.2), (0.35, Y0 + 1.2, 0.2), 90 if shadow else 40, lightcol, 1.2, 'RECTANGLE')
+    B.area("hall_fill", (0.35, Y0 - 2.4, 2.2), (0.35, Y0 + 1.2, 0.2), 45 if shadow else 40, lightcol, 1.2, 'RECTANGLE')
     if shadow:
-        _shadow_figure(ctx, (0.40, Y0 - 1.9, 0.0))
+        _shadow_figure(ctx, (0.52, Y0 - 1.7, 0.0))
 
 
 def _shadow_figure(ctx, loc):
@@ -769,7 +767,7 @@ def _shadow_figure(ctx, loc):
 
 def _rig_sky(ctx, time, mood):
     if time == "dawn":
-        B.world_sky(sun_elev=7.0, sun_rot=180.0, strength=0.9, sun_disc=False)
+        B.world_sky(sun_elev=14.0, sun_rot=180.0, strength=0.7, sun_disc=False)
     else:
         top, bot = ("#0B1633", "#1A2B58") if mood != "hallucination" else ("#1A0F33", "#2E1F5A")
         B.world_gradient(top, bot, strength=0.9, stars=1.0, seed=ctx.rng.uniform(0, 50))
@@ -786,28 +784,28 @@ def bedroom(ctx, time="night", clock="11:59", max="awake_bed", warp=0.0, mood="n
     _build_floor(ctx, time, mood)
     _build_window(ctx, time, mood)
     bed = _build_bed(ctx, time, has_body, rng, blanket_col="#2E7C86" if mood != "hallucination" else "#3A7A66")
-    ns = _nightstand(ctx, time, mood, clock, glitch=False)
-    _lamp(ctx, time, (1.55, 3.52, 0.565), 20.0 if night else 0.0)
+    ns = _nightstand(ctx, time, mood, clock, glitch=False, big=1.6)
+    _lamp(ctx, time, (1.37, 3.56, 0.565), 20.0 if night else 0.0)
     _desk(ctx, time, mood)
     _plant(ctx, (1.62, 2.55, 0.0), 1.15)
     _plant(ctx, (-1.62, 2.45, 0.0), 0.9) if False else None
     _fairy_lights(ctx, time)
     _frames(ctx, time)
-    _door(ctx, time, mood, open_deg=40 if shadow_figure else 28, shadow=shadow_figure, view=view)
+    _door(ctx, time, mood, open_deg=72 if shadow_figure else 28, shadow=shadow_figure, view=view)
     # rug
-    rug = B.cube("rug", (BX, 1.05, 0.02), (2.2, 1.5, 0.02), _rug_mat("#C2503A", "#E8D6B0"), bevel=0.008)
+    rug = B.cube("rug", (BX, 1.05, 0.02), (2.2, 1.5, 0.02), _rug_mat("#A9654C", "#D3C2A0"), bevel=0.008)
     # phone on the nightstand
-    phone = _box("phone", (ns["nx"] + 0.1, ns["ny"] - 0.06, ns["top"] + 0.004), (0.07, 0.15, 0.008), B.pbr("phone", "#101216", rough=0.15, coat=0.5), bevel=0.003, rot=(0, 0, 12))
+    phone = _box("phone", (ns["nx"] + 0.13, ns["ny"] - 0.14, ns["top"] + 0.004), (0.07, 0.15, 0.008), B.pbr("phone", "#101216", rough=0.15, coat=0.5), bevel=0.003, rot=(0, 0, 12))
     pscr = B.emit("phone_screen", "#CFE8FF" if night else "#FFFFFF", 1.8)
-    ps = B.plane("phone_scr", (ns["nx"] + 0.1, ns["ny"] - 0.06, ns["top"] + 0.0085), 1.0, pscr, rot=(0, 0, 12))
+    ps = B.plane("phone_scr", (ns["nx"] + 0.13, ns["ny"] - 0.14, ns["top"] + 0.0085), 1.0, pscr, rot=(0, 0, 12))
     ps.scale = (0.064, 0.142, 1)
     # Max
-    head_tgt = (BX, 3.22, bed["top"] + 0.19)
+    head_tgt = (BX, 3.33, bed["top"] + 0.15 - 0.015)
     mx = None
     if max in ("awake_bed", "asleep"):
         mx = _max(ctx, outfit="pajamas", expr="tired" if max == "awake_bed" else "asleep", pose="lie", look=(0, 0),
                   loc=(BX, 2.0, bed["top"]), rot_z=0.0)
-        _place_lying(mx, head_tgt)
+        mx["root"].location = (BX, 2.60, bed["top"])
     _bedroom_lights(ctx, time, mood, warp, ns, bed, mx is not None, max, shadow_figure, view)
     if mood == "hallucination":
         _halluc_fx(ctx, warp)
@@ -817,17 +815,17 @@ def bedroom(ctx, time="night", clock="11:59", max="awake_bed", warp=0.0, mood="n
         cam, t = B.camera(pos, tgt, lens, fstop=2.8, focus=(0.35, Y0 - 1.0, 1.05))
         subject, ms = (0.35, Y0, 1.05), 3.6
     else:
-        pos, tgt, lens = (BX - 0.05, -0.55, 1.55), (BX + 0.05, 2.9, 0.78), 26
+        pos, tgt, lens = (BX - 0.05, 0.0, 2.15), (BX + 0.15, 2.85, 0.62), 25
         if max == "asleep":
-            pos, tgt = (BX - 0.05, -0.55, 1.35), (BX + 0.05, 2.9, 0.75)
+            pos, tgt = (BX - 0.05, 0.0, 1.95), (BX + 0.05, 2.85, 0.62)
         cam, t = B.camera(pos, tgt, lens, fstop=3.2, focus=(BX, 3.15, 0.7))
-        subject, ms = (BX + 0.05, 2.9, 0.78), 3.6
+        subject, ms = (BX + 0.05, 2.85, 0.62), 3.4
     if night:
         gl = {"kind": "Bloom", "strength": 0.55, "threshold": 0.9, "size": 0.7}
-        expo = 0.6 if not hall else 0.5
+        expo = 0.6 if not hall else 0.15
     else:
         gl = {"kind": "Bloom", "strength": 0.45, "threshold": 1.2, "size": 0.7}
-        expo = 0.0
+        expo = -0.4
     return {"camera": cam, "target": t, "subject": subject, "move_scale": ms, "glare": gl,
             "jitter_scale": 0.5 if view == "wide" else 0.15, "light_jitter_scale": 0.0, "exposure": expo}
 
@@ -836,7 +834,8 @@ def _place_lying(mx, head_tgt):
     """Translate Max's root so his head sits on the pillow."""
     bpy.context.view_layer.update()
     root, head = mx["root"], mx["head"]
-    hp = head.matrix_world.translation if hasattr(head, "matrix_world") else Vector(head)
+    hp = mx.get("back_of_head") or head
+    hp = hp.matrix_world.translation if hasattr(hp, "matrix_world") else Vector(hp)
     root.location = root.location + (Vector(head_tgt) - Vector(hp))
     bpy.context.view_layer.update()
 
@@ -849,10 +848,10 @@ def _bedroom_lights(ctx, time, mood, warp, ns, bed, has_max, max_mode, shadow, v
         pass
     if time == "dawn":
         # low warm sun through the window + soft sky fill + god rays volume
-        s = B.sun("dawn_sun", rot=(-78, 0, 18), strength=7.0, color="#FFB877", angle=1.2)
+        s = B.sun("dawn_sun", rot=(-52, 0, 35), strength=6.0, color="#FFB877", angle=1.2)
         s["no_jitter"] = True
-        B.area("sky_fill", (wx, Y1 + 0.3, 1.55), (wx + 0.3, 1.0, 1.0), 700, "#A9C4FF", 0.9, 'RECTANGLE').scale = (1, 1.2, 1)
-        B.area("room_bounce", (0.0, 1.2, 2.5), (0.0, 2.4, 0.3), 160, "#FFE0BE", 2.5, 'RECTANGLE')
+        B.area("sky_fill", (wx, Y1 + 0.3, 1.55), (wx + 0.3, 1.0, 1.0), 260, "#A9C4FF", 0.9, 'RECTANGLE').scale = (1, 1.2, 1)
+        B.area("room_bounce", (0.0, 1.2, 2.5), (0.0, 2.4, 0.3), 70, "#FFE0BE", 2.5, 'RECTANGLE')
         B.volume_box("godrays", (BX - 0.5, 2.0, 1.35), (3.0, 3.6, 2.6), density=0.02, color="#FFE8C8", aniso=0.6)
         return
     # --- night ---
@@ -869,8 +868,8 @@ def _bedroom_lights(ctx, time, mood, warp, ns, bed, has_max, max_mode, shadow, v
         B.area("clock_wash", (x, y - 0.5, z + 0.1), (BX, 3.2, 0.7), 14, "#FF3A2A", 0.35, 'RECTANGLE')
     B.area("phone_glow", (ns["nx"] + 0.15, ns["ny"] - 0.35, ns["top"] + 0.25), (BX, 3.2, 0.75), 18, "#9BD6FF", 0.3, 'RECTANGLE')
     if hall:
-        B.area("green_wash", (-1.5, 0.3, 2.0), (0.0, 2.5, 0.8), 160, "#6CFF8A", 1.0, 'RECTANGLE')
-        B.area("purple_wash", (1.6, 0.4, 1.8), (0.0, 2.5, 0.8), 190, "#B040FF", 1.0, 'RECTANGLE')
+        B.area("green_wash", (-1.5, 0.3, 2.0), (0.0, 2.5, 0.8), 70, "#6CFF8A", 1.0, 'RECTANGLE')
+        B.area("purple_wash", (1.6, 0.4, 1.8), (0.0, 2.5, 0.8), 85, "#B040FF", 1.0, 'RECTANGLE')
 
 
 def _halluc_fx(ctx, warp):
@@ -894,18 +893,576 @@ def clock(ctx, text="72:00:00", glitch=False):
     _desk(ctx, "night", "normal")
     _plant(ctx, (1.62, 2.55, 0.0), 1.15)
     wx = X0 + (WIN[0] + WIN[1]) / 2
-    B.sun("moon", rot=(-62, 0, 22), strength=0.5, color="#8FB0FF", angle=2.0)
-    B.area("sky_fill", (wx, Y1 + 0.35, 1.55), (wx + 0.2, 1.8, 0.8), 240, "#6F90E8", 1.0, 'RECTANGLE')
+    B.sun("moon", rot=(-62, 0, 22), strength=0.12, color="#8FB0FF", angle=2.0)
+    B.area("sky_fill", (wx, Y1 + 0.35, 1.55), (wx + 0.2, 1.8, 0.8), 45, "#6F90E8", 1.0, 'RECTANGLE')
     fx, fy, fz = ck["front"]
     W = ck["W"]
     # lights: soft cool rim from the window side, faint warm key above-right, red glow comes from the digits
     B.area("clk_rim", (fx - 0.45, fy + 0.05, fz + 0.18), (fx, fy - 0.02, fz), 38, ctx.col("rim"), 0.25, 'RECTANGLE')
     B.area("clk_key", (fx + 0.5, fy - 0.7, fz + 0.45), (fx, fy, fz), 22, ctx.col("key"), 0.5, 'RECTANGLE')
-    B.point("clk_glow", (fx, fy - 0.14, fz), 1.6, ck["red"], 0.04)
+    B.point("clk_glow", (fx, fy - 0.10, fz + 0.16), 0.9, ck["red"], 0.04)
     d = max(0.5, W * 2.3)
     cam, t = B.camera((fx - 0.05 * d, fy - d, fz + 0.045 * d), (fx, fy, fz), 50, fstop=1.8)
     if glitch:
         _animate_glitch(ctx, ck)
     return {"camera": cam, "target": t, "subject": (fx, fy, fz), "move_scale": 0.35 * max(1.0, d / 0.6),
             "glare": {"kind": "Bloom", "strength": 0.7, "threshold": 0.8, "size": 0.75}, "jitter_scale": 0.35,
-            "light_jitter_scale": 0.0, "exposure": 0.6}
+            "light_jitter_scale": 0.0, "exposure": 0.1}
+
+
+# =============================================================== brain
+def _brain_shape(px, py, pz, side):
+    """unit-sphere point -> hemisphere surface point (brain frame: X width, Y length (front = -Y), Z up). side=-1 left, +1 right."""
+    x, y, z = px, py, pz
+    # medial flattening
+    if x * -side > 0.55:
+        x = -side * (0.55 + (x * -side - 0.55) * 0.10)
+    ax, ay, az = 0.29, 0.66, 0.40
+    X = x * ax
+    Y = y * ay
+    Z = z * az
+    if Z < 0:
+        Z *= 0.62
+    # frontal fullness and occipital taper
+    if y < 0:
+        X *= 1.0 + 0.0 * -y
+    else:
+        X *= 1.0 - 0.12 * y
+    # temporal lobe bulge (low, lateral, mid)
+    lat = max(0.0, x * side)
+    if Z < 0.0:
+        Z -= 0.10 * math.exp(-((y - 0.1) / 0.5) ** 2) * lat * 0.9
+    # tilt the underside to rise at the front (orbitofrontal) 
+    Z += 0.06 * max(0.0, -y) * (1 if Z < 0 else 0)
+    return X + side * 0.30, Y, Z
+
+
+def _brain_hemisphere(ctx, side, name, mat, subdiv, seed):
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    n = len(me.vertices)
+    depth_attr = me.attributes.new("depth", 'FLOAT', 'POINT')
+    off = Vector((seed * 3.1 + (4.7 if side > 0 else 0.0), seed * 1.7, seed * 0.9))
+    noise = mnoise.noise
+    for i, v in enumerate(me.vertices):
+        p = v.co
+        sx, sy, sz = _brain_shape(p.x, p.y, p.z, side)
+        P = Vector((sx, sy, sz)) * 5.2 + off
+        # domain-warped worm field: zero contours of 3D noise = winding sulci
+        w = mnoise.noise_vector(P * 0.45)
+        q = P + w * 0.9
+        g1 = abs(noise(q))
+        g2 = abs(noise(q * 2.1 + Vector((9.3, 1.1, 4.4))))
+        h1 = _smooth(0.0, 0.16, g1)
+        h2 = _smooth(0.0, 0.20, g2)
+        h = h1 * 0.78 + h2 * 0.22
+        # fewer folds near the medial wall
+        med = _smooth(0.45, 0.0, abs(sx - side * 0.30)) if False else 0.0
+        r = 1.0 + 0.085 * (h - 0.65)
+        cx, cy, cz = side * 0.30, 0.0, 0.0
+        dx, dy, dz = sx - cx, sy - cy, sz - cz
+        v.co = (cx + dx * r, cy + dy * r, cz + dz * r)
+        depth_attr.data[i].value = h
+    for p in me.polygons:
+        p.use_smooth = True
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    B.coll().objects.link(ob)
+    me.materials.append(mat)
+    return ob
+
+
+def _brain_material(ctx, power, name="brain"):
+    prim = ctx.col("primary", "#2EC5FF")
+    m = B.pbr(name, "#D98B96", rough=0.32, bump=0.18, bump_scale=70, sss=0.5, sss_radius=(1.0, 0.25, 0.15), sss_scale=0.05,
+              coat=0.85, coat_rough=0.04, spec=0.6, color_var=0.07, coords="Object")
+    nt = m.node_tree
+    b = nt.nodes[m["bsdf"]]
+    at = B.N(nt, "ShaderNodeAttribute", (-900, 700))
+    at.attribute_name = "depth"
+    at.attribute_type = 'GEOMETRY'
+    # sulci darker/redder, gyri lighter
+    cr = nt.nodes.new("ShaderNodeValToRGB"); cr.location = (-650, 700)
+    cr.color_ramp.elements[0].color = (*B.hexc("#8E2F48"), 1)
+    cr.color_ramp.elements[1].color = (*B.hexc("#F0A2A8"), 1)
+    cr.color_ramp.elements[0].position = 0.15
+    cr.color_ramp.elements[1].position = 0.85
+    B.L(nt, at.outputs["Fac"], cr.inputs["Fac"])
+    # firing mask: 4D noise thresholded by power (animated W flickers it)
+    tc = B.N(nt, "ShaderNodeTexCoord", (-1200, 300))
+    mp = B.N(nt, "ShaderNodeMapping", (-1000, 300), Scale=(1.0, 1.0, 1.0))
+    B.L(nt, tc.outputs["Object"], mp.inputs["Vector"])
+    nz = B.N(nt, "ShaderNodeTexNoise", (-800, 300), Scale=3.2, Detail=3.0, Roughness=0.5, Distortion=0.5)
+    nz.noise_dimensions = '4D'
+    B.L(nt, mp.outputs[0], nz.inputs["Vector"])
+    lo = 0.80 - 0.50 * power          # power 1 -> lit nearly everywhere; 0.2 -> only islands
+    mk = B.N(nt, "ShaderNodeMapRange", (-550, 300), From_Min=lo, From_Max=lo + 0.10, To_Min=0.0, To_Max=1.0)
+    B.L(nt, nz.outputs["Fac"], mk.inputs["Value"])
+    # dead patches: where the field is very low, desaturate / darken the tissue
+    dead = B.N(nt, "ShaderNodeMapRange", (-550, 50), From_Min=0.52, From_Max=0.38, To_Min=0.0, To_Max=1.0)
+    B.L(nt, nz.outputs["Fac"], dead.inputs["Value"])
+    dk = B.N(nt, "ShaderNodeMath", (-300, 50), a_operation='MULTIPLY')
+    dk.inputs[1].default_value = min(1.0, max(0.0, 1.0 - power) * 1.25)
+    B.L(nt, dead.outputs[0], dk.inputs[0])
+    mix = B.N(nt, "ShaderNodeMix", (-80, 500), a_data_type='RGBA')
+    B.L(nt, dk.outputs[0], mix.inputs["Factor"])
+    B.L(nt, cr.outputs["Color"], mix.inputs[6])
+    mix.inputs[7].default_value = (*B.hexc("#4B4658"), 1)
+    B.L(nt, mix.outputs[2], b.inputs["Base Color"])
+    # emission along the sulci where the mask is on
+    inv = B.N(nt, "ShaderNodeMath", (-450, 650), a_operation='SUBTRACT')
+    inv.inputs[0].default_value = 1.0
+    B.L(nt, at.outputs["Fac"], inv.inputs[1])
+    sq = B.N(nt, "ShaderNodeMath", (-300, 650), a_operation='POWER')
+    sq.inputs[1].default_value = 1.6
+    B.L(nt, inv.outputs[0], sq.inputs[0])
+    em = B.N(nt, "ShaderNodeMath", (-120, 450), a_operation='MULTIPLY')
+    B.L(nt, sq.outputs[0], em.inputs[0]); B.L(nt, mk.outputs[0], em.inputs[1])
+    ek = B.N(nt, "ShaderNodeMath", (80, 450), a_operation='MULTIPLY')
+    ek.inputs[1].default_value = 4.5 * (0.35 + 0.65 * power)
+    B.L(nt, em.outputs[0], ek.inputs[0])
+    b.inputs["Emission Color"].default_value = (*B.hexc(prim), 1)
+    B.L(nt, ek.outputs[0], b.inputs["Emission Strength"])
+    m["noise"] = nz.name
+    return m
+
+
+def _filaments(ctx, power, cfg):
+    """Glowing neural arcs hovering over the cortex (count ~ power), 6 flicker groups."""
+    rng = ctx.rng
+    prim = ctx.col("primary", "#2EC5FF")
+    acc = ctx.col("accent", "#FFC23D")
+    n_total = 90
+    n_show = max(7, int(n_total * (power ** 0.9)))
+    mats = []
+    for g in range(6):
+        c = B.mix_hex(prim, "#FFFFFF", 0.05 + 0.08 * (g % 2)) if g != 5 else B.hexc(acc)
+        mats.append(B.emit("neuron%d" % g, c, 3.0 + 12.0 * power))
+    ax, ay, az = 0.29, 0.66, 0.40
+    spark_m = B.emit("synapse", B.mix_hex(prim, "#FFFFFF", 0.6), 6.0 + 26.0 * power)
+
+    def surf(side):
+        # random point on cortex
+        while True:
+            u = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)))
+            if u.length > 1e-3:
+                u.normalize()
+                break
+        sx, sy, sz = _brain_shape(u.x, u.y, u.z, side)
+        return Vector((sx, sy, sz)), Vector((sx - side * 0.30, sy, sz)).normalized()
+
+    for i in range(n_show):
+        side = -1 if rng.random() < 0.5 else 1
+        a, na = surf(side)
+        # b near a: perturb in tangent space
+        for _ in range(8):
+            b, nb = surf(side)
+            if 0.22 < (a - b).length < 0.62:
+                break
+        pts = []
+        N_ = 16
+        for k in range(N_ + 1):
+            t = k / N_
+            p = a.lerp(b, t)
+            nrm = (na.lerp(nb, t)).normalized()
+            lift = 0.035 + 0.11 * math.sin(math.pi * t)
+            p = p + nrm * lift + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * 0.004
+            pts.append(p)
+        cd = bpy.data.curves.new("fil%d" % i, 'CURVE')
+        cd.dimensions = '3D'
+        cd.bevel_depth = rng.uniform(0.0018, 0.0034)
+        cd.bevel_resolution = 2
+        sp = cd.splines.new('BEZIER')
+        sp.bezier_points.add(len(pts) - 1)
+        for bp, co in zip(sp.bezier_points, pts):
+            bp.co = co
+            bp.handle_left_type = bp.handle_right_type = 'AUTO'
+        cd.materials.append(mats[i % 6])
+        ob = bpy.data.objects.new("fil%d" % i, cd)
+        B.coll().objects.link(ob)
+        cfg["objs"].append(ob)
+        # synapse sparks at both ends
+        for pnt in (pts[0], pts[-1]):
+            sph = B.sphere("syn", pnt, rng.uniform(0.006, 0.011), spark_m, segs=10, rings=6)
+            cfg["objs"].append(sph)
+    return mats
+
+
+def _brain_flicker(ctx, mats, power):
+    if not ctx.native:
+        return
+    rng = ctx.rng
+    n = ctx.frames
+    for m in mats:
+        en = _emit_node(m)
+        base = en.inputs["Strength"].default_value
+        f = 1
+        while f <= n:
+            lo = 0.04 if power < 0.5 else 0.5
+            en.inputs["Strength"].default_value = base * (rng.uniform(lo, 1.0) if rng.random() < (0.55 if power < 0.5 else 0.2) else 1.0)
+            en.inputs["Strength"].keyframe_insert("default_value", frame=f)
+            f += rng.choice([2, 3, 5, 8])
+        _linear_mat(m)
+
+
+def _battery(ctx, loc, level, scale=1.0, rot=(0, 0, 0)):
+    s = scale
+    root = B.empty("battery", loc)
+    root.rotation_euler = tuple(R(a) for a in rot)
+    W, H, D = 0.95 * s, 0.40 * s, 0.14 * s
+    shell = B.pbr("batt_shell", "#2B3038", rough=0.18, metal=0.9, coat=0.6, coat_rough=0.05, bump=0.01, bump_scale=300)
+    out = _box("batt_shell", (0, 0, 0), (W, D, H), shell, bevel=0.05 * s)
+    cav = _box("batt_cavity", (0, -0.03 * s, 0), (W - 0.09 * s, D, H - 0.09 * s), None, bevel=0.03 * s)
+    bo = out.modifiers.new("cut", 'BOOLEAN')
+    bo.operation = 'DIFFERENCE'; bo.object = cav; bo.solver = 'EXACT'
+    cav.hide_render = True; cav.hide_viewport = True
+    # terminal
+    _box("batt_term", (W / 2 + 0.03 * s, 0, 0), (0.07 * s, D * 0.8, H * 0.42), shell, bevel=0.02 * s)
+    # glass cover over the cavity front
+    gl = _hide_shadow(B.plane("batt_glass", (0, -D / 2 + 0.012 * s, 0), 1.0, B.glass("batt_glass", "#E8F0FF", 0.02, thin=True), rot=(90, 0, 0)))
+    gl.scale = (W - 0.07 * s, H - 0.07 * s, 1)
+    # cells: 4 slots, outlines + the nearly-empty red sliver
+    iw, ih = W - 0.15 * s, H - 0.15 * s
+    red = B.emit("batt_red", (1.0, 0.07, 0.05), 22.0)
+    sliver_w = max(0.018 * s, iw * level)
+    sl = _box("batt_sliver", (-iw / 2 + sliver_w / 2, -0.01 * s, 0), (sliver_w, D * 0.5, ih), red, bevel=0.012 * s)
+    dim = B.pbr("batt_dim", "#12151A", rough=0.3, coat=0.5)
+    for i in range(1, 4):
+        _box("batt_div", (-iw / 2 + iw * i / 4, 0.0, 0), (0.008 * s, D * 0.55, ih), dim)
+    _box("batt_back", (0, D * 0.2, 0), (W - 0.1 * s, 0.01, H - 0.1 * s), B.pbr("batt_back", "#08090C", rough=0.4))
+    lt = B.point("batt_glow", (-iw / 2 + sliver_w, -0.3 * s, 0.25 * s), 14 * s * s, "#FF2A18", 0.05)
+    for ob in list(bpy.data.objects):
+        if ob.name.startswith("batt_") and ob.parent is None and ob is not cav:
+            B.parent(ob, root)
+    B.parent(cav, root)
+    if ctx.native:
+        en = _emit_node(red)
+        base = en.inputs["Strength"].default_value
+        for f in range(1, ctx.frames + 1, 3):
+            en.inputs["Strength"].default_value = base * (0.7 + 0.3 * math.sin(f / ctx.fps * 2 * math.pi * 1.2))
+            en.inputs["Strength"].keyframe_insert("default_value", frame=f)
+    return root
+
+
+def _melting_clock(ctx, loc, r=0.26):
+    rng = ctx.rng
+    root = B.empty("mclock", loc)
+    # polar grid disc with a drooping lower half
+    rings, segs = 28, 72
+    verts, faces = [], []
+    seed = rng.uniform(0, 50)
+    for i in range(rings + 1):
+        rr = r * i / rings
+        for j in range(segs):
+            a = 2 * math.pi * j / segs
+            x, z = rr * math.cos(a), rr * math.sin(a)
+            droop = max(0.0, -z / r + 0.15)
+            drip = 0.55 * r * droop ** 1.6 * (0.55 + 0.45 * (mnoise.noise((x * 7 + seed, 0, 0.3)) + 0.5))
+            sag = 0.12 * r * math.sin(a) * 0.0
+            verts.append((x * (1 + 0.1 * droop), 0.0, z - drip))
+    for i in range(rings):
+        for j in range(segs):
+            a = i * segs + j
+            b = i * segs + (j + 1) % segs
+            faces.append((a, b, b + segs, a + segs))
+    # fix the tiny centre cap quad degeneracy: ring 0 collapses to a point (acceptable)
+    face_m, nt, o = B._new_mat("mclock_face")
+    bs = B.N(nt, "ShaderNodeBsdfPrincipled", (300, 0), Roughness=0.35)
+    bs.inputs["Coat Weight"].default_value = 0.6
+    tc = B.N(nt, "ShaderNodeTexCoord", (-900, 0))
+    sp = B.N(nt, "ShaderNodeSeparateXYZ", (-700, 0))
+    B.L(nt, tc.outputs["Object"], sp.inputs[0])
+    at = B.N(nt, "ShaderNodeMath", (-500, -100), a_operation='ARCTAN2')
+    B.L(nt, sp.outputs["Z"], at.inputs[0]); B.L(nt, sp.outputs["X"], at.inputs[1])
+    k = B.N(nt, "ShaderNodeMath", (-320, -100), a_operation='MULTIPLY')
+    k.inputs[1].default_value = 12.0 / (2 * math.pi)
+    B.L(nt, at.outputs[0], k.inputs[0])
+    fr = B.N(nt, "ShaderNodeMath", (-150, -100), a_operation='FRACT')
+    B.L(nt, k.outputs[0], fr.inputs[0])
+    d = B.N(nt, "ShaderNodeMath", (30, -100), a_operation='SUBTRACT')
+    d.inputs[1].default_value = 0.5
+    B.L(nt, fr.outputs[0], d.inputs[0])
+    ab = B.N(nt, "ShaderNodeMath", (200, -100), a_operation='ABSOLUTE')
+    B.L(nt, d.outputs[0], ab.inputs[0])
+    tk = B.N(nt, "ShaderNodeMath", (360, -100), a_operation='LESS_THAN')
+    tk.inputs[1].default_value = 0.04
+    B.L(nt, ab.outputs[0], tk.inputs[0])
+    mix = B.N(nt, "ShaderNodeMix", (500, 100), a_data_type='RGBA')
+    B.L(nt, tk.outputs[0], mix.inputs["Factor"])
+    mix.inputs[6].default_value = (*B.hexc("#E9E1CF"), 1)
+    mix.inputs[7].default_value = (*B.hexc("#2A2A30"), 1)
+    B.L(nt, mix.outputs[2], bs.inputs["Base Color"])
+    B.L(nt, bs.outputs[0], o.inputs["Surface"])
+    me = bpy.data.meshes.new("mclock")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    me.materials.append(face_m)
+    ob = bpy.data.objects.new("mclock_face", me)
+    B.coll().objects.link(ob)
+    so = ob.modifiers.new("solid", 'SOLIDIFY'); so.thickness = 0.03
+    sb = ob.modifiers.new("sub", 'SUBSURF'); sb.levels = sb.render_levels = 1
+    me.shade_smooth()
+    B.parent(ob, root)
+    # hands (one drooping), bezel fragments
+    gold = B.pbr("mc_gold", "#E0A53A", rough=0.25, metal=1.0, coat=0.3)
+    h1 = _box("mc_h1", (r * 0.12, -0.02, r * 0.22), (0.018, 0.012, r * 0.55), gold, bevel=0.004, rot=(0, -25, 0))
+    h2 = _box("mc_h2", (-r * 0.2, -0.02, -r * 0.05), (0.014, 0.012, r * 0.8), gold, bevel=0.004, rot=(0, 78, 0))
+    for h in (h1, h2):
+        B.parent(h, root)
+    B.sphere("mc_hub", (0, -0.025, 0), 0.02, gold, segs=16, rings=8)
+    B.parent(bpy.context.object, root)
+    amb = B.emit("mc_shard", ctx.col("accent", "#FFC23D"), 6.0)
+    for i in range(14):
+        a = rng.uniform(0, 2 * math.pi)
+        rr = r * rng.uniform(1.0, 1.9)
+        sh = B.cube("shard", (rr * math.cos(a), rng.uniform(-0.08, 0.08), rr * math.sin(a) - r * 0.2),
+                    (rng.uniform(0.02, 0.06), 0.006, rng.uniform(0.01, 0.03)), B.pbr("shard", "#E9E1CF", rough=0.3, coat=0.5), bevel=0.002,
+                    rot=(rng.uniform(0, 90), rng.uniform(0, 90), rng.uniform(0, 90)))
+        B.parent(sh, root)
+    if ctx.native:
+        B.animate(root, "rotation_euler", (0, 0, R(-6)), (0, 0, R(6)), 1, ctx.frames, 'LINEAR')
+    return root
+
+
+def brain(ctx, power=1.0, battery=None, clock=False):
+    """Stylised wet brain floating in a dark void; neurons glow with `power`; optional battery icon and melting clock."""
+    rng = ctx.rng
+    power = max(0.0, min(1.0, float(power)))
+    prim = ctx.col("primary", "#2EC5FF")
+    subdiv = 7 if ctx.quality == "final" else 6
+    seed = rng.uniform(0, 20)
+    # world: near-black navy gradient
+    B.world_gradient(top="#04060F", bottom="#02030A", strength=0.35)
+    mat = _brain_material(ctx, power)
+    pivot = B.empty("brain_pivot", (0, 0, 0))
+    hemis = [_brain_hemisphere(ctx, -1, "brain_L", mat, subdiv, seed), _brain_hemisphere(ctx, 1, "brain_R", mat, subdiv, seed)]
+    # cerebellum (fine ridges) + stem
+    cb_mat = B.pbr("cerebellum", "#C47A86", rough=0.35, coat=0.7, coat_rough=0.06, sss=0.4, sss_scale=0.04, bump=0.5, bump_scale=140, spec=0.6)
+    cb = B.sphere("cerebellum", (0, 0.50, -0.30), 1.0, cb_mat, segs=96, rings=48, scale=(0.30, 0.20, 0.15))
+    me = cb.data
+    for v in me.vertices:
+        v.co.z += 0.012 * math.sin(v.co.z * 150 + v.co.x * 6 + 0.4 * mnoise.noise((v.co.x * 5, v.co.y * 5, v.co.z * 5)))
+    me.update()
+    stem = B.cylinder("stem", (0, 0.22, -0.34), r=0.05, depth=0.26, m=cb_mat, rot=(25, 0, 0))
+    objs = hemis + [cb, stem]
+    fil = {"objs": []}
+    mats = _filaments(ctx, power, fil)
+    for o in objs + fil["objs"]:
+        B.parent(o, pivot)
+    _brain_flicker(ctx, mats, power)
+    # animated neural noise
+    if ctx.native:
+        nz = mat.node_tree.nodes[mat["noise"]]
+        B.socket_animate(nz.inputs["W"], 0.0, 2.4 if power < 0.5 else 1.2, 1, ctx.frames, mat)
+        B._set_interp(mat.node_tree.animation_data.action, 'LINEAR')
+        B.animate(pivot, "rotation_euler", (0, 0, R(-62)), (0, 0, R(-48)), 1, ctx.frames, 'LINEAR')
+    with_bottom = battery is not None or clock
+    cz = 0.78 if with_bottom else 0.28
+    pivot.location = (0, 0, cz)
+    pivot.rotation_euler = (R(-8), R(-14), R(-55))
+    pivot.scale = (1.0, 1.0, 1.0) if with_bottom else (1.1, 1.1, 1.1)
+    if not ctx.native:
+        pivot.rotation_euler = (R(-8), R(-14), R(-55))
+    # lights: warm key, cyan rim, violet fill
+    tgt = (0, 0, cz)
+    B.area("key", (-1.8, -2.4, cz + 1.8), tgt, 330 * (0.3 + 0.7 * power), ctx.col("key"), 1.6)
+    B.area("rim", (1.9, 2.0, cz + 1.2), tgt, 900, prim, 1.2)
+    B.area("rim2", (-2.0, 1.6, cz + 0.2), tgt, 380, ctx.col("accent") if False else "#8A5CFF", 1.0)
+    B.area("fill", (1.2, -2.6, cz - 0.6), tgt, 70, ctx.col("fill"), 2.5)
+    # reflective floor + bokeh dust
+    fl = B.plane("floor", (0, 0, -1.25), 14, B.pbr("void_floor", "#07090F", rough=0.12, coat=0.0, bump=0.02, spec=0.9), rot=(0, 0, 0))
+    spm = [B.emit("dust%d" % i, c, 4.0) for i, c in enumerate((prim, "#8A5CFF", ctx.col("accent"), "#FFFFFF"))]
+    for i in range(70):
+        p = (rng.uniform(-3.5, 3.5), rng.uniform(0.5, 6.0), rng.uniform(-1.0, 3.0))
+        B.sphere("dust", p, rng.uniform(0.012, 0.04), spm[i % 4], segs=10, rings=6)
+    # bottom props
+    if battery is not None and clock:
+        _battery(ctx, (-0.3, -0.2, -0.38), float(battery), 0.78, (6, 0, -6))
+        _melting_clock(ctx, (0.62, -0.1, -0.33), 0.2)
+    elif battery is not None:
+        _battery(ctx, (0, -0.2, -0.56), float(battery), 0.85, (6, 0, -5))
+    elif clock:
+        _melting_clock(ctx, (0.0, -0.1, -0.36), 0.28)
+    cam, t = B.camera((0.0, -3.6, 0.2), (0, 0, 0.20 if with_bottom else 0.2), 36, fstop=2.8)
+    return {"camera": cam, "target": t, "subject": (0, 0, cz), "move_scale": 2.4,
+            "glare": {"kind": "Bloom", "strength": 0.8, "threshold": 0.9, "size": 0.7},
+            "jitter_scale": 0.25, "light_jitter_scale": 0.3, "exposure": 0.2}
+
+
+# =============================================================== gauge
+def _gauge_ang(v):
+    """value 0..1 -> math angle (deg) in the XZ plane seen from -Y: 225 (lower-left) clockwise to -45 (lower-right)."""
+    return 225.0 - 270.0 * v
+
+
+def _prism(name, poly, depth, y0, mat):
+    verts, faces = [], []
+    n = len(poly)
+    for (x, z) in poly:
+        verts.append((x, y0, z))
+    for (x, z) in poly:
+        verts.append((x, y0 + depth, z))
+    faces.append(tuple(range(n)))
+    faces.append(tuple(range(2 * n - 1, n - 1, -1)))
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((i, n + i, n + j, j))
+    return _mesh_obj(name, verts, faces, mat)
+
+
+def _wedge(v0, v1, r0, r1):
+    a0, a1 = R(_gauge_ang(v0)), R(_gauge_ang(v1))
+    pts = []
+    k = 3
+    outer = [(r1 * math.cos(a0 + (a1 - a0) * i / k), r1 * math.sin(a0 + (a1 - a0) * i / k)) for i in range(k + 1)]
+    inner = [(r0 * math.cos(a0 + (a1 - a0) * i / k), r0 * math.sin(a0 + (a1 - a0) * i / k)) for i in reversed(range(k + 1))]
+    return outer + inner
+
+
+def _seg_color(v):
+    g, y, r = (0.07, 0.85, 0.30), (1.0, 0.72, 0.08), (1.0, 0.10, 0.06)
+    if v < 0.55:
+        t = _smooth(0.0, 0.55, v)
+        return tuple(g[i] * (1 - t * 0.0) for i in range(3)) if v < 0.35 else tuple(g[i] * (1 - _smooth(0.35, 0.55, v)) + y[i] * _smooth(0.35, 0.55, v) for i in range(3))
+    if v < 0.72:
+        t = _smooth(0.55, 0.72, v)
+        return tuple(y[i] * (1 - t) + r[i] * t for i in range(3)) if False else y
+    t = _smooth(0.70, 0.80, v)
+    return tuple(y[i] * (1 - t) + r[i] * t for i in range(3))
+
+
+def gauge(ctx, value=0.86, label="IMPAIRMENT"):
+    """Photoreal dial gauge: chrome bezel, glass dome, glowing green->yellow->red arc, needle swinging to `value`."""
+    value = max(0.0, min(1.0, float(value)))
+    n = ctx.frames
+    # ---- world: nearly black
+    B.world_gradient(top="#030409", bottom="#010103", strength=0.4)
+    R_ = 0.5
+    chrome = B.pbr("chrome", "#E4E8EE", rough=0.07, metal=1.0, bump=0.01, bump_scale=300, rough_var=0.03, color_var=0.03)
+    satin = B.pbr("satin", "#2B2E34", rough=0.35, metal=1.0, bump=0.02, bump_scale=400, aniso=0.5)
+    # backing dash: dark leather
+    dash = B.pbr("dash", "#0E0F12", rough=0.55, bump=0.5, bump_scale=420, sheen=0.3, spec=0.4, coords="Object")
+    B.plane("dash", (0, 0.2, 0), 9, dash, rot=(90, 0, 0))
+    # housing tube
+    B.cylinder("g_tube", (0, 0.11, 0), r=R_ + 0.07, depth=0.22, m=satin, rot=(90, 0, 0))
+    B.torus("g_bezel", (0, -0.0, 0), major=R_ + 0.045, minor=0.035, m=chrome, rot=(90, 0, 0))
+    B.torus("g_bezel_in", (0, -0.005, 0), major=R_ + 0.01, minor=0.014, m=B.pbr("bezel_in", "#08090B", rough=0.3, metal=0.0), rot=(90, 0, 0))
+    B.torus("g_outer", (0, 0.04, 0), major=R_ + 0.075, minor=0.02, m=satin, rot=(90, 0, 0))
+    for i in range(4):
+        a = R(45 + 90 * i)
+        B.sphere("screw", ((R_ + 0.115) * math.cos(a) * 1.0, 0.0, (R_ + 0.115) * math.sin(a)), 0.016, chrome, segs=16, rings=8)
+    # face
+    face = B.pbr("g_face", "#111317", rough=0.65, bump=0.03, bump_scale=900, spec=0.35, aniso=0.4, color_var=0.08)
+    B.cylinder("g_face", (0, 0.02, 0), r=R_, depth=0.02, m=face, rot=(90, 0, 0))
+    # subtle radial gradient disc (inner glow ring)
+    ring = B.pbr("g_ring", "#07080A", rough=0.5)
+    B.cylinder("g_ring", (0, 0.0075, 0), r=R_ - 0.02, depth=0.002, m=ring, rot=(90, 0, 0))
+    # coloured arc segments
+    nseg = 54
+    gap = 0.0016
+    seg_data = []
+    for i in range(nseg):
+        v0, v1 = i / nseg + gap, (i + 1) / nseg - gap
+        vm = (i + 0.5) / nseg
+        col = _seg_color(vm)
+        m = B.emit("seg%d" % i, col, 0.5)
+        o = _prism("seg%d" % i, _wedge(v0, v1, 0.385, 0.44), 0.006, 0.0, m)
+        o.location.y = -0.004
+        seg_data.append((vm, m, col))
+    # ticks
+    tick_m = B.pbr("tick", "#F4F4F4", rough=0.5, emission="#FFFFFF", emit=0.6)
+    ticks = []
+    for i in range(51):
+        v = i / 50
+        major = i % 5 == 0
+        a = R(_gauge_ang(v))
+        r0, r1 = 0.455, 0.455 + (0.042 if major else 0.022)
+        w = 0.0042 if major else 0.0024
+        ca, sa = math.cos(a), math.sin(a)
+        nx, nz = -sa, ca
+        poly = [(r0 * ca - nx * w, r0 * sa - nz * w), (r1 * ca - nx * w, r1 * sa - nz * w),
+                (r1 * ca + nx * w, r1 * sa + nz * w), (r0 * ca + nx * w, r0 * sa + nz * w)]
+        ticks.append(poly)
+    verts, faces = [], []
+    for poly in ticks:
+        b0 = len(verts)
+        for (x, z) in poly:
+            verts.append((x, -0.002, z))
+        for (x, z) in poly:
+            verts.append((x, 0.003, z))
+        faces += [(b0, b0 + 1, b0 + 2, b0 + 3), (b0 + 7, b0 + 6, b0 + 5, b0 + 4)]
+        for i in range(4):
+            j = (i + 1) % 4
+            faces.append((b0 + i, b0 + 4 + i, b0 + 4 + j, b0 + j))
+    _mesh_obj("g_ticks", verts, faces, tick_m)
+    # numbers + label
+    txt_m = B.pbr("g_txt", "#EDEDED", rough=0.5, emission="#FFFFFF", emit=0.35)
+    for i, num in enumerate(("0", "20", "40", "60", "80", "100")):
+        v = i / 5
+        a = R(_gauge_ang(v))
+        rr = 0.325
+        t = B.text3d(num, (rr * math.cos(a), -0.003, rr * math.sin(a)), size=0.036, m=txt_m, extrude=0.0015, bevel=0.0, font=FONT_BOLD)
+    B.text3d(label, (0, -0.003, -0.20), size=0.050, m=txt_m, extrude=0.002, bevel=0.0, font=FONT_BLACK, spacing=1.12)
+    B.text3d("% BAC EQUIV.", (0, -0.003, -0.265), size=0.024, m=B.pbr("g_txt2", "#9AA0AA", rough=0.5, emission="#9AA0AA", emit=0.3),
+             extrude=0.001, bevel=0.0, font=FONT_BOLD, spacing=1.2)
+    # needle
+    nd = B.pbr("needle", "#FF4A1C", rough=0.22, coat=0.8, coat_rough=0.05, emission="#FF3A10", emit=0.9, bump=0.0)
+    poly = [(-0.010, -0.085), (-0.018, -0.03), (-0.013, 0.0), (-0.0035, 0.43), (0.0035, 0.43), (0.013, 0.0), (0.018, -0.03), (0.010, -0.085)]
+    needle = _prism("needle", poly, 0.008, 0.0, nd)
+    piv = B.empty("needle_pivot", (0, -0.016, 0))
+    B.parent(needle, piv, keep=False)
+    needle.location = (0, 0, 0)
+    hub = B.sphere("hub", (0, -0.026, 0), 0.036, chrome, segs=32, rings=16, scale=(1, 0.55, 1))
+    B.sphere("hub_cap", (0, -0.034, 0), 0.014, B.pbr("hubcap", "#0A0A0C", rough=0.3), segs=16, rings=8, scale=(1, 0.4, 1))
+
+    def phi(v):
+        return R(-135.0 + 270.0 * v)
+
+    if not ctx.native:
+        piv.rotation_euler = (0, phi(value), 0)
+        for vm, m, col in seg_data:
+            _set_emit_strength(m, 4.2 if vm <= value else 0.22)
+    else:
+        # damped-spring swing with ~9% overshoot over the first 72% of frames
+        T = max(2, int(n * 0.72))
+        track = []
+        for f in range(1, n + 1):
+            t = min(1.0, (f - 1) / (T - 1))
+            x = 1.0 - math.exp(-6.2 * t) * math.cos(8.2 * t) if t < 1.0 else 1.0
+            x = x * (0.0 if f == 1 else 1.0)
+            v = max(0.0, min(1.0, value * x))
+            track.append(v)
+            piv.rotation_euler = (0, phi(v), 0)
+            piv.keyframe_insert("rotation_euler", frame=f)
+        B._set_interp(piv.animation_data.action, 'LINEAR')
+        for vm, m, col in seg_data:
+            en = _emit_node(m)
+            lit = [(f + 1) for f, v in enumerate(track) if v >= vm]
+            cur = None
+            for f in range(1, n + 1):
+                on = track[f - 1] >= vm
+                if on != cur:
+                    if cur is not None:
+                        en.inputs["Strength"].default_value = 4.2 if not on else 0.22
+                        en.inputs["Strength"].keyframe_insert("default_value", frame=f - 1)
+                    en.inputs["Strength"].default_value = 4.2 if on else 0.22
+                    en.inputs["Strength"].keyframe_insert("default_value", frame=f)
+                    cur = on
+            _linear_mat(m)
+    # glass dome
+    gm = B.glass("g_glass", "#FFFFFF", rough=0.0, ior=1.5, thin=True)
+    dome = B.sphere("g_dome", (0, 0.0, 0), R_ + 0.015, gm, segs=96, rings=48, scale=(1, 0.16, 1))
+    _hide_shadow(dome)
+    # lights: low-key
+    tgt = (0, 0, 0)
+    B.area("g_soft", (1.2, -2.5, 1.4), tgt, 70, "#FFFFFF", 0.35, 'RECTANGLE').scale = (1.0, 0.18, 1.0)     # reflection strip in glass
+    B.spot("g_key", (-1.8, -2.6, 1.6), tgt, 260, ctx.col("key"), 28, 0.6, 0.15)
+    B.area("g_rim", (1.6, 1.6, 0.4), tgt, 600, ctx.col("rim"), 0.9)
+    cam, t = B.camera((0.12, -3.3, 0.18), (0, 0, -0.06), 52, fstop=2.8)
+    return {"camera": cam, "target": t, "subject": (0, 0, 0), "move_scale": 1.4,
+            "glare": {"kind": "Bloom", "strength": 0.6, "threshold": 1.0, "size": 0.7},
+            "jitter_scale": 0.3, "light_jitter_scale": 0.0, "exposure": 0.2}
