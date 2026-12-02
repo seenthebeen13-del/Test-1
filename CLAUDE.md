@@ -2,6 +2,8 @@
 
 Multi-channel short-form video business (YouTube Shorts + TikTok, TikTok Shop later). The owner supplies ideas;
 the factory turns each into a finished vertical video. Master brief: business/MASTER_PROMPT.md (summary below).
+**Latest handoff (state, blockers, next steps): business/HANDOFF_2026-12-02.md.** Render results (gitignored
+here) are backed up on branch `renders/2026-12-02-batch1`.
 
 ## Owner rules (only the owner's own messages override these)
 - **Originality:** unique script, voice track and visuals per video; seeded randomizer varies palette, camera,
@@ -37,6 +39,7 @@ the factory turns each into a finished vertical video. Master brief: business/MA
 /opt/sv/bin/python -m factory.build content/what-if-lab/<id>/script.yaml --profile draft      # CPU, stills + 2D moves
 /opt/sv/bin/python -m factory.build content/what-if-lab/<id>/script.yaml --profile final      # GPU, native 60 fps
 /opt/sv/bin/python -m factory.qa out/what-if-lab/<id>/video.mp4 out/what-if-lab/<id>/timeline.json
+/opt/sv/bin/python -m factory.build content/what-if-lab/<id>/script.yaml --recompose   # re-edit only; also --retime, --repackage, --rerender-lines 1,4
 /opt/sv/bin/python -m factory.queue add content/what-if-lab/<id>/script.yaml --profile final
 /opt/sv/bin/python -m factory.cloud.up --dry-run        # then --yes; factory/cloud/down.sh to stop everything
 ```
@@ -56,11 +59,15 @@ the factory turns each into a finished vertical video. Master brief: business/MA
   only after `read_factory_settings(use_empty=True)`; Glare node type is a menu input ("Bloom", "Fog Glow");
   compositor = `scene.compositing_node_group` with a NodeGroupOutput; sky types SINGLE/MULTIPLE_SCATTERING,
   PREETHAM, HOSEK_WILKIE; `Material/World.use_nodes` is deprecated but works.
+- A running build keeps the captions/compose code it started with: after fixing either, `--retime`/`--recompose`
+  outputs whose build started earlier. In wait loops use `kill -0 <pid>`, not `pgrep -f` (it matches itself).
 - Container: 4 CPU cores, no GPU. Cycles CPU preview 360x640 @ 16-24 spp ~ 10-60 s; a draft still at
   1080x1920 @ 24 spp ~ 5-10 min on shared cores. Final settings (1620x2880, 512 spp) are GPU-only in practice.
 - RunPod account (2026-12-02): `myself.clientBalance` was $0 -> every deploy fails ("balance is too low";
   community 4090 reports SUPPLY_CONSTRAINT). `factory.cloud.up` now checks the balance first and refuses with
   "add funds". GPU finals need the owner to add funds in the RunPod console (Billing).
+  The env key's account is registered under a different Gmail than the owner's Claude account; the owner's $10
+  may sit in another RunPod account (checked 2026-12-02 16:51 UTC: balance $0, no pods, $0 ever spent).
 - YouTube public listings are readable with yt-dlp `--flat-playlist -J` (used by /yt-viral research).
 
 ## Conventions
