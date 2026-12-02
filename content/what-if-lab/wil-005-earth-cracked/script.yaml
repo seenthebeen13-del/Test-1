@@ -1,0 +1,80 @@
+# What If Lab #005: What If Earth Cracked in Half?
+# Research: AumSum "Earth Split into Half" ran 138x its channel median. Our angle: a crack walk down through the layers,
+# then gravity pulling it back. Own script and visuals; no wording from any existing video.
+status: draft_for_review
+id: wil-005-earth-cracked
+channel: what-if-lab
+idea: What if Earth cracked in half?
+format: what_if_pov_timeline
+title: What If Earth Cracked in Half?
+hook_lines: 2
+hooks:
+  - ["You stand on the crack as Earth splits.", "Why would it never stay split?"]
+  - ["Earth cracks in half. You stand on it.", "How deep before you hit fire?"]
+  - ["You fall 6,371 kilometers through Earth.", "Why do you never reach the middle?"]
+  - ["You stand as Earth splits open.", "Why do you lose the gap in minutes?"]
+  - ["Earth is split. You never reach the middle.", "Why does the planet heal itself?"]
+lines:
+  - text: "Earth cracks in half. You're on the edge."
+    shot: {scene: space_earth.earth_cracked, params: {crack: thin, view: wide}, move: push_in}
+  - text: "First, the crust: 5 to 70 kilometers."
+    label: "CRUST"
+    warn: "Crust thickness ~5 km (oceanic) to ~70 km (under mountains) | USGS Earth's layers"
+    shot: {scene: space_earth.earth_cracked, params: {crack: wide, view: close}, move: crane_down}
+  - text: "Under it, 2,900 kilometers of hot rock."
+    label: "MANTLE"
+    warn: "Mantle ~2,900 km thick | USGS / NASA Earth layers"
+    shot: {scene: space_earth.earth_cracked, params: {crack: magma, view: cutaway}, move: drift_down}
+  - text: "The oceans pour straight into the gap."
+    shot: {scene: space_earth.earth_cracked, params: {crack: wide, view: close, ocean: pouring}, move: slide_left}
+  - text: "Water meets magma and flashes to steam."
+    warn: "Water contacting magma boils explosively (steam explosions seen at volcanoes) | USGS Volcano Hazards"
+    shot: {scene: space_earth.earth_cracked, params: {crack: magma, view: close, steam: true}, move: pull_out}
+  - text: "Next: the outer core, liquid metal."
+    label: "OUTER CORE"
+    warn: "Outer core is liquid iron-nickel ~2,200 km thick | USGS / NASA Earth layers"
+    shot: {scene: space_earth.earth_cracked, params: {crack: halves, view: cutaway, layer: outer_core}, move: orbit_right}
+  - text: "At the center, a solid ball of iron."
+    label: "INNER CORE"
+    warn: "Inner core is solid iron-nickel, radius ~1,220 km | USGS / NASA Earth layers"
+    shot: {scene: space_earth.earth_cracked, params: {crack: halves, view: cutaway, layer: inner_core}, move: push_in}
+  - text: "It's about as hot as the Sun's surface."
+    warn: "Inner core boundary ~5,000-6,000 C, comparable to Sun's surface ~5,500 C | Anzellini et al. 2013 (Science); NASA"
+    shot: {scene: space_earth.earth_cracked, params: {crack: halves, view: cutaway, layer: inner_core, glow: 1.0}, move: drift_up}
+  - text: "But now the two halves start to fall."
+    shot: {scene: space_earth.earth_cracked, params: {crack: halves, view: wide, pull: true}, move: slide_right}
+  - text: "Gravity pulls every piece toward the center."
+    warn: "Gravity attracts all mass toward the common center of mass | any physics textbook"
+    shot: {scene: space_earth.earth_cracked, params: {crack: halves, view: wide, pull: true, arrows: true}, move: pull_out}
+  - text: "Anything this big pulls itself back round."
+    warn: "Bodies above a few hundred km across are rounded by their own gravity | NASA / IAU planet definition"
+    shot: {scene: space_earth.earth, params: {view: wide, axis: false, tilt: 23.4, climate: normal}, move: orbit_left}
+  - text: "The gap closes. You never reach the middle."
+    shot: {scene: space_earth.earth_cracked, params: {crack: thin, view: close}, move: push_in}
+  - text: "Earth would reform. Just lumpy and scorched."
+    shot: {scene: space_earth.earth, params: {view: lonely, axis: false, climate: ice}, move: drift_down}
+  - text: "So how far would you fall?"
+    shot: {scene: space_earth.earth_cracked, params: {crack: wide, view: cutaway}, move: crane_down}
+loop_line_checked: true      # "How far would you fall?" -> "Earth cracks in half. You're on the edge."
+new_scenes_needed:
+  - name: space_earth.earth_cracked
+    params: "crack thin|wide|magma|halves, view wide|close|cutaway, layer outer_core|inner_core, ocean pouring, steam bool, pull bool, arrows bool, glow 0-1"
+    description: "The existing Earth with a glowing crack, a cutaway showing crust/mantle/core layers, and the two halves pulling back together."
+youtube:
+  title: "What If Earth Cracked in Half?"
+  description: |
+    What happens if Earth cracked in half? You'd fall past the crust, the mantle and the core, and gravity would pull the planet back together.
+    Animated science explainer: Earth's layers, how hot the core is, and why a planet this big pulls itself round.
+
+    Sources: USGS Earth's layers; NASA Earth facts; Anzellini et al. 2013 (Science) on core temperature.
+    Visuals and narration are AI-assisted (Blender 3D animation, synthetic voice).
+  tags: ["what if earth split in half", "earth cracked in half", "what happens if earth splits", "earth layers", "earth core", "gravity", "planet what if", "what if", "space animation", "science shorts"]
+tiktok:
+  caption: "Earth splits and you fall in: how far down do you get? 🌍"
+cover:
+  text: "THE GAP"
+  shot: 2
+  brief: "Earth cracked open with a glowing orange seam, tiny Max on the lip looking down; seam in accent amber."
+hashtags:
+  youtube: ["#shorts", "#science", "#earth", "#space", "#whatif"]
+  tiktok: ["#science", "#earth", "#whatif", "#space", "#learnontiktok"]

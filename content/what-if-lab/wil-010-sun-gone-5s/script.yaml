@@ -1,0 +1,79 @@
+# What If Lab #010: What If the Sun Disappeared for 5 Seconds?
+# Remake of the earlier draft in the new Cycles engine. Hook: nothing happens for 8 minutes, then 5 seconds of night.
+status: draft_for_review
+id: wil-010-sun-gone-5s
+channel: what-if-lab
+idea: What if the Sun disappeared for 5 seconds?
+format: what_if_pov_timeline
+title: What If the Sun Disappeared for 5 Seconds?
+hook_lines: 2
+hooks:
+  - ["The Sun vanishes. You don't notice.", "Why does nothing happen for 8 minutes?"]
+  - ["The Sun disappears for 5 seconds.", "Why do you keep getting sunlight?"]
+  - ["You have 8 minutes before you notice.", "Why does the Sun's vanishing take so long?"]
+  - ["You never see the Sun disappear first.", "Why do you keep feeling warm?"]
+  - ["You stop seeing the Sun for 5 seconds.", "How could noon turn to night?"]
+lines:
+  - text: "The Sun vanishes. You're outside at noon."
+    shot: {scene: space_earth.sun_earth, params: {sun: fading, view: wide, wave: true}, move: push_in}
+  - text: "Nothing changes. Not even a flicker."
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: neutral, shot: bust, bg: warm}, move: slide_right}
+  - text: "Sunlight takes 8 minutes to reach you."
+    label: "8 MIN 20 SEC"
+    warn: "Light from Sun to Earth takes ~8 min 20 s | NASA Sun facts"
+    shot: {scene: space_earth.sun_earth, params: {sun: on, view: wide, wave: true}, move: orbit_left}
+  - text: "The light already in flight keeps coming."
+    shot: {scene: space_earth.sun_earth, params: {sun: off, view: close, wave: true}, move: drift_up}
+  - text: "Gravity travels at the speed of light too."
+    warn: "Gravity changes propagate at the speed of light | LIGO/Virgo GW170817 (2017); Einstein's general relativity"
+    shot: {scene: space_earth.sun_earth, params: {sun: off, view: wide, wave: true, orbit_ring: true}, move: pull_out}
+  - text: "So Earth keeps orbiting for 8 more minutes."
+    shot: {scene: space_earth.earth, params: {view: wide, axis: false, tilt: 23.4, climate: normal}, move: slide_left}
+  - text: "Minute eight: the sky goes instantly dark."
+    label: "MINUTE 8:20"
+    shot: {scene: earth.night_sky, params: {milky_way: true}, move: crane_down}
+  - text: "Noon turns to night. Stars appear overhead."
+    shot: {scene: earth.night_coast, params: {moon: false, max: look_up, tide: high, stars: 1.4}, move: push_in}
+  - text: "The Moon goes dark too. It only reflects."
+    warn: "The Moon shines by reflected sunlight | NASA Moon facts"
+    shot: {scene: space_earth.earth_moon, params: {orbit_ring: true}, move: drift_down}
+  - text: "Earth shoots off in a straight line."
+    warn: "Without the Sun's gravity Earth would move in a straight line at its orbital speed | Newton's first law"
+    shot: {scene: space_earth.sun_earth, params: {sun: off, view: wide, orbit_ring: true}, move: orbit_right}
+  - text: "But only 150 kilometers in five seconds."
+    label: "150 KM"
+    warn: "Earth's orbital speed ~29.8 km/s, so ~150 km in 5 s | NASA Earth fact sheet"
+    shot: {scene: space_earth.sun_earth, params: {sun: off, view: close, orbit_ring: true}, move: push_in}
+  - text: "Barely off course. Temperatures barely move."
+    warn: "Atmosphere and oceans hold heat for far longer than 5 s | NOAA / NASA Earth energy budget"
+    shot: {scene: space_earth.earth, params: {view: wide, axis: false, tilt: 23.4, climate: normal}, move: pull_out}
+  - text: "Second five: the Sun's light returns. Day again."
+    label: "SECOND 5"
+    shot: {scene: space_earth.sun_earth, params: {sun: on, view: wide, wave: true}, move: slide_right}
+  - text: "Eight minutes of normal. Five seconds of night."
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: awe, shot: bust, bg: warm}, move: drift_up}
+  - text: "So did the Sun just come back?"
+    shot: {scene: space_earth.sun_earth, params: {sun: fading, view: wide, wave: true}, move: orbit_left}
+loop_line_checked: true      # "...come back?" -> "The Sun vanishes. You're outside at noon."
+new_scenes_needed:
+  - name: space_earth.sun_earth
+    params: "sun on|off|fading, view wide|close, wave bool, orbit_ring bool"
+    description: "Sun and Earth side by side with the Earth's orbit ring and an optional light-wave front travelling from Sun to Earth; sun can switch off or fade."
+youtube:
+  title: "What If the Sun Disappeared for 5 Seconds?"
+  description: |
+    What happens if the Sun disappeared for 5 seconds? For 8 minutes, nothing changes: sunlight and gravity both take time to reach Earth, then noon turns to night.
+    Animated science explainer: the speed of light, Earth's orbit, and why a 5 second blackout barely changes our planet.
+
+    Sources: NASA Sun and Earth facts; LIGO/Virgo GW170817 on the speed of gravity; Newton's first law.
+    Visuals and narration are AI-assisted (Blender 3D animation, synthetic voice).
+  tags: ["what if the sun disappeared", "sun disappears for 5 seconds", "what happens if the sun vanished", "speed of light", "8 minutes", "sun and earth", "space what if", "what if", "space animation", "science shorts"]
+tiktok:
+  caption: "The Sun vanishes for 5 seconds. When would you notice? ☀️"
+cover:
+  text: "LIGHTS OUT"
+  shot: 7
+  brief: "Max on a bright noon street looking up at a black sky full of stars; a thin sun ring on the horizon. 'OUT' in accent amber."
+hashtags:
+  youtube: ["#shorts", "#science", "#space", "#sun", "#whatif"]
+  tiktok: ["#science", "#space", "#sun", "#whatif", "#learnontiktok"]

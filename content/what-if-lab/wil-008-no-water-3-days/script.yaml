@@ -1,0 +1,83 @@
+# What If Lab #008: What If You Drank Nothing for 3 Days?
+# Script bank hook 73; body what-if for an older, higher-RPM audience. Claims kept general and sourced. Not medical advice.
+status: draft_for_review
+id: wil-008-no-water-3-days
+channel: what-if-lab
+idea: What if you drank nothing for 3 days?
+format: what_if_pov_timeline
+title: What If You Drank Nothing for 3 Days?
+hook_lines: 2
+hooks:
+  - ["You stop drinking for 3 days.", "Why does your brain suffer first?"]
+  - ["You drink nothing for 72 hours.", "How does your body start to fail?"]
+  - ["You lose 2% of your water.", "Your focus drops before you feel thirsty."]
+  - ["You stop drinking and never notice the warnings.", "Why does day three become dangerous?"]
+  - ["You drink nothing. Day three is dangerous.", "Here's what happens before it."]
+lines:
+  - text: "You stop drinking water for three days."
+    shot: {scene: interior.kitchen, params: {power: on, glass: empty}, move: push_in}
+  - text: "More than half of you is water."
+    label: "~60% WATER"
+    warn: "Adult bodies are roughly 50-60% water | USGS Water Science School"
+    shot: {scene: interior.gauge, params: {value: 0.6, label: "BODY WATER"}, move: orbit_left}
+  - text: "Thirst starts when your blood gets saltier."
+    warn: "Small rises in blood concentration trigger thirst via the hypothalamus | NIH / physiology textbooks"
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: neutral, shot: bust, bg: warm}, move: slide_right}
+  - text: "Day one: dry mouth, dark urine, headache."
+    label: "DAY 1"
+    warn: "Dehydration signs include thirst, dark urine, headache, dry mouth | Mayo Clinic / NHS"
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: tired, shot: bust, bg: warm}, move: drift_down}
+  - text: "Even 2% water loss blurs your focus."
+    warn: "1-2% fluid loss can impair attention and mood | Armstrong et al. 2012 (J Nutrition); Ganio et al. 2011 (Br J Nutr)"
+    shot: {scene: interior.brain, params: {power: 0.6}, move: push_in}
+  - text: "Day two: blood volume drops. Your heart races."
+    label: "DAY 2"
+    warn: "Dehydration lowers blood volume and can raise heart rate | Mayo Clinic / MedlinePlus"
+    shot: {scene: interior.gauge, params: {value: 0.85, label: "HEART RATE"}, move: crane_down}
+  - text: "Standing up makes the room spin."
+    warn: "Low blood volume can cause dizziness and low blood pressure on standing | Mayo Clinic"
+    shot: {scene: interior.bedroom, params: {time: dawn, max: awake_bed, warp: 0.5, mood: normal, view: wide}, move: orbit_right}
+  - text: "Your kidneys save every drop they can."
+    warn: "Kidneys concentrate urine when water is scarce (ADH) | NIDDK / physiology textbooks"
+    shot: {scene: interior.gauge, params: {value: 0.2, label: "URINE OUTPUT"}, move: pull_out}
+  - text: "Day three: confusion, weakness, almost no urine."
+    label: "DAY 3"
+    warn: "Severe dehydration: confusion, weakness, very little urine, sunken eyes | NHS / Mayo Clinic"
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: sleepy, shot: bust, bg: night}, move: push_in}
+  - text: "Doctors call this a medical emergency."
+    warn: "Severe dehydration needs urgent medical care | NHS / Mayo Clinic"
+    shot: {scene: interior.clock, params: {text: "72:00:00", glitch: true}, move: slide_left}
+  - text: "Survival without water usually runs out in days."
+    warn: "Survival without water is usually a few days and depends heavily on heat and activity | Wilderness Medical Society / Mayo Clinic"
+    shot: {scene: interior.brain, params: {battery: 0.1}, move: pull_out}
+  - text: "The fix is simple: small sips, steadily."
+    warn: "Mild-moderate dehydration is treated by drinking fluids/oral rehydration | NHS / Mayo Clinic"
+    shot: {scene: interior.kitchen, params: {power: on, glass: half}, move: orbit_left}
+  - text: "Your body had warned you all along."
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: calm, shot: bust, bg: warm}, move: drift_up}
+  - text: "So when did you last drink?"
+    shot: {scene: interior.kitchen, params: {power: on, glass: empty}, move: push_in}
+loop_line_checked: true      # "...last drink?" -> "You stop drinking water for three days."
+new_scenes_needed:
+  - name: interior.kitchen
+    params: "power on|off, glass full|half|empty"
+    description: "A small home kitchen at night with fridge, glass of water and window; power off kills the lights and fridge glow, glass param sets the water level."
+youtube:
+  title: "What If You Drank Nothing for 3 Days?"
+  description: |
+    What happens if you drank nothing for 3 days? Thirst, headache and foggy thinking come first; by day three dehydration becomes a medical emergency.
+    Animated science explainer: how your body reacts day by day when you go without water, and why your kidneys fight to save every drop.
+
+    This is general science, not medical advice. If you or someone else is severely dehydrated, seek medical care.
+    Sources: USGS Water Science School; Mayo Clinic and NHS on dehydration; Armstrong et al. 2012; Ganio et al. 2011.
+    Visuals and narration are AI-assisted (Blender 3D animation, synthetic voice).
+  tags: ["what if you drank nothing for 3 days", "no water for 3 days", "dehydration explained", "what happens without water", "how long can you go without water", "body what if", "dehydration symptoms", "what if", "health science", "science shorts"]
+tiktok:
+  caption: "No water for 3 days: when does your body start to fail? 💧 (not medical advice)"
+cover:
+  text: "BONE DRY"
+  shot: 4
+  brief: "Max tired in a warm kitchen, an empty glass in the foreground; cracked-desert tint on the glass. 'DRY' in accent amber."
+hashtags:
+  youtube: ["#shorts", "#science", "#health", "#dehydration", "#whatif"]
+  tiktok: ["#science", "#health", "#dehydration", "#whatif", "#learnontiktok"]

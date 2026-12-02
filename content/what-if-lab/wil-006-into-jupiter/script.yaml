@@ -1,0 +1,80 @@
+# What If Lab #006: What If You Fell Into Jupiter?
+# Research: "What Happens If You Jump Into Saturn?" ran 27.6x the What If channel median. Different planet, our own script.
+status: draft_for_review
+id: wil-006-into-jupiter
+channel: what-if-lab
+idea: What if you fell into Jupiter?
+format: what_if_pov_timeline
+title: What If You Fell Into Jupiter?
+hook_lines: 2
+hooks:
+  - ["You fall into Jupiter.", "Why will you never hit the ground?"]
+  - ["You fall into Jupiter.", "How far down before you stop falling?"]
+  - ["Jupiter has no surface. You never land.", "Here's what happens instead."]
+  - ["You jump into Jupiter feet first.", "Why does your sky turn black first?"]
+  - ["You lose all sight of the Sun.", "Jupiter swallows you before you touch anything."]
+lines:
+  - text: "You fall toward Jupiter, feet first."
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: wide, astronaut: tiny}, move: push_in}
+  - text: "Why is there no ground to hit?"
+    warn: "Jupiter is a gas giant with no solid surface | NASA Jupiter overview"
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: close, astronaut: tiny}, move: orbit_left}
+  - text: "It's mostly hydrogen and helium."
+    warn: "Jupiter is ~90% hydrogen, ~10% helium by number of atoms | NASA Jupiter facts"
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: close}, move: slide_right}
+  - text: "More than twice every other planet combined."
+    label: "2.5x ALL PLANETS"
+    warn: "Jupiter's mass is more than twice the mass of all other planets combined | NASA Jupiter facts"
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: wide}, move: pull_out}
+  - text: "Its gravity pulls you 2.5 times harder."
+    label: "2.5x GRAVITY"
+    warn: "Gravity at the cloud tops ~24.8 m/s2 vs Earth 9.8 | NASA planetary fact sheet"
+    shot: {scene: character.lookdev, params: {outfit: astronaut, expr: scared, shot: bust, bg: night}, move: drift_up}
+  - text: "You hit the clouds. Winds tear past."
+    warn: "Jupiter's winds exceed hundreds of km/h (Galileo probe measured ~640 km/h) | NASA Galileo probe results"
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: storm, astronaut: tiny}, move: push_in}
+  - text: "Lightning flashes far brighter than Earth's."
+    warn: "Jupiter's lightning has been seen by Voyager, Galileo and Juno; Juno found it is stronger on average than Earth's | NASA Juno / Brown et al. 2018 (Nature)"
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: storm, lightning: true}, move: slide_left}
+  - text: "The sky above you slowly fades to dark."
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: deep, astronaut: tiny}, move: crane_down}
+  - text: "A probe fell in. It lasted an hour."
+    label: "GALILEO, 1995"
+    warn: "Galileo probe entered Dec 7 1995, transmitted ~58 min to ~150 km depth before pressure ended contact | NASA Galileo mission"
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: deep}, move: drift_down}
+  - text: "Pressure builds. Your suit begins to crush."
+    warn: "Pressure rises quickly with depth in Jupiter's atmosphere (~22 bar reached by Galileo probe) | NASA Galileo probe results"
+    shot: {scene: character.lookdev, params: {outfit: astronaut, expr: shock, shot: bust, bg: night}, move: push_in}
+  - text: "Deeper still, the hydrogen acts like liquid metal."
+    warn: "Models predict hydrogen turns to liquid metal at high pressure deep inside | NASA Juno / Guillot et al."
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: core}, move: orbit_right}
+  - text: "Scientists think there may be a fuzzy core."
+    warn: "Juno gravity data suggest a diluted/fuzzy core | Wahl et al. 2017; NASA Juno"
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: core, glow: 1.0}, move: pull_out}
+  - text: "You never land. You just keep sinking."
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: deep, astronaut: tiny}, move: drift_up}
+  - text: "So where would you stop falling?"
+    shot: {scene: space_earth.planet, params: {kind: jupiter, view: wide, astronaut: tiny}, move: orbit_left}
+loop_line_checked: true      # "...would you stop falling?" -> "You fall toward Jupiter, feet first."
+new_scenes_needed:
+  - name: space_earth.planet
+    params: "kind jupiter|saturn|mars, view wide|close|storm|deep|core, astronaut none|tiny, lightning bool, glow 0-1"
+    description: "A gas-giant planet with banded clouds; camera views from orbit down into storm clouds, dark deep atmosphere and a glowing core, with optional tiny astronaut."
+youtube:
+  title: "What If You Fell Into Jupiter?"
+  description: |
+    What happens if you fall into Jupiter? There's no ground to land on, just hydrogen, crushing pressure and winds that keep getting stronger.
+    Animated science explainer: Jupiter's gravity, a real probe that fell in, and what lives under the clouds.
+
+    Sources: NASA Jupiter facts; NASA Galileo probe results (1995); NASA Juno mission; Brown et al. 2018 (Nature) on lightning.
+    Visuals and narration are AI-assisted (Blender 3D animation, synthetic voice).
+  tags: ["what if you fell into jupiter", "falling into jupiter", "what happens if you jump into jupiter", "jupiter", "gas giant", "galileo probe", "juno", "jupiter gravity", "space what if", "science shorts"]
+tiktok:
+  caption: "Jupiter has no ground. How long could you keep falling? 🪐"
+cover:
+  text: "NO GROUND"
+  shot: 5
+  brief: "Max in the astronaut suit, scared, with Jupiter's striped clouds filling the frame behind the helmet. 'GROUND' in accent amber."
+hashtags:
+  youtube: ["#shorts", "#science", "#space", "#jupiter", "#whatif"]
+  tiktok: ["#science", "#space", "#jupiter", "#whatif", "#learnontiktok"]

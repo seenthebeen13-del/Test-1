@@ -1,0 +1,78 @@
+# What If Lab #004: What If Friction Disappeared for 5 Seconds?
+# Research: "for 5 seconds" premise, 299x breakout (business/NICHE_RESEARCH.md). One familiar thing + one impossible change.
+status: draft_for_review
+id: wil-004-friction-gone
+channel: what-if-lab
+idea: What if friction disappeared for 5 seconds?
+format: what_if_pov_timeline
+title: What If Friction Disappeared for 5 Seconds?
+hook_lines: 2
+hooks:
+  - ["You're standing when friction vanishes.", "Why can't you stop sliding for 5 seconds?"]
+  - ["Friction vanishes for just 5 seconds.", "Why do your shoelaces untie themselves?"]
+  - ["You lose friction for 5 seconds.", "Everything you never noticed holding together lets go."]
+  - ["You won't notice friction until it's gone.", "How does it hold your whole world together?"]
+  - ["You can't walk without friction.", "Here's what else you never knew it held."]
+lines:
+  - text: "Friction vanishes. You're standing in a street."
+    shot: {scene: earth.street, params: {time: day, friction: zero, view: street, max: stand}, move: push_in}
+  - text: "Second one: your feet slide away."
+    label: "SECOND 1"
+    warn: "Walking relies on friction between shoe and ground pushing you forward | any physics textbook (Newton's laws, friction)"
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: shock, shot: full, bg: studio}, move: slide_left}
+  - text: "You can't walk. Every push just slides."
+    shot: {scene: earth.street, params: {time: day, friction: zero, view: street, max: slip, focus: shoe}, move: orbit_left}
+  - text: "Cars keep rolling. They can't brake or steer."
+    warn: "Tyre grip (friction) is what brakes and steering use | NHTSA / physics textbook"
+    shot: {scene: earth.street, params: {time: day, friction: zero, view: street, focus: car}, move: drift_up}
+  - text: "Second two: screws and nails lose their grip."
+    label: "SECOND 2"
+    warn: "Screws, nails and bolts are held by friction against the material | mechanical engineering handbook"
+    shot: {scene: earth.street, params: {time: day, friction: zero, view: street, focus: screw}, move: push_in}
+  - text: "Your shoelaces slip open. Knots hold by friction."
+    warn: "Knots hold only because of friction between the rope's fibres | Warner/Ashley knot physics; physics textbook"
+    shot: {scene: earth.street, params: {time: day, friction: zero, view: street, focus: knot}, move: slide_right}
+  - text: "Thread and fabric are friction too."
+    warn: "Yarn and woven cloth are held together by fibre-to-fibre friction | textile engineering texts"
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: worried, shot: medium, bg: warm}, move: pull_out}
+  - text: "Anything on a slope starts sliding downhill."
+    shot: {scene: earth.street, params: {time: day, friction: zero, view: slope, max: slip}, move: crane_down}
+  - text: "Second four: nothing you push ever slows."
+    label: "SECOND 4"
+    warn: "With no friction, a moving object keeps its speed (Newton's first law) | any physics textbook"
+    shot: {scene: earth.street, params: {time: day, friction: zero, view: street, focus: car}, move: slide_left}
+  - text: "Your atoms stay together. That's not friction."
+    warn: "Chemical and molecular bonds are electromagnetic, not friction | chemistry textbook"
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: awe, shot: bust, bg: studio}, move: orbit_right}
+  - text: "Second five: friction snaps back. Everything jams."
+    label: "SECOND 5"
+    shot: {scene: earth.street, params: {time: day, friction: normal, view: street, max: stand, focus: shoe}, move: push_in}
+  - text: "Loose bolts, sliding cars, you flat on pavement."
+    shot: {scene: earth.street, params: {time: day, friction: normal, view: street, max: slip}, move: drift_down}
+  - text: "You never noticed what friction was holding."
+    shot: {scene: character.lookdev, params: {outfit: hoodie, expr: tired, shot: bust, bg: night}, move: pull_out}
+  - text: "So what else is holding you up?"
+    shot: {scene: earth.street, params: {time: day, friction: zero, view: street, max: stand}, move: orbit_left}
+loop_line_checked: true      # "...holding you up?" -> "Friction vanishes. You're standing in a street."
+new_scenes_needed:
+  - name: earth.street
+    params: "time day|night, friction normal|zero, gravity normal|zero, power on|off, view street|slope|skyline, max stand|slip|float, focus none|shoe|car|screw|knot"
+    description: "A simple city street with Max, parked cars, a slope and close-up props; physics switches (friction, gravity, power) change what moves or lights up."
+youtube:
+  title: "What If Friction Disappeared for 5 Seconds?"
+  description: |
+    What happens if friction disappeared for 5 seconds? You couldn't walk, cars couldn't brake, and screws, knots and cloth would let go.
+    Animated science explainer: what friction really holds together, second by second, and why it comes back with a jolt.
+
+    Sources: Newton's laws of motion (any physics textbook); engineering handbooks on fasteners; textile engineering on yarn friction.
+    Visuals and narration are AI-assisted (Blender 3D animation, synthetic voice).
+  tags: ["what if friction disappeared", "no friction", "what happens without friction", "friction explained", "physics what if", "5 seconds", "newton's laws", "what if", "science animation", "science shorts"]
+tiktok:
+  caption: "Friction gone for 5 seconds: what would you notice first? 🛞"
+cover:
+  text: "NO GRIP"
+  shot: 2
+  brief: "Max in hoodie mid-slip, arms flailing, on a bright street; high-contrast motion lines. 'GRIP' in accent amber."
+hashtags:
+  youtube: ["#shorts", "#science", "#physics", "#friction", "#whatif"]
+  tiktok: ["#science", "#physics", "#friction", "#whatif", "#learnontiktok"]
