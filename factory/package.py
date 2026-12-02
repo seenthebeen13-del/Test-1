@@ -51,7 +51,7 @@ def cover(src_image_or_mp4, title, palette, out_jpg, t=None):
     path = config.path("assets/fonts/InterDisplay-Black.otf")
     maxw, stroke = 0.84 * W, 12
     best = None
-    for size in range(190, 80, -6):                      # largest size giving <= 4 lines
+    for size in range(250 if len(words) <= 2 else 190, 80, -6):   # largest size giving <= 4 lines
         f = ImageFont.truetype(path, size)
         lines, cur = [], []
         for w in words:
@@ -63,7 +63,7 @@ def cover(src_image_or_mp4, title, palette, out_jpg, t=None):
         lines.append(cur)
         if len(lines) <= 4 and all(f.getlength(" ".join(l)) + 2 * stroke <= maxw for l in lines):
             best = (size, f, lines)
-            if len(lines) >= 2 or size <= 100:
+            if len(lines) >= 2 or len(words) <= 2 or size <= 100:
                 break
     if best is None:
         f = ImageFont.truetype(path, 80)
