@@ -1,0 +1,57 @@
+# What If Lab bundle #b02: 3 days without sleep vs 3 days without water (reuses wil-003, wil-008).
+status: draft_for_review
+id: wil-b02-sleep-vs-water
+channel: what-if-lab
+idea: Three days without sleep vs three days without water. Which breaks you first?
+format: what_if_pov_timeline
+length: bundle
+title: 3 Days Without Sleep vs 3 Days Without Water
+hook_lines: 2
+hooks:
+  - ["You can't sleep or drink for 3 days.", "Which one fails you first?"]
+  - ["You skip sleep for 3 days. Or water.", "Why does one make you see things?"]
+  - ["Three days without water can kill you.", "Why is three days without sleep stranger?"]
+  - ["You lose sleep or water for 3 days.", "Which one would you survive?"]
+  - ["No sleep or no water for 3 days.", "Which breaks you first?"]
+lines:
+  - {from: "wil-003-awake-72h:1", text: "No sleep or no water for 3 days."}
+  - {from: "wil-008-no-water-3-days:1", text: "Which breaks you first?"}
+  - {from: "wil-003-awake-72h:2", text: "First, sleep. The clock keeps running.", label: "NO SLEEP"}
+  - {from: "wil-003-awake-72h:3"}
+  - {from: "wil-003-awake-72h:4"}
+  - {from: "wil-003-awake-72h:5"}
+  - {from: "wil-003-awake-72h:6"}
+  - {from: "wil-003-awake-72h:7"}
+  - {from: "wil-003-awake-72h:8"}
+  - {from: "wil-003-awake-72h:9"}
+  - {from: "wil-008-no-water-3-days:13", text: "Now water. You stop drinking.", label: "NO WATER"}
+  - {from: "wil-008-no-water-3-days:2"}
+  - {from: "wil-008-no-water-3-days:4"}
+  - {from: "wil-008-no-water-3-days:5"}
+  - {from: "wil-008-no-water-3-days:6"}
+  - {from: "wil-008-no-water-3-days:7"}
+  - {from: "wil-008-no-water-3-days:9"}
+  - {from: "wil-008-no-water-3-days:10"}
+  - {from: "wil-008-no-water-3-days:11"}
+  - {from: "wil-003-awake-72h:11"}
+  - {from: "wil-008-no-water-3-days:12"}
+  - {from: "wil-003-awake-72h:12", text: "So which would you give up first?"}
+loop_line_checked: true      # "...give up first?" -> "No sleep or no water for 3 days."
+youtube:
+  title: "3 Days Without Sleep vs 3 Days Without Water"
+  description: |
+    What happens after 3 days without sleep, and after 3 days without water? Hour by hour and day by day: microsleeps and hallucinations on one side, blood volume and kidneys on the other.
+    Animated science explainer comparing sleep deprivation and dehydration.
+
+    Sources: Dawson & Reid (1997, Nature); Williamson & Feyer (2000); Waters et al. (2018); NHS and MedlinePlus (dehydration). Not medical advice.
+    Visuals and narration are AI-assisted (Blender 3D animation, synthetic voice).
+  tags: ["3 days without sleep", "3 days without water", "sleep deprivation", "dehydration", "what happens if you don't sleep", "what if", "body what if", "science animation", "science shorts"]
+tiktok:
+  caption: "Sleep or water: which would you give up first? 💧😴"
+cover:
+  text: "WHICH FIRST?"
+  shot: 4
+  brief: "Max dazed at hour 17."
+hashtags:
+  youtube: ["#shorts", "#science", "#sleep", "#whatif"]
+  tiktok: ["#science", "#sleep", "#health", "#whatif", "#learnontiktok"]

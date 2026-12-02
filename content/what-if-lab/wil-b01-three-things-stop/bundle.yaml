@@ -1,0 +1,58 @@
+# What If Lab bundle #b01: friction, power and the Sun each stop for 5 seconds (reuses wil-004, wil-007, wil-010).
+status: draft_for_review
+id: wil-b01-three-things-stop
+channel: what-if-lab
+idea: Three things stop for 5 seconds. Which one ruins your day?
+format: what_if_pov_timeline
+length: bundle
+title: What If These 3 Things Stopped for 5 Seconds?
+hook_lines: 2
+hooks:
+  - ["Three things stop for 5 seconds.", "Which one ruins your day?"]
+  - ["Friction, power, the Sun: gone for 5 seconds.", "Only one is harmless."]
+  - ["You lose three things for 5 seconds.", "Which one would you survive?"]
+  - ["Five seconds without friction, power, or Sun.", "Guess which one you'd never notice."]
+lines:
+  - {from: "wil-004-friction-gone:1", text: "Three things stop for 5 seconds."}
+  - {from: "wil-007-power-off:1", text: "Which one ruins your day?"}
+  - {from: "wil-004-friction-gone:12", text: "First, friction. Your feet slide away.", label: "FRICTION"}
+  - {from: "wil-004-friction-gone:3", label: ""}
+  - {from: "wil-004-friction-gone:4"}
+  - {from: "wil-004-friction-gone:5", text: "Screws and nails lose their grip.", label: "", warn: "Screws, nails and bolts are held by friction against the material | Cambridge Univ. Eng. Dept. screw-thread mechanics (self-locking needs friction); FACTCHECK_BATCH2 wil-004 #5 OK", checked: true}
+  - {from: "wil-004-friction-gone:6"}
+  - {from: "wil-004-friction-gone:8"}
+  - {from: "wil-004-friction-gone:11", text: "Then friction snaps back. Everything jams.", label: ""}
+  - {from: "wil-007-power-off:2", text: "Next, power. Every light goes out.", label: "POWER"}
+  - {from: "wil-007-power-off:3"}
+  - {from: "wil-007-power-off:4", text: "Your fridge and Wi-Fi stop.", label: ""}
+  - {from: "wil-007-power-off:7"}
+  - {from: "wil-007-power-off:10"}
+  - {from: "wil-007-power-off:12"}
+  - {from: "wil-010-sun-gone-5s:1", text: "Last, the Sun vanishes. Nothing happens.", label: "THE SUN"}
+  - {from: "wil-010-sun-gone-5s:3"}
+  - {from: "wil-010-sun-gone-5s:4"}
+  - {from: "wil-010-sun-gone-5s:5"}
+  - {from: "wil-010-sun-gone-5s:6"}
+  - {from: "wil-010-sun-gone-5s:8", text: "Eight minutes later: five seconds of night.", label: "MINUTE 8:20"}
+  - {from: "wil-007-power-off:13", text: "Friction knocks you flat. Power costs a night."}
+  - {from: "wil-010-sun-gone-5s:2", text: "The Sun? You'd barely notice."}
+  - {from: "wil-004-friction-gone:14", text: "So which one would you pick?"}
+loop_line_checked: true      # "...would you pick?" -> "Three things stop for 5 seconds."
+youtube:
+  title: "What If These 3 Things Stopped for 5 Seconds?"
+  description: |
+    What if friction, electricity and the Sun each stopped for 5 seconds? One knocks you flat, one costs a whole night in the dark, and one you would never notice.
+    Animated science explainer: friction, the power grid and the speed of light, five seconds at a time.
+
+    Sources: Newton's laws (OpenStax University Physics); US-Canada Power System Outage Task Force (2004); NASA / Smithsonian NASM on sunlight travel time.
+    Visuals and narration are AI-assisted (Blender 3D animation, synthetic voice).
+  tags: ["what if", "5 seconds", "what if friction disappeared", "what if the power went out", "what if the sun disappeared", "physics what if", "science animation", "science shorts"]
+tiktok:
+  caption: "Three things stop for 5 seconds. Which one would you pick? ⏱️"
+cover:
+  text: "PICK ONE"
+  shot: 3
+  brief: "Max mid-slip on the bright street (friction section)."
+hashtags:
+  youtube: ["#shorts", "#science", "#physics", "#whatif"]
+  tiktok: ["#science", "#physics", "#whatif", "#learnontiktok"]

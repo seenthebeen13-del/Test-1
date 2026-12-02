@@ -94,6 +94,38 @@ def make_timeline(s, lines, tts, cfg, style, video_id):
             "hook_end": out_lines[n_hook - 1]["end"], "seed": style["video_seed"], "palette": style["palette"]}
 
 
+def borrow_shots(lines, channel):
+    """Bundles: a line whose shot is {from: "<video_id>:<n>"} reuses shot n (1-based) of that video's final render
+    (out/<channel>/<id>-final, else out/<channel>/<id>). Fills the line's scene/params from the source timeline and
+    returns {line index: reused render entry} for the render step. Needs the source stills on disk."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cache, out = {}, {}
+    for i, l in enumerate(lines):
+        ref = (l.get("shot") or {}).get("from")
+        if not ref:
+            continue
+        vid, n = ref.rsplit(":", 1)
+        if vid not in cache:
+            for d in (vid + "-final", vid):
+                tp = C.path("out", channel, d, "timeline.json")
+                if os.path.exists(tp):
+                    cache[vid] = json.load(open(tp))
+                    break
+            else:
+                raise SystemExit(f"line {i + 1}: no timeline for {vid} (build it first)")
+        sh = cache[vid]["shots"][int(n) - 1]
+        src = sh["src"]
+        if src.startswith("/workspace/repo/"):
+            src = os.path.join(root, src[len("/workspace/repo/"):])
+        if not os.path.exists(src):
+            raise SystemExit(f"line {i + 1}: borrowed render missing: {src}")
+        if sh["kind"] != "still":
+            raise SystemExit(f"line {i + 1}: {ref} is a {sh['kind']} shot; only stills can be borrowed")
+        l["shot"] = dict(l["shot"], scene=sh["scene"], params=sh.get("params", {}))
+        out[i] = {"kind": "still", "src": src, "nframes": 1, "cached": True, "render": dict(sh.get("render") or {})}
+    return out
+
+
 def build(script_path, profile="draft", out=None, cpu=False, stills=False, parallel=None, force_render=False,
           quick=False, reuse=False, fresh_lines=()):
     t_all = time.time()
@@ -113,6 +145,9 @@ def build(script_path, profile="draft", out=None, cpu=False, stills=False, paral
     log(f"{vid}: hook {best['index']} ({best['total']} {best['band']}, {best['formula']}): {best['hook']}")
     for w in warn:
         log("  " + w)
+    borrowed = borrow_shots(lines, s["channel"])
+    if borrowed:
+        log(f"  borrowing {len(borrowed)} rendered shots from other videos")
 
     # 2. voice (cached per line)
     from factory import tts
@@ -150,14 +185,14 @@ def build(script_path, profile="draft", out=None, cpu=False, stills=False, paral
                      "quality": "final" if profile == "final" else "draft", "threads": 0})
     # --reuse-renders: keep this video's existing shot renders where the shot itself did not change (same scene and,
     # when recorded, same params), e.g. after a wording/fact fix that only changes the voice and timing.
-    reused = {}
+    reused = dict(borrowed)
     old_p = os.path.join(out, "timeline.json")
     if reuse and os.path.exists(old_p):
         old = json.load(open(old_p))
         if len(old.get("shots", [])) == len(jobs):
             for i, (osh, j) in enumerate(zip(old["shots"], jobs)):
                 same = osh.get("scene") == j["scene"] and ("params" not in osh or osh["params"] == j["params"])
-                if same and (i + 1) not in fresh_lines and osh.get("kind") == ("still" if j["frames"] <= 1 else "frames") \
+                if i not in borrowed and same and (i + 1) not in fresh_lines and osh.get("kind") == ("still" if j["frames"] <= 1 else "frames") \
                         and os.path.exists(osh["src"]):
                     reused[i] = {"kind": osh["kind"], "src": osh["src"], "nframes": osh["nframes"], "cached": True,
                                  "render": dict(osh.get("render") or {})}

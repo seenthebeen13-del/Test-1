@@ -36,7 +36,9 @@ def load(path):
 
 def validate(s, cfg):
     """Returns (errors, warnings). Errors block a render; warnings are reported."""
-    sc = cfg["script"]
+    sc = dict(cfg["script"])
+    if s.get("length") == "bundle":        # 60-90 s bundles of finished videos (factory.bundle)
+        sc.update(lines_min=18, lines_max=36, duration_min_s=55, duration_max_s=95)
     err, warn = [], []
     lines = s.get("lines", [])
     if not (sc["lines_min"] <= len(lines) <= sc["lines_max"]):
@@ -59,7 +61,7 @@ def validate(s, cfg):
             err.append(f"line {i + 1} is empty")
         if n > sc["max_words_per_line"]:
             err.append(f"line {i + 1} '{l['text']}' has {n} words (max {sc['max_words_per_line']})")
-        if not l.get("shot", {}).get("scene"):
+        if not (l.get("shot", {}).get("scene") or l.get("shot", {}).get("from")):
             err.append(f"line {i + 1} has no shot.scene")
         if l.get("warn") and not l.get("checked"):
             warn.append(f"WARN line {i + 1}: {l['warn']}")
@@ -125,7 +127,7 @@ def to_markdown(paths, cfg_loader):
             sh = l["shot"]
             prm = ", ".join(f"{k}={v}" for k, v in sh.get("params", {}).items())
             fact = f"⚠️ {l['warn']}" if l.get("warn") and not l.get("checked") else ""
-            out.append(f"| {i} | {l['text']} | {l.get('label') or ''} | `{sh['scene']}` {prm} · {sh.get('move', 'auto')} | {fact} |")
+            out.append(f"| {i} | {l['text']} | {l.get('label') or ''} | `{sh.get('scene') or 'from ' + str(sh.get('from'))}` {prm} · {sh.get('move', 'auto')} | {fact} |")
         out += ["", f"**YouTube title:** {s.get('youtube', {}).get('title', s['title'])}  ",
                 f"**TikTok caption:** {s.get('tiktok', {}).get('caption', '')}", ""]
     return "\n".join(out)

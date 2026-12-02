@@ -1,0 +1,70 @@
+# First TikTok batch: short engagement clips cut from the finished What If Lab videos (nothing posted).
+# Each clip = whole narration lines; ends on a question so viewers comment.
+channel: what-if-lab
+hashtags: ["#whatif", "#science", "#didyouknow", "#fyp"]
+clips:
+  - name: bh_feet_first
+    hook: "Your feet die before your head"
+    caption: "Small black holes are the scary ones. Would you go feet first or head first?"
+    segments:
+      - {video: wil-001-black-hole, lines: "1-2"}
+      - {video: wil-001-black-hole, lines: "4-6"}
+  - name: bh_never_fall_in
+    hook: "To everyone else, you never fall in"
+    caption: "Time near a black hole is weird. Which black hole would you jump into?"
+    segments: [{video: wil-001-black-hole, lines: "10-13"}]
+  - name: awake_drunk_24h
+    hook: "24 hours awake = drunk?"
+    caption: "Hour 24 without sleep hits like a few drinks. What's your longest all-nighter?"
+    segments:
+      - {video: wil-003-awake-72h, lines: "1"}
+      - {video: wil-003-awake-72h, lines: "3-4"}
+  - name: awake_day3_walls
+    hook: "Your brain starts inventing faces"
+    caption: "By day three your brain starts making things up. How long could you last?"
+    segments:
+      - {video: wil-003-awake-72h, lines: "8-9"}
+      - {video: wil-003-awake-72h, lines: "12"}
+  - name: friction_gone_cars
+    hook: "Friction vanishes for 5 seconds"
+    caption: "You can't walk and cars can't brake. What would you grab first?"
+    segments: [{video: wil-004-friction-gone, lines: "1-4"}]
+  - name: friction_knots
+    hook: "Your laces untie themselves"
+    caption: "Knots, screws and fabric all hold by friction. What falls apart first?"
+    segments:
+      - {video: wil-004-friction-gone, lines: "5-7"}
+      - {video: wil-004-friction-gone, lines: "14"}
+  - name: power_5s_hours_dark
+    hook: "Off 5 seconds. Dark for hours."
+    caption: "Turning everything back on at once can trip the grid again. What would you do in the dark?"
+    segments:
+      - {video: wil-007-power-off, lines: "8-12"}
+      - {video: wil-007-power-off, lines: "14"}
+  - name: power_traffic_lights
+    hook: "The power goes out for 5 seconds"
+    caption: "Traffic lights, lifts and trains all stop. Where would you be stuck?"
+    segments:
+      - {video: wil-007-power-off, lines: "1-3"}
+      - {video: wil-007-power-off, lines: "7"}
+  - name: sun_8_minutes
+    hook: "The Sun is gone. You won't know"
+    caption: "Light and gravity both take 8 minutes to reach us. Did the Sun just come back?"
+    segments:
+      - {video: wil-010-sun-gone-5s, lines: "1"}
+      - {video: wil-010-sun-gone-5s, lines: "3-4"}
+      - {video: wil-010-sun-gone-5s, lines: "7-8"}
+  - name: moon_gone_seasons
+    hook: "No Moon = wild seasons"
+    caption: "The Moon helps keep Earth's tilt steady. Would you notice it gone tonight?"
+    segments:
+      - {video: wil-002-moon-gone, lines: "1"}
+      - {video: wil-002-moon-gone, lines: "9-11"}
+      - {video: wil-002-moon-gone, lines: "13"}
+  - name: water_2_percent
+    hook: "Just 2% less water"
+    caption: "A small water loss already blurs your focus. When did you last drink?"
+    segments:
+      - {video: wil-008-no-water-3-days, lines: "1"}
+      - {video: wil-008-no-water-3-days, lines: "5-7"}
+      - {video: wil-008-no-water-3-days, lines: "14"}
