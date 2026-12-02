@@ -271,11 +271,13 @@ def _tilt_for(cam_pos, loc, open_deg):
     return bt
 
 
-def make_bh(ctx, loc, S, kind="giant", tilt=None, roll=-8.0, cam=None, tag="bh", speed=None, open_deg=None, rout=None):
+def make_bh(ctx, loc, S, kind="giant", tilt=None, roll=-8.0, cam=None, tag="bh", speed=None, open_deg=None, rout=None,
+            **over):
     """Build shadow + disk + lens ring. Returns dict(P, shadow, disk, ring, loc, S)."""
     P = dict(GIANT if kind == "giant" else SMALL)
     if rout is not None:
         P["rout"] = rout
+    P.update(over)
     if open_deg is not None and cam is not None:
         tilt = _tilt_for(cam.location, loc, open_deg)
     tilt = P["tilt"] if tilt is None else tilt
@@ -547,6 +549,34 @@ def _streaks(ctx, center, axis, n, length, spread, color, strength=3.0, width=0.
     return out
 
 
+def _glow_blob(cam, loc, r, color, strength=1.0, name="blob"):
+    """Soft camera-facing additive glow (no occlusion), radius r."""
+    m, nt, o = B._new_mat(name + "_m")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    x, y = sep.outputs["X"], sep.outputs["Y"]
+    rho = _m(nt, 'SQRT', _m(nt, 'ADD', _m(nt, 'MULTIPLY', x, x), _m(nt, 'MULTIPLY', y, y)))
+    q = _m(nt, 'MULTIPLY', rho, 2.0)                   # plane half-size = 1 -> q 0..2 (corners beyond)
+    f = _m(nt, 'POWER', 2.718, _m(nt, 'MULTIPLY', _m(nt, 'MULTIPLY', q, q), -3.2))
+    f = _m(nt, 'MULTIPLY', f, _ss(nt, rho, 0.5, 0.35, 0.0, 1.0)) if False else f
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*B.hexc(color), 1)
+    nt.links.new(_m(nt, 'MULTIPLY', f, strength), em.inputs["Strength"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    ad = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(tr.outputs[0], ad.inputs[0]); nt.links.new(em.outputs[0], ad.inputs[1])
+    nt.links.new(ad.outputs[0], o.inputs["Surface"])
+    pl = B.plane(name, loc, 2.0, m)
+    pl.scale = (r, r, r)
+    c = pl.constraints.new('TRACK_TO')
+    c.target = cam
+    c.track_axis = 'TRACK_Z'
+    c.up_axis = 'UP_Y'
+    pl.visible_shadow = False
+    return pl
+
+
 def _rim_rig(ctx, target, glow_col, glow_pos, glow_e, key_e=250, rim_e=700, fill_e=60, dist=5.0, size=1.6,
              cool=None, fade=0.0, tint=None):
     """Lighting for a lone astronaut: cool key (front-left), strong rim, disk glow (warm) from the hole, faint fill."""
@@ -653,7 +683,7 @@ def black_hole(ctx, size="giant", view="wide", astronaut="none", ship=False):
             B.animate(piv, "rotation_euler", (0, R(ry), 0), (R(4), R(ry + 8), R(3)), 1, ctx.frames, 'BEZIER')
         if red:
             # faint red halo so the frozen speck reads
-            B.sphere("halo", mp, 0.55, B.emit("halo_m", "#FF3A1A", 0.35), segs=24, rings=12)
+            _glow_blob(cam, mp, 0.9, "#FF3A1A", 1.2, "halo")
     if ship:
         ctx_scale = 0.3
         _ship(ctx, (2.2, -6.4, -0.2), (0, 0, 205), 0.62)
@@ -735,17 +765,17 @@ def astronaut_fall(ctx, expr="worried", stretch=1.0, bh="giant", view="front", a
 def noodle_spiral(ctx):
     _deep_space("#4A1E7A", "#0B3C8C", neb=0.14, seed=9.0)
     lens = 38
-    cam, tgt = B.camera((0, -10.8, 6.0), (0, 0, 0.6), lens, fstop=None)
-    b = make_bh(ctx, (0, 0, 0), 1.0, "small", roll=-5.0, cam=cam, tag="ns", open_deg=26.0)
+    cam, tgt = B.camera((0, -9.4, 8.2), (0, 0, 0.7), lens, fstop=None)
+    b = make_bh(ctx, (0, 0, 0), 1.0, "small", roll=-5.0, cam=cam, tag="ns", open_deg=38.0)
     root = B.empty("noodle_root", (0, 0, 0))
     n = 160
-    th0, turns = math.radians(205), 1.45
+    th0, turns = math.radians(200), 1.6
     pts, radii = [], []
     for i in range(n):
         t = i / (n - 1)
-        rho = 3.0 - 1.45 * t ** 0.85
+        rho = 2.45 - 1.05 * t ** 0.85
         th = th0 + 2 * math.pi * turns * t
-        z = 0.15 + 1.7 * (1 - t) ** 1.5
+        z = 0.12 + 2.1 * (1 - t) ** 1.4
         pts.append((rho * math.cos(th), rho * math.sin(th), z))
         radii.append(0.20 * (1 - t) ** 0.75 + 0.04)
     cu = bpy.data.curves.new("noodle", 'CURVE')
@@ -816,26 +846,27 @@ def noodle_spiral(ctx):
 def horizon_cross(ctx):
     _deep_space("#2A2A7A", "#0B5C7A", neb=0.13, seed=11.0)
     lens = 36
-    D = 4.2
-    cam, tgt = B.camera((0, -D, 4.4), (0, 8.0, 1.0), lens, fstop=None)
+    D = 3.4
+    cam, tgt = B.camera((0, -D, 4.0), (0, 8.0, 0.9), lens, fstop=None)
     S = 7.0
     loc = (0, 17.0, -1.6)
-    b = make_bh(ctx, loc, S, "giant", roll=-7.0, cam=cam, tag="hc", open_deg=11.0, rout=3.8)
+    b = make_bh(ctx, loc, S, "giant", roll=-7.0, cam=cam, tag="hc", open_deg=11.0, rout=3.8, heat_pow=2.1, base=3.4,
+                fall_pow=1.9)
     mx = _max(ctx, expr="awe", pose="float", loc=(0, 0, 0), rot_z=180.0)
     H = float(mx.get("height", 1.5))
-    piv = _pivot("hcpiv", (0, 0.5, 3.1), (0, 0, 0), 1.0)
+    piv = _pivot("hcpiv", (0, 0.5, 2.9), (0, 0, 0), 1.0)
     B.parent(mx["root"], piv, keep=False)
     mx["root"].location = (0, 0, -H * 0.5)
     # glow comes from in front of him (the disk), strong cool rim from above-behind camera, soft key
-    B.area("glowL", (0.0, 9.0, 0.2), (0, 0.5, 3.1), 3500, "#FFB060", 5.0)
-    B.area("glowH", (-3.0, 7.5, 1.0), (0, 0.5, 3.1), 1200, "#FFD090", 3.0)
-    B.area("key", (-2.5, -5.5, 6.5), (0, 0.5, 3.1), 260, ctx.col("rim", "#5CC8FF"), 2.0)
-    B.area("fill", (3.0, -4.0, 2.0), (0, 0.5, 3.1), 90, ctx.col("fill", "#2A3B66"), 3.0)
+    B.area("glowL", (0.0, 9.0, 0.2), (0, 0.5, 2.9), 3500, "#FFB060", 5.0)
+    B.area("glowH", (-3.0, 7.5, 1.0), (0, 0.5, 2.9), 1200, "#FFD090", 3.0)
+    B.area("key", (-2.5, -5.5, 6.5), (0, 0.5, 2.9), 260, ctx.col("rim", "#5CC8FF"), 2.0)
+    B.area("fill", (3.0, -4.0, 2.0), (0, 0.5, 2.9), 90, ctx.col("fill", "#2A3B66"), 3.0)
     if ctx.native:
-        B.animate(piv, "location", (0, 0.5, 3.1), (0, 1.6, 3.15), 1, ctx.frames, 'LINEAR')
+        B.animate(piv, "location", (0, 0.5, 2.9), (0, 1.6, 2.95), 1, ctx.frames, 'LINEAR')
         B.animate(piv, "rotation_euler", (R(-2), R(-3), R(2)), (R(2), R(3), R(-2)), 1, ctx.frames)
     glare = _glare_dict([b["shadow"]], 0.55, 1.0, 0.3)
-    return {"camera": cam, "target": tgt, "subject": (0, 0.5, 3.1), "move_scale": 3.0, "glare": glare,
+    return {"camera": cam, "target": tgt, "subject": (0, 0.5, 2.9), "move_scale": 3.0, "glare": glare,
             "jitter_scale": 0.35, "light_jitter_scale": 0.25}
 
 
@@ -878,15 +909,17 @@ def _cockpit(ctx, cam_pos, hx=0.40, hz=0.66):
         col = ["#FFB347", "#46C8FF", "#7CFF9A", "#FF5A5A"][i % 4]
         B.sphere(f"led{i}", (-0.12 + 0.065 * (i % 8), -0.60 - 0.07 * (i // 8), -hz - 0.145 - 0.02 * (i // 8)), 0.012,
                  B.emit(f"led_m{i}", col, 9.0), segs=10, rings=6)
-    # friend's helmet silhouette (over-the-shoulder), bottom left
-    hc = _ndc(cam_pos, 30, -0.86, -0.62, 1.15)
-    helm = B.pbr("fr_helm", "#DDE2E8", rough=0.32, coat=0.5, bump=0.03)
-    B.sphere("fr_helmet", hc, 0.19, helm, segs=48, rings=24)
-    B.sphere("fr_collar", (hc[0], hc[1] - 0.02, hc[2] - 0.18), 0.15, B.pbr("fr_col", "#7C838C", rough=0.35, metal=0.8),
-             segs=32, rings=16, scale=(1.0, 1.0, 0.45))
-    B.sphere("fr_shoulder", (hc[0] + 0.05, hc[1] - 0.05, hc[2] - 0.36), 0.24, helm, segs=40, rings=20, scale=(1.5, 0.8, 0.8))
-    B.sphere("fr_pack", (hc[0], hc[1] - 0.16, hc[2] - 0.1), 0.15, B.pbr("fr_pk", "#9DA4AE", rough=0.4, metal=0.5),
-             segs=24, rings=12, scale=(1.1, 0.7, 1.2))
+    # friend's helmet + backpack seen from behind (over-the-shoulder), bottom left
+    hc = _ndc(cam_pos, 30, -0.80, -0.50, 1.15)
+    helm = B.pbr("fr_helm", "#AEB4BD", rough=0.3, coat=0.5, bump=0.03)
+    suit = B.pbr("fr_suit", "#C9CED6", rough=0.45, coat=0.2, bump=0.05)
+    greyp = B.pbr("fr_pk", "#8E96A1", rough=0.4, metal=0.6, bump=0.04)
+    B.sphere("fr_helmet", hc, 0.17, helm, segs=48, rings=24)
+    B.torus("fr_neck", (hc[0], hc[1], hc[2] - 0.19), major=0.13, minor=0.028, m=greyp)
+    B.sphere("fr_sh", (hc[0] + 0.02, hc[1] - 0.02, hc[2] - 0.40), 0.26, suit, segs=40, rings=20, scale=(1.5, 0.7, 0.85))
+    B.cube("fr_pack", (hc[0], hc[1] - 0.2, hc[2] - 0.36), (0.30, 0.15, 0.38), greyp, bevel=0.035)
+    B.sphere("fr_led", (hc[0] + 0.08, hc[1] - 0.285, hc[2] - 0.30), 0.012, B.emit("fr_led_m", "#7CFF9A", 10.0), segs=10, rings=6)
+    B.cube("fr_strip", (hc[0] - 0.03, hc[1] - 0.285, hc[2] - 0.40), (0.14, 0.01, 0.025), B.emit("fr_str_m", "#FFB347", 3.0))
     return hc
 
 
@@ -900,17 +933,18 @@ def ship_watch(ctx, astronaut="frozen_red"):
     loc = (0.6, 25.0, 0.9)
     b = make_bh(ctx, loc, S, "giant", roll=-8.0, cam=cam, tag="sw", open_deg=7.0, rout=4.2)
     red = astronaut == "frozen_red"
-    mp = (loc[0] - S * 1.55, loc[1] - 3.5, loc[2] - S * 0.12)
+    mp = (loc[0] - S * 1.15, loc[1] - 3.5, loc[2] + S * 0.02)
     mx = _max(ctx, expr="calm", pose="float", loc=(0, 0, 0), tint="#FF4A2A" if red else None, rot_z=-12.0)
     piv = _pivot("frozen", mp, (0, -28, 0), 0.9)
     B.parent(mx["root"], piv, keep=False)
     mx["root"].location = (0, 0, -0.75)
-    B.sphere("halo", mp, 0.8, B.emit("halo_m", "#FF3A1A", 0.5), segs=24, rings=12)
+    _glow_blob(cam, mp, 1.5, "#FF3A1A", 1.0, "halo")
     B.area("mkey", (mp[0] - 1.5, mp[1] - 6.0, mp[2] + 2.0), mp, 900, "#FF7A50", 3.0)
     B.area("mrim", (mp[0] + 3.0, mp[1] + 1.0, mp[2] + 1.5), mp, 700, "#FFB890", 2.0)
     # warm light from the hole through the window onto the friend + frame
-    B.area("winglow", (0.3, 2.5, 0.2), hc, 380, "#FFB070", 1.4)
-    B.area("intfill", (-0.2, -1.8, 0.7), (-0.2, -0.3, -0.3), 18, ctx.col("fill", "#2A3B66"), 0.8)
+    B.area("winglow", (0.3, 2.5, 0.2), hc, 150, "#FFB070", 1.4)
+    B.area("intfill", (-0.6, -2.6, 1.4), (0, -0.2, 0.2), 650, "#8FA8D8", 1.6)
+    B.area("intwarm", (1.4, -2.0, -0.6), (0, -0.2, 0.2), 260, "#FFB070", 1.2)
     B.area("winrim", (0.0, -0.6, 0.9), (0, -0.2, 0.0), 14, "#FFD9A8", 0.6)
     glare = _glare_dict([b["shadow"]], 0.5, 1.0, 0.3)
     return {"camera": cam, "target": tgt, "subject": (0.1, -0.2, 0.04), "move_scale": 0.9, "glare": glare,

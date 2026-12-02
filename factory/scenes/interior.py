@@ -282,7 +282,7 @@ def _linear_mat(mat):
 # =============================================================== bedroom pieces
 X0, X1, Y0, Y1, ZH = -1.9, 1.9, -1.2, 3.7, 2.7
 BX = 0.15                   # bed centre x
-WIN = (0.4, 1.0, 1.0, 2.1)  # back-wall window rect (u from X0, v from floor)
+WIN = (0.3, 1.1, 0.9, 2.2)  # back-wall window rect (u from X0, v from floor)
 DOOR = (1.8, 2.7, 0.0, 2.1)  # front-wall door rect
 
 
@@ -499,6 +499,7 @@ def _build_window(ctx, time, mood):
             v.co.y -= 0.03 * math.sin(a * 2 * math.pi / 0.14) * (0.8 + 0.3 * math.sin(v.co.z * 1.7))
         me.update()
         so = o.modifiers.new("solid", 'SOLIDIFY'); so.thickness = 0.01
+        o.visible_shadow = False
     B.cylinder("curtain_rod", (wx, wy - 0.17, 2.43), r=0.012, depth=ww + 1.3, m=B.metal("rod", "#2B2B30", 0.4), rot=(0, 90, 0))
     # outside: skyline + sky
     if True:
@@ -680,8 +681,8 @@ def _fairy_lights(ctx, time):
 def _frames(ctx, time):
     rng = ctx.rng
     fm = B.pbr("pframe", "#1D1D22", rough=0.35, bump=0.02, bump_scale=100)
-    specs = [(-0.55, 2.0, 0.34, 0.46, ("#2B3A7A", "#E8A46A", "#F6D58A")),
-             (0.15, 2.0, 0.34, 0.46, ("#1F4F5A", "#F29B7A", "#FFF0C9")),
+    specs = [(-0.35, 2.0, 0.34, 0.46, ("#2B3A7A", "#E8A46A", "#F6D58A")),
+             (0.25, 2.0, 0.34, 0.46, ("#1F4F5A", "#F29B7A", "#FFF0C9")),
              (0.85, 2.0, 0.34, 0.46, ("#5A2F6A", "#F2C46E", "#FFE9B8"))]
     for i, (x, z, w, h, cols) in enumerate(specs):
         _box("pf%d" % i, (x, Y1 - 0.015, z), (w + 0.04, 0.025, h + 0.04), fm, bevel=0.004)
@@ -767,7 +768,7 @@ def _shadow_figure(ctx, loc):
 
 def _rig_sky(ctx, time, mood):
     if time == "dawn":
-        B.world_sky(sun_elev=14.0, sun_rot=180.0, strength=0.7, sun_disc=False)
+        B.world_gradient(top="#8FB0E8", bottom="#FFB07A", strength=1.6)
     else:
         top, bot = ("#0B1633", "#1A2B58") if mood != "hallucination" else ("#1A0F33", "#2E1F5A")
         B.world_gradient(top, bot, strength=0.9, stars=1.0, seed=ctx.rng.uniform(0, 50))
@@ -826,7 +827,7 @@ def bedroom(ctx, time="night", clock=None, max="awake_bed", warp=0.0, mood="norm
         expo = 0.6 if not hall else -0.3
     else:
         gl = {"kind": "Bloom", "strength": 0.45, "threshold": 1.2, "size": 0.7}
-        expo = -0.4
+        expo = -0.5
     return {"camera": cam, "target": t, "subject": subject, "move_scale": ms, "glare": gl,
             "jitter_scale": 0.5 if view == "wide" else 0.15, "light_jitter_scale": 0.0, "exposure": expo}
 
@@ -849,12 +850,12 @@ def _bedroom_lights(ctx, time, mood, warp, ns, bed, has_max, max_mode, shadow, v
         pass
     if time == "dawn":
         # low warm sun through the window + soft sky fill + god rays volume
-        s = B.sun("dawn_sun", rot=(0, 0, 0), strength=9.0, color="#FFB070", angle=1.0)
-        s.rotation_euler = Vector((0.72, -0.44, -0.53)).to_track_quat('-Z', 'Y').to_euler()
+        s = B.sun("dawn_sun", rot=(0, 0, 0), strength=30.0, color="#FFA860", angle=1.0)
+        s.rotation_euler = (Vector((0.1, 3.1, 0.65)) - Vector((-1.1, 3.7, 1.5))).to_track_quat('-Z', 'Y').to_euler()
         s["no_jitter"] = True
-        B.area("sky_fill", (wx, Y1 + 0.3, 1.55), (wx + 0.3, 1.0, 1.0), 260, "#A9C4FF", 0.9, 'RECTANGLE').scale = (1, 1.2, 1)
-        B.area("room_bounce", (0.0, 1.2, 2.5), (0.0, 2.4, 0.3), 70, "#FFE0BE", 2.5, 'RECTANGLE')
-        B.volume_box("godrays", (BX - 0.5, 2.0, 1.35), (3.0, 3.6, 2.6), density=0.03, color="#FFE8C8", aniso=0.6)
+        B.area("sky_fill", (wx, Y1 + 0.3, 1.55), (wx + 0.3, 1.0, 1.0), 120, "#A9C4FF", 0.9, 'RECTANGLE').scale = (1, 1.2, 1)
+        B.area("room_bounce", (0.0, 1.2, 2.5), (0.0, 2.4, 0.3), 40, "#FFE0BE", 2.5, 'RECTANGLE')
+        B.volume_box("godrays", (BX - 0.5, 2.0, 1.35), (3.0, 3.6, 2.6), density=0.045, color="#FFE8C8", aniso=0.6)
         return
     # --- night ---
     moon_col = "#8FB0FF" if not hall else "#B7A0FF"

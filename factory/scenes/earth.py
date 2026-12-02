@@ -109,16 +109,16 @@ def night_world(ctx, moon_dir=None, fade=False, stars=1.0, moon_glow=1.0, top="#
         band, core, bulge = mw
         # dust lanes + mottling
         dust = t.noise(Ds, 9.0, detail=12.0, rough=0.66, dist=0.35)
-        lanes = t.ramp(dust, 0.40, 0.58)                         # 0 = dark lane
-        mott = t.noise(Ds, 60.0, detail=7.0, rough=0.62)
+        lanes = t.ramp(dust, 0.36, 0.62)                         # 0 = dark lane
+        mott = t.noise(Ds, 38.0, detail=7.0, rough=0.62)
         glow = t.math('MULTIPLY', band, t.math('ADD', 0.35, t.math('MULTIPLY', bulge, 1.0)))
-        glow = t.math('MULTIPLY', glow, t.math('ADD', 0.25, t.math('MULTIPLY', lanes, 0.9)))
+        glow = t.math('MULTIPLY', glow, t.math('ADD', 0.18, t.math('MULTIPLY', lanes, 0.9)))
         glow = t.math('MULTIPLY', glow, t.math('ADD', 0.55, t.math('MULTIPLY', mott, 0.9)))
         glow = t.math('ADD', glow, t.math('MULTIPLY', t.math('MULTIPLY', core, lanes), 0.55))
-        col = t.cramp(t.math('MULTIPLY', glow, 1.1), [(0.0, "#080E26"), (0.35, "#2E4486"), (0.7, "#A9AEC8"), (1.0, "#F0E4D2")])
+        col = t.cramp(t.math('MULTIPLY', glow, 1.1), [(0.0, "#070C22"), (0.35, "#22377A"), (0.7, "#7A88B8"), (1.0, "#E8DCC8")])
         g = B.N(nt, "ShaderNodeEmission", (400, -300))
         t.put(g.inputs["Color"], col)
-        t.put(g.inputs["Strength"], t.math('MULTIPLY', t.math('MULTIPLY', glow, horizon_fade), milky.get("strength", 0.8) * 0.55))
+        t.put(g.inputs["Strength"], t.math('MULTIPLY', t.math('MULTIPLY', glow, horizon_fade), milky.get("strength", 0.8) * 0.10))
         add(g.outputs[0])
         # extra dense star dust inside the band
         vo = t.node("ShaderNodeTexVoronoi")
@@ -128,8 +128,17 @@ def night_world(ctx, moon_dir=None, fade=False, stars=1.0, moon_glow=1.0, top="#
         cr = t.math('POWER', t.ramp(vo.outputs["Distance"], 0.09, 0.0), 2.0)
         e = B.N(nt, "ShaderNodeEmission", (400, -450))
         e.inputs["Color"].default_value = B.rgba("#FFF4E0")
-        t.put(e.inputs["Strength"], t.math('MULTIPLY', t.math('MULTIPLY', cr, band), t.math('MULTIPLY', lanes, 14.0)))
+        t.put(e.inputs["Strength"], t.math('MULTIPLY', t.math('MULTIPLY', cr, band), t.math('MULTIPLY', lanes, 30.0)))
         add(e.outputs[0])
+    if milky:
+        ag = B.N(nt, "ShaderNodeEmission", (400, -800))
+        ag.inputs["Color"].default_value = B.rgba("#2E7A6E")
+        t.put(ag.inputs["Strength"], t.math('MULTIPLY', t.ramp(z, 0.22, 0.0), 0.22))
+        add(ag.outputs[0])
+        wb = B.N(nt, "ShaderNodeEmission", (400, -900))
+        wb.inputs["Color"].default_value = B.rgba("#3A5FB0")
+        t.put(wb.inputs["Strength"], t.math('MULTIPLY', t.ramp(t.math('ABSOLUTE', t.vmath('DOT_PRODUCT', D, N_)), 0.7, 0.0), 0.05))
+        add(wb.outputs[0])
     if moon_dir is not None:
         md = tuple(Vector(moon_dir).normalized())
         dd = t.vmath('DOT_PRODUCT', D, md)
@@ -268,7 +277,7 @@ def water_material(shore_y, slope, time_node_name="wtime", name="sea"):
     tv.outputs[0].default_value = 0.0
     tsec = tv.outputs[0]
     # ripple normal (two moving noise layers, stretched across the view direction so the moon path glitters)
-    p2 = t.vmath('MULTIPLY', pos, (0.55, 2.4, 1.0))
+    p2 = t.vmath('MULTIPLY', pos, (0.7, 3.4, 1.0))
     off = t.vmath('ADD', p2, t.vmath('MULTIPLY', B_vec(t, tsec), (0.0, 1.0, 0.0)))
     n1 = t.noise(t.vmath('ADD', off, (0.0, 0.0, 0.0)), 1.6, detail=6.0, rough=0.55)
     n2 = t.noise(t.vmath('ADD', p2, B_vec(t, t.math('MULTIPLY', tsec, -0.6))), 7.0, detail=4.0, rough=0.5)
@@ -404,7 +413,7 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
         # the glow shell + the moon-only key lamp
         halo = None
         # camera-invisible emissive twin: only glossy (water) rays see it => broad shimmering moon path
-        refl = B.sphere("moon_refl", tuple(mpos), mr * 0.9, B.emit("moon_refl", "#C8DBFF", 26.0), segs=32, rings=16)
+        refl = B.sphere("moon_refl", tuple(mpos), mr * 0.9, B.emit("moon_refl", "#C8DBFF", 12.0), segs=32, rings=16)
         refl.visible_camera = False
         moon_o.visible_glossy = False
         refl.visible_diffuse = False
@@ -770,12 +779,9 @@ def reef(ctx, spawning=True, moonlight=True):
         k = 0
         while k < count and attempts < 4000:
             attempts += 1
-            y = rng.uniform(1.6, 24.0)
-            xspan = 2.2 + y * 0.42
+            y = 1.0 + 24.0 * rng.random() ** 1.7
+            xspan = 1.8 + y * 0.45
             x = rng.uniform(-xspan, xspan)
-            # keep a gentle clear lane near the camera centre line
-            if abs(x) < 0.7 and y < 4.0:
-                continue
             sc = rng.uniform(0.6, 1.25) * (1.0 + y * 0.01)
             rr = 0.42 * sc
             if not free(x, y, rr):
@@ -808,7 +814,7 @@ def reef(ctx, spawning=True, moonlight=True):
         r_.scale = (rng.uniform(0.9, 1.6), rng.uniform(0.8, 1.3), rng.uniform(0.4, 0.7))
         B.displace(r_, strength=0.25, scale=0.6, subdiv=1)
     # ---- light: moonlight shafts through a camera-invisible dappled "surface"
-    sun_dir = Vector((-0.28, 0.18, 1.0)).normalized()
+    sun_dir = Vector((-0.22, 0.62, 0.78)).normalized()
     sunl = B.sun("moonlight", (0, 0, 0), 4.0 if ml else 0.6, "#9CC8FF", 3.0)
     sunl.rotation_euler = sun_dir.to_track_quat('Z', 'Y').to_euler()
     ceil_m, cnt, cout = B._new_mat("surface_mask")
@@ -824,7 +830,7 @@ def reef(ctx, spawning=True, moonlight=True):
     ceil = B.plane("surface", (0, 12, 9.5), 60.0, ceil_m)
     ceil.visible_camera = False
     # ---- volume
-    vol = B.volume_box("water", (0, 11, 4.2), (30, 40, 9.0), density=0.05 if ml else 0.035, color="#2A8FA8", aniso=0.55)
+    vol = B.volume_box("water", (0, 11, 4.2), (30, 40, 9.0), density=0.075 if ml else 0.035, color="#2A8FA8", aniso=0.55)
     # ---- artificial / palette lights (diver-less ambient fills so the colours read)
     B.area("reef_key", (-4.0, -2.5, 3.0), (0, 9, 0.8), 650 if ml else 280, ctx.col("key", "#FFE3C4"), 3.5)
     B.area("reef_fill", (4.5, 3.0, 4.0), (0, 10, 0.5), 520 if ml else 240, "#2FA8D8", 4.0)
@@ -900,7 +906,7 @@ def night_sky(ctx, milky_way=True):
     w, _ = night_world(ctx, None, False, 1.2 if milky_way else 1.4, top="#040A1A", horizon="#1A3F5E", sky_k=1.0, milky=mw)
     # faint airglow near horizon
     # terrain: rolling hills in layers (dark silhouettes), pines, tiny Max on a hill
-    hill_m = B.pbr("hill_dark", "#05080F", rough=0.95, bump=0.4, bump_scale=12, color_var=0.3)
+    hill_m = B.pbr("hill_dark", "#0B111C", rough=0.95, bump=0.4, bump_scale=12, color_var=0.3)
     cam_pos = Vector((0.0, 0.0, 2.2))
 
     def terr(x, y):
@@ -933,14 +939,14 @@ def night_sky(ctx, milky_way=True):
         me.materials.append(tree_m)
         meshes.append(me)
     rng = ctx.rng
-    for i in range(260):
+    for i in range(130):
         x = rng.uniform(-110, 110) if i % 2 else rng.uniform(-45, 45)
         y = rng.uniform(34, 170)
         if abs(x + 5.5) < 4.0 and abs(y - 24) < 7:       # keep the lookout crest clear
             continue
         o = bpy.data.objects.new(f"pine{i}", meshes[i % 3])
         B.coll().objects.link(o)
-        s = rng.uniform(0.6, 1.6) * (1.0 + y / 140.0)
+        s = rng.uniform(0.45, 1.1) * (1.0 + y / 140.0)
         o.location = (x, y, terr(x, y) - 0.1)
         o.scale = (s, s, s * rng.uniform(0.9, 1.4))
         o.rotation_euler = (0, 0, rng.uniform(0, 6.28))
@@ -953,7 +959,8 @@ def night_sky(ctx, milky_way=True):
         print("max failed", e)
     # very faint cold fill so the silhouettes get a hint of rim from the sky glow
     B.area("sky_glow", (0, 10, 40), (0, 20, 0), 900, "#5A7FC0", 60.0)
-    B.sun("star_rim", (0, 0, 0), 0.0)
+    sl = B.sun("starlight", (0, 0, 0), 0.22, "#6A8CC8", 30.0)
+    sl.rotation_euler = Vector((-0.2, -0.5, 0.85)).normalized().to_track_quat('Z', 'Y').to_euler()
     # camera: crane_down by our own animation (pitch from deep sky to horizon)
     pitch_hi, pitch_lo = 40.0, 6.0
     cam_obj, tgt = B.camera((0.0, 0.0, 2.6), (0.0, 80.0, 2.6 + 80.0 * math.tan(R(24.0))), lens=26)
