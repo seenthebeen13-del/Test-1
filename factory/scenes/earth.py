@@ -242,8 +242,8 @@ def sand_material(shore_y, hw_y, wet_w, slope, dry="#8A8B86", name="sand"):
     wet_amt = t.math('MULTIPLY', wet, 0.75)
     wet_amt = t.math('ADD', wet_amt, t.math('MULTIPLY', wet_lo, 0.25))
     # high-water mark: dark band of debris at hw_y (if inside beach)
-    hw = t.ramp(t.math('ABSOLUTE', t.math('SUBTRACT', yw, hw_y)), 0.55, 0.05)
-    hw = t.math('MULTIPLY', hw, t.ramp(n_fine, 0.35, 0.65))
+    hw = t.ramp(t.math('ABSOLUTE', t.math('SUBTRACT', yw, hw_y)), 1.1, 0.25)
+    hw = t.math('MULTIPLY', hw, t.ramp(n_fine, 0.2, 0.5))
     dry_c = t.cramp(n_big, [(0.0, dry), (1.0, B.mix_hex(dry, "#B5A585", 0.8))])
     dry_c = t.mix(t.ramp(n_mid, 0.3, 0.8), dry_c, t.vmath('SCALE', dry_c, scale=0.7))
     wet_c = t.vmath('SCALE', dry_c, scale=0.38)
@@ -327,7 +327,7 @@ def B_vec(t, scalar):
 def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", stars=1.0):
     low = tide == "low"
     slope = 0.055
-    shore_y = 28.0 if low else 5.0          # waterline (z=0 sea level at this y)
+    shore_y = 36.0 if low else 5.0          # waterline (z=0 sea level at this y)
     hw_y = 5.0                               # old high-water mark
     cam_y = -6.5
     hmf = lambda y: (shore_y - y) * slope
@@ -361,7 +361,7 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
             h += (-9 - y) * 0.06
         h = _BMAX(h, -2.5)
         return h
-    msand = sand_material(shore_y, hw_y, 7.0 if low else 3.2, slope)
+    msand = sand_material(shore_y, hw_y, 26.0 if low else 3.2, slope)
     ys0, ys1 = -16.0, (shore_y + 40.0)
     sand = _grid_mesh("sand", -42.0, 42.0, ys0, ys1, 210, int((ys1 - ys0) / 0.4), sand_h, msand)
     sea_mat, tnode = water_material(shore_y, slope)
@@ -400,6 +400,8 @@ def night_coast(ctx, moon=True, moon_fade=False, max="look_up", tide="high", sta
             B._set_interp(osc.id_data.animation_data.action, 'LINEAR')
     # headlands (dark silhouettes)
     _headlands(ctx, shore_y)
+    if low:
+        _low_tide_props(ctx, sand_h, hw_y)
     # ---- lights
     if moon:
         ms = B.sun("moonlight", (0, 0, 0), 3.2, "#B8D0FF", 2.6)
@@ -548,6 +550,85 @@ def _flashlight(ctx, loc, rz, ground_z, mxres):
 
 
 # ------------------------------------------------------------------ headlands
+def _low_tide_props(ctx, sand_h, hw_y):
+    """Stranded rowing boat, exposed pier posts with barnacle band, seaweed + shell line at the old high-water mark."""
+    rng = ctx.rng
+    # --- rowing boat
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1.0)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > 0.12], context='VERTS')
+    for v in bm.verts:
+        v.co = Vector((v.co.x * 1.35, v.co.y * 0.62, v.co.z * 0.42))
+        if abs(v.co.x) > 1.0:
+            v.co.z += (abs(v.co.x) - 1.0) * 0.45      # raised bow / stern
+    plank = B.pbr("boat_wood", "#5A3A22", rough=0.7, bump=0.5, bump_scale=30, color_var=0.3)
+    bx, by = 1.3, 13.0
+    bz = sand_h(bx, by)
+    boat = _bm_object("boat", bm, plank, loc=(bx, by, bz + 0.12))
+    sol = boat.modifiers.new("solid", 'SOLIDIFY')
+    sol.thickness = 0.05
+    sol.offset = -1.0
+    boat.rotation_euler = (R(7), R(-5), R(28))
+    paint = B.pbr("boat_paint", "#2A6F9A", rough=0.5, bump=0.1)
+    rim = B.torus("boat_rim", (bx, by, bz + 0.12), 1.0, 0.025, paint, maj_seg=64, min_seg=8)
+    rim.scale = (1.35, 0.62, 1.0)
+    rim.parent = boat
+    rim.location = (0, 0, 0.12)
+    rim.matrix_parent_inverse = Matrix.Identity(4)
+    for k in (-0.35, 0.35):
+        th = B.cube(f"thwart{k}", (0, k * 1.5, 0.0), (0.12, 0.8, 0.04), plank)
+        th.parent = boat
+        th.location = (k * 1.5, 0, 0.0)
+    oar = B.cylinder("oar", (bx - 0.5, by - 1.2, bz + 0.12), r=0.025, depth=2.2, m=plank)
+    oar.rotation_euler = (R(80), R(0), R(28 + 70))
+    # --- pier posts (exposed, barnacle band)
+    post = _post_material()
+    for i in range(5):
+        px, py = -2.6 + rng.uniform(-0.1, 0.1), 15.0 + i * 3.6
+        pz = sand_h(px, py)
+        h = 3.2 - i * 0.15
+        pst = B.cylinder(f"post{i}", (px, py, pz + h / 2 - 0.2), r=0.17, depth=h, m=post, verts=16)
+        pst.scale = (1.0, 1.0, 1.0)
+    beam = B.cube("pier_beam", (-2.6, 15.0 + 7.2, sand_h(-2.6, 22.2) + 2.75), (0.25, 15.0, 0.22), B.pbr("beam", "#3A2A1C", rough=0.8, bump=0.4))
+    beam.rotation_euler = (R(0), R(0), R(0))
+    # --- seaweed + shells along the high-water mark
+    weed = B.pbr("seaweed", "#1D2A1A", rough=0.6, bump=0.5, bump_scale=60)
+    shell = B.pbr("shell", "#D8CDB8", rough=0.35, bump=0.2, coat=0.3)
+    for i in range(70):
+        x = rng.uniform(-9, 9)
+        y = hw_y + rng.uniform(-0.45, 0.45)
+        z = sand_h(x, y)
+        if i % 3:
+            o = B.ico(f"weed{i}", (x, y, z + 0.03), rng.uniform(0.08, 0.22), weed, subdiv=2)
+            o.scale = (rng.uniform(1.0, 2.6), rng.uniform(0.5, 1.2), 0.22)
+            o.rotation_euler = (0, 0, rng.uniform(0, 3.14))
+        else:
+            o = B.ico(f"shell{i}", (x, y, z + 0.02), rng.uniform(0.03, 0.07), shell, subdiv=2)
+            o.scale = (1.0, 0.8, 0.45)
+    # cool fill so props read on a phone
+    B.area("prop_fill", (0.0, 3.0, 5.5), (0.0, 15.0, 0.5), 3200, "#7F9CD8", 8.0)
+
+
+def _post_material():
+    m, nt, out_ = B._new_mat("pier_post")
+    t = T(nt)
+    tc = t.node("ShaderNodeTexCoord")
+    z = t.sepz(tc.outputs["Object"])
+    n = t.noise(tc.outputs["Object"], 40.0, detail=6.0)
+    band = t.math('MULTIPLY', t.ramp(z, -1.6, -1.2), t.ramp(z, -0.1, -0.5))
+    bar = t.math('MULTIPLY', band, t.ramp(n, 0.35, 0.55))
+    wood = t.cramp(t.noise(tc.outputs["Object"], 8.0, detail=5.0), [(0.0, "#2A1D14"), (1.0, "#5A4630")])
+    col = t.mix(bar, wood, B.hexc("#B8B4A6"))
+    b = B.N(nt, "ShaderNodeBsdfPrincipled", (500, 0))
+    t.put(b.inputs["Base Color"], col)
+    b.inputs["Roughness"].default_value = 0.75
+    bp = B.N(nt, "ShaderNodeBump", (300, -300), Strength=0.6, Distance=0.02)
+    t.put(bp.inputs["Height"], t.math('ADD', n, t.math('MULTIPLY', bar, 0.6)))
+    nt.links.new(bp.outputs[0], b.inputs["Normal"])
+    nt.links.new(b.outputs[0], out_.inputs["Surface"])
+    return m
+
+
 def _headlands(ctx, shore_y):
     mat = B.pbr("headland", "#04070D", rough=0.95, bump=0.3, bump_scale=8, color_var=0.3)
     far_y = shore_y + 520.0

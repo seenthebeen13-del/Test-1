@@ -659,7 +659,7 @@ def black_hole(ctx, size="giant", view="wide", astronaut="none", ship=False):
             mp = _ndc(camp, lens, -0.42, -0.30, 4.6)
             sc_ = 0.30
         elif astronaut == "tiny":
-            mp = _ndc(camp, lens, -0.30, 0.50, 5.0) if huge else _ndc(camp, lens, -0.62, 0.12, 8.5)
+            mp = _ndc(camp, lens, -0.38, 0.30, 5.0) if huge else _ndc(camp, lens, -0.62, 0.12, 8.5)
             sc_ = 0.09 if huge else 0.15
         else:
             mp = _ndc(camp, lens, -0.55, 0.08, 10.0)
@@ -910,7 +910,7 @@ def _cockpit(ctx, cam_pos, hx=0.40, hz=0.66):
     # real crew (Max model, astronaut suit) seen from behind, watching through the window
     hc = _ndc(cam_pos, 30, -0.55, -0.42, 1.2)
     for nm, nx, ny, d, sc_, pose, tilt in (("Crew1", -0.55, -0.40, 1.2, 0.52, "stand", -4.0),
-                                          ("Crew2", 0.62, -0.52, 1.75, 0.58, "stand", 6.0)):
+                                          ("Crew2", 0.30, -0.62, 1.8, 0.58, "stand", 6.0)):
         head = _ndc(cam_pos, 30, nx, ny, d)
         mx = _max(ctx, expr="calm", pose=pose, loc=(head[0], head[1], head[2] - 1.30 * sc_), rot_z=180.0 + (8 if nm == "Crew1" else -10),
                   scale=sc_, head_tilt=tilt, name=nm)
