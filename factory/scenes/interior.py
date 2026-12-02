@@ -756,8 +756,8 @@ def _shadow_figure(ctx, loc):
     parts = []
     parts.append(B.sphere("sf_head", (x, y, z + 2.02), 0.095, m, scale=(0.85, 0.95, 1.25)))
     parts.append(B.capsule("sf_neck", (x, y, z + 1.85), (x, y, z + 1.72), 0.035, m)[0])
-    parts.append(B.sphere("sf_torso", (x, y, z + 1.45), 0.22, m, scale=(0.75, 0.38, 1.35)))
-    parts.append(B.sphere("sf_hips", (x, y, z + 1.05), 0.17, m, scale=(0.85, 0.5, 0.8)))
+    parts.append(B.sphere("sf_torso", (x, y, z + 1.45), 0.22, m, scale=(0.5, 0.3, 1.4)))
+    parts.append(B.sphere("sf_hips", (x, y, z + 1.05), 0.17, m, scale=(0.55, 0.35, 0.8)))
     for sx in (-1, 1):
         parts.append(B.capsule("sf_arm", (x + sx * 0.2, y, z + 1.68), (x + sx * 0.26, y, z + 0.45), 0.026, m)[0])
         parts.append(B.capsule("sf_leg", (x + sx * 0.08, y, z + 1.0), (x + sx * 0.1, y, z + 0.0), 0.06, m)[0])
@@ -773,10 +773,11 @@ def _rig_sky(ctx, time, mood):
         B.world_gradient(top, bot, strength=0.9, stars=1.0, seed=ctx.rng.uniform(0, 50))
 
 
-def bedroom(ctx, time="night", clock="11:59", max="awake_bed", warp=0.0, mood="normal", view="wide", shadow_figure=False):
+def bedroom(ctx, time="night", clock=None, max="awake_bed", warp=0.0, mood="normal", view="wide", shadow_figure=False):
     """Cozy lived-in bedroom (see module doc). max: awake_bed|asleep|none."""
     rng = ctx.rng
     night = time != "dawn"
+    clock = clock or ("7:02" if time == "dawn" else "11:59")
     hall = mood == "hallucination"
     has_body = max in ("awake_bed", "asleep")
     _rig_sky(ctx, time, mood)
@@ -822,7 +823,7 @@ def bedroom(ctx, time="night", clock="11:59", max="awake_bed", warp=0.0, mood="n
         subject, ms = (BX + 0.05, 2.85, 0.62), 3.4
     if night:
         gl = {"kind": "Bloom", "strength": 0.55, "threshold": 0.9, "size": 0.7}
-        expo = 0.6 if not hall else 0.0
+        expo = 0.6 if not hall else -0.3
     else:
         gl = {"kind": "Bloom", "strength": 0.45, "threshold": 1.2, "size": 0.7}
         expo = -0.4
@@ -848,11 +849,12 @@ def _bedroom_lights(ctx, time, mood, warp, ns, bed, has_max, max_mode, shadow, v
         pass
     if time == "dawn":
         # low warm sun through the window + soft sky fill + god rays volume
-        s = B.sun("dawn_sun", rot=(-52, 0, 35), strength=6.0, color="#FFB877", angle=1.2)
+        s = B.sun("dawn_sun", rot=(0, 0, 0), strength=9.0, color="#FFB070", angle=1.0)
+        s.rotation_euler = Vector((0.72, -0.44, -0.53)).to_track_quat('-Z', 'Y').to_euler()
         s["no_jitter"] = True
         B.area("sky_fill", (wx, Y1 + 0.3, 1.55), (wx + 0.3, 1.0, 1.0), 260, "#A9C4FF", 0.9, 'RECTANGLE').scale = (1, 1.2, 1)
         B.area("room_bounce", (0.0, 1.2, 2.5), (0.0, 2.4, 0.3), 70, "#FFE0BE", 2.5, 'RECTANGLE')
-        B.volume_box("godrays", (BX - 0.5, 2.0, 1.35), (3.0, 3.6, 2.6), density=0.02, color="#FFE8C8", aniso=0.6)
+        B.volume_box("godrays", (BX - 0.5, 2.0, 1.35), (3.0, 3.6, 2.6), density=0.03, color="#FFE8C8", aniso=0.6)
         return
     # --- night ---
     moon_col = "#8FB0FF" if not hall else "#B7A0FF"

@@ -570,10 +570,11 @@ def _glare_dict(shadows, strength=0.5, threshold=1.0, size=0.7):
     """Build the compositor (custom, masks glow inside the shadow) and hide all lights from the camera."""
     for o in bpy.data.objects:
         if o.type == 'LIGHT':
-            try:
-                o.visible_camera = False
-            except AttributeError:
-                pass
+            for a in ("visible_camera", "visible_glossy", "visible_transmission", "visible_volume_scatter"):
+                try:
+                    setattr(o, a, False)
+                except AttributeError:
+                    pass
     _comp(shadows, strength, threshold, size)
     return None
 
