@@ -35,6 +35,7 @@
 | Test video 2 (flagship): What If You Fell Into a Black Hole? | `out/what-if-lab/wil-001-black-hole/` | draft profile, QA PASS |
 | Test video 3: What If the Moon Disappeared Tonight? | `out/what-if-lab/wil-002-moon-gone/` | draft profile, QA PASS |
 | Flagship at final-profile quality on CPU (stills + eased moves) | `out/what-if-lab/wil-001-black-hole-final-cpu/` | see the end of this file |
+| Draft vs final render quality, same shots side by side | `out/what-if-lab/compare/wil-001_draft_vs_final.jpg` | made |
 | Batch 2 scripts (7) | `what-if/batch2_scripts.md` | drafted for your review |
 
 Each video folder has `video.mp4` (1080x1920, native 60 fps, H.264 High, BT.709, CRF 18, AAC 320k, -14 LUFS),
@@ -53,7 +54,7 @@ and `contact_sheet.jpg`.
 - **Edit:** one shot per line (1.5-3.5 s), hard cuts, zoom punch on the hook, eased 2D moves never repeated back to
   back. Kinetic captions: 2-4 word phrases, spoken word in cyan, numbers in amber, inside the safe zone.
 - **QA:** every check passes for all 3 videos: size, exact 60/1 fps, frame count, colour tags, audio, loudness,
-  true peak, black, freeze, duplicates, caption safe zone.
+  true peak, black, freeze, duplicates, caption safe zone, and (new) caption words never touching in any frame.
 - **Draft vs final:** tonight's videos use the **draft** profile (CPU, 24 spp, stills + 2D moves) because the GPU
   pods could not start. The **final** profile (GPU, native 3D camera animation per shot) is wired and waiting on
   RunPod funds.

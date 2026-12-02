@@ -66,6 +66,16 @@ def word_times(text, t0, t1):
 
 
 # ----------------------------------------------------------------------------------------- layout
+def _fit_scale(widths, space, max_w):
+    """Largest scale <= 1 at which the words fit in 1 or 2 rows of max_w."""
+    best = sum(widths) + space * (len(widths) - 1)
+    for k in range(1, len(widths)):
+        a = sum(widths[:k]) + space * (k - 1)
+        b = sum(widths[k:]) + space * (len(widths) - k - 1)
+        best = min(best, max(a, b))
+    return min(1.0, max_w / best) if best > 0 else 1.0
+
+
 def _rows_fit(widths, space, max_w):
     """True if the words fit in 1 or 2 rows of max_w."""
     tot = sum(widths) + space * (len(widths) - 1)
@@ -120,9 +130,14 @@ def chunks(words, font, max_w, min_n=2, pref=3, max_n=4):
     for i in range(1, n + 1):
         for size in range(1, min(max_n, i) + 1):
             j = i - size
-            if best[j] == INF or not _rows_fit(wd[j:i], space, max_w):
+            if best[j] == INF:
                 continue
-            c = best[j] + SIZE_COST.get(size, 9.0)
+            # a group may shrink only as much as its widest word alone forces it to ("SPAGHETTIFICATION." gets a
+            # small group of its own instead of shrinking the whole line); everything else must fit at full size
+            fs, need = _fit_scale(wd[j:i], space, max_w), min(1.0, max_w / max(wd[j:i]))
+            if fs < need - 1e-6:
+                continue
+            c = best[j] + SIZE_COST.get(size, 9.0) + 4.0 * (1.0 - fs) * size
             c += sum(1.0 for k in range(j, i - 1) if words[k]["w"][-1] in END_PUNCT)
             if i < n:
                 c += break_cost(i - 1)
