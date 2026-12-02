@@ -24,6 +24,12 @@ def _write(path, job):
 
 def add(script, profile="final", channel=None, job_id=None):
     parts = os.path.normpath(script).split(os.sep)
+    if not channel:
+        try:
+            import yaml
+            channel = yaml.safe_load(open(script)).get("channel")
+        except Exception:
+            channel = None
     channel = channel or (parts[1] if len(parts) > 2 and parts[0] == "content" else "what-if-lab")
     vid = parts[-2] if len(parts) >= 2 else os.path.splitext(parts[-1])[0]
     job = {"job_id": job_id or f"{vid}-{profile}", "script": script, "channel": channel, "profile": profile, "created": now()}

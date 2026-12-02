@@ -726,8 +726,8 @@ def astronaut_fall(ctx, expr="worried", stretch=1.0, bh="giant", view="front", a
 
 def noodle_spiral(ctx):
     _deep_space("#4A1E7A", "#0B3C8C", neb=0.14, seed=9.0)
-    lens = 45
-    cam, tgt = B.camera((0, -13.5, 7.4), (0, 0, 0.0), lens, fstop=None)
+    lens = 38
+    cam, tgt = B.camera((0, -10.8, 6.0), (0, 0, 0.6), lens, fstop=None)
     b = make_bh(ctx, (0, 0, 0), 1.0, "small", roll=-5.0, cam=cam, tag="ns", open_deg=26.0)
     root = B.empty("noodle_root", (0, 0, 0))
     n = 160
@@ -735,11 +735,11 @@ def noodle_spiral(ctx):
     pts, radii = [], []
     for i in range(n):
         t = i / (n - 1)
-        rho = 3.05 - 1.55 * t ** 0.85
+        rho = 3.0 - 1.45 * t ** 0.85
         th = th0 + 2 * math.pi * turns * t
-        z = 0.12 + 0.95 * (1 - t) ** 1.6
+        z = 0.15 + 1.7 * (1 - t) ** 1.5
         pts.append((rho * math.cos(th), rho * math.sin(th), z))
-        radii.append(0.15 * (1 - t) ** 0.8 + 0.028)
+        radii.append(0.20 * (1 - t) ** 0.75 + 0.04)
     cu = bpy.data.curves.new("noodle", 'CURVE')
     cu.dimensions = '3D'
     cu.bevel_depth = 1.0
@@ -781,18 +781,18 @@ def noodle_spiral(ctx):
     ht = (Vector(pts[1]) - hp).normalized()
     helm = B.empty("helm", tuple(hp))
     B.parent(helm, root, keep=False)
-    hs = B.sphere("helmet", (0, 0, 0), 0.40, B.pbr("helm_m", "#F4F5F7", rough=0.3, coat=0.6, bump=0.03), segs=48, rings=24)
+    hs = B.sphere("helmet", (0, 0, 0), 0.52, B.pbr("helm_m", "#F4F5F7", rough=0.3, coat=0.6, bump=0.03), segs=48, rings=24)
     B.parent(hs, helm, keep=False)
-    vis = B.sphere("visor", (0, -0.17, 0.02), 0.30, B.pbr("vis_m", "#0B121C", rough=0.04, coat=1.0, coat_rough=0.02, spec=1.0),
+    vis = B.sphere("visor", (0, -0.22, 0.02), 0.39, B.pbr("vis_m", "#0B121C", rough=0.04, coat=1.0, coat_rough=0.02, spec=1.0),
                    segs=40, rings=20, scale=(1.05, 0.7, 0.95))
     B.parent(vis, helm, keep=False)
     eye_w = B.emit("eye_w", "#F8FBFF", 1.6)
     eye_p = B.pbr("eye_p", "#05070B", rough=0.2)
     for sgn in (-1, 1):
-        e = B.sphere(f"eye{sgn}", (sgn * 0.095, -0.37, 0.07), 0.062, eye_w, segs=24, rings=12, scale=(1, 0.5, 1.1))
-        pu = B.sphere(f"pup{sgn}", (sgn * 0.095 + sgn * 0.004, -0.395, 0.07), 0.027, eye_p, segs=16, rings=8)
+        e = B.sphere(f"eye{sgn}", (sgn * 0.125, -0.48, 0.09), 0.08, eye_w, segs=24, rings=12, scale=(1, 0.5, 1.1))
+        pu = B.sphere(f"pup{sgn}", (sgn * 0.125 + sgn * 0.005, -0.51, 0.09), 0.035, eye_p, segs=16, rings=8)
         B.parent(e, helm, keep=False); B.parent(pu, helm, keep=False)
-    mo = B.torus("mouth", (0, -0.385, -0.075), major=0.032, minor=0.012, m=eye_p, rot=(90, 0, 0), maj_seg=24, min_seg=8)
+    mo = B.torus("mouth", (0, -0.5, -0.1), major=0.042, minor=0.015, m=eye_p, rot=(90, 0, 0), maj_seg=24, min_seg=8)
     B.parent(mo, helm, keep=False)
     # lights: warm disk glow + cool key + rim
     B.point("diskglow", (0, 0, 0.5), 5200, "#8FC0FF", 0.5)
@@ -808,11 +808,11 @@ def noodle_spiral(ctx):
 def horizon_cross(ctx):
     _deep_space("#2A2A7A", "#0B5C7A", neb=0.13, seed=11.0)
     lens = 36
-    D = 5.0
-    cam, tgt = B.camera((0, -D, 4.9), (0, 8.0, 1.6), lens, fstop=None)
-    S = 8.2
-    loc = (0, 17.0, 0.0)
-    b = make_bh(ctx, loc, S, "giant", roll=-7.0, cam=cam, tag="hc", open_deg=11.0, rout=2.6)
+    D = 4.2
+    cam, tgt = B.camera((0, -D, 4.4), (0, 8.0, 1.0), lens, fstop=None)
+    S = 7.0
+    loc = (0, 17.0, -1.6)
+    b = make_bh(ctx, loc, S, "giant", roll=-7.0, cam=cam, tag="hc", open_deg=11.0, rout=3.8)
     mx = _max(ctx, expr="awe", pose="float", loc=(0, 0, 0), rot_z=180.0)
     H = float(mx.get("height", 1.5))
     piv = _pivot("hcpiv", (0, 0.5, 3.1), (0, 0, 0), 1.0)
@@ -829,3 +829,108 @@ def horizon_cross(ctx):
     glare = _glare_dict([b["shadow"]], 0.55, 1.0, 0.3)
     return {"camera": cam, "target": tgt, "subject": (0, 0.5, 3.1), "move_scale": 3.0, "glare": glare,
             "jitter_scale": 0.35, "light_jitter_scale": 0.25}
+
+
+def _cockpit(ctx, cam_pos, hx=0.40, hz=0.66):
+    """Window frame + console + a friend's helmet silhouette, all in front of the camera (window plane y=0)."""
+    metal = B.pbr("ck_metal", "#2B3038", rough=0.38, metal=0.85, bump=0.06, bump_scale=120, color_var=0.08)
+    trim = B.pbr("ck_trim", "#4B525C", rough=0.3, metal=0.9, bump=0.04, bump_scale=200)
+    rubber = B.pbr("ck_rubber", "#0E1014", rough=0.6, bump=0.1, bump_scale=60)
+    T = 0.28
+    big = 4.0
+    parts = []
+    parts.append(B.cube("ckL", (-(hx + big / 2), -T / 2, 0), (big, T, 2 * big), metal, bevel=0.02))
+    parts.append(B.cube("ckR", ((hx + big / 2), -T / 2, 0), (big, T, 2 * big), metal, bevel=0.02))
+    parts.append(B.cube("ckT", (0, -T / 2, hz + big / 2), (2 * hx, T, big), metal, bevel=0.02))
+    parts.append(B.cube("ckB", (0, -T / 2, -(hz + big / 2)), (2 * hx, T, big), metal, bevel=0.02))
+    # raised trim ring + rubber seal around the opening
+    w = 0.07
+    for nm, loc, sz in (("tL", (-(hx + w / 2), -T - 0.01, 0), (w, 0.05, 2 * (hz + w))),
+                        ("tR", ((hx + w / 2), -T - 0.01, 0), (w, 0.05, 2 * (hz + w))),
+                        ("tT", (0, -T - 0.01, hz + w / 2), (2 * hx + 2 * w, 0.05, w)),
+                        ("tB", (0, -T - 0.01, -hz - w / 2), (2 * hx + 2 * w, 0.05, w))):
+        parts.append(B.cube(nm, loc, sz, trim, bevel=0.012))
+    s2 = 0.025
+    for nm, loc, sz in (("sL", (-hx + s2 / 2, -0.12, 0), (s2, 0.2, 2 * hz)), ("sR", (hx - s2 / 2, -0.12, 0), (s2, 0.2, 2 * hz)),
+                        ("sT", (0, -0.12, hz - s2 / 2), (2 * hx, 0.2, s2)), ("sB", (0, -0.12, -hz + s2 / 2), (2 * hx, 0.2, s2))):
+        parts.append(B.cube(nm, loc, sz, rubber))
+    # bolts
+    bolt = B.pbr("ck_bolt", "#7A828C", rough=0.3, metal=1.0, bump=0.0)
+    for i in range(9):
+        zz = -hz + (i + 0.5) * (2 * hz) / 9
+        for xx in (-(hx + 0.2), hx + 0.2):
+            B.cylinder(f"bolt{i}{xx:.1f}", (xx, -T - 0.045, zz), 0.022, 0.03, bolt, rot=(90, 0, 0), verts=12)
+    # thin glass pane with faint reflections
+    pane = B.plane("ck_glass", (0, -0.015, 0), 1.0, B.glass("ck_g", "#EAF2FF", rough=0.0, ior=1.2, thin=True), rot=(90, 0, 0))
+    pane.scale = (2 * hx + 0.1, 2 * hz + 0.1, 1.0)
+    # console below the window with indicator lights
+    con = B.cube("console", (0, -0.65, -hz - 0.25), (2.4, 0.9, 0.16), metal, bevel=0.03, rot=(-16, 0, 0))
+    screen = B.plane("scr", (-0.33, -0.55, -hz - 0.09), 0.26, B.emit("scr_m", "#46C8FF", 1.6), rot=(74, 0, 0))
+    for i in range(16):
+        col = ["#FFB347", "#46C8FF", "#7CFF9A", "#FF5A5A"][i % 4]
+        B.sphere(f"led{i}", (-0.12 + 0.065 * (i % 8), -0.60 - 0.07 * (i // 8), -hz - 0.145 - 0.02 * (i // 8)), 0.012,
+                 B.emit(f"led_m{i}", col, 9.0), segs=10, rings=6)
+    # friend's helmet silhouette (over-the-shoulder), bottom left
+    hc = _ndc(cam_pos, 30, -0.80, -0.52, 0.95)
+    helm = B.pbr("fr_helm", "#DDE2E8", rough=0.32, coat=0.5, bump=0.03)
+    B.sphere("fr_helmet", hc, 0.25, helm, segs=48, rings=24)
+    B.sphere("fr_collar", (hc[0], hc[1] - 0.02, hc[2] - 0.24), 0.19, B.pbr("fr_col", "#7C838C", rough=0.35, metal=0.8),
+             segs=32, rings=16, scale=(1.0, 1.0, 0.45))
+    B.sphere("fr_shoulder", (hc[0] + 0.05, hc[1] - 0.05, hc[2] - 0.46), 0.3, helm, segs=40, rings=20, scale=(1.5, 0.8, 0.8))
+    B.sphere("fr_pack", (hc[0], hc[1] - 0.2, hc[2] - 0.12), 0.2, B.pbr("fr_pk", "#9DA4AE", rough=0.4, metal=0.5),
+             segs=24, rings=12, scale=(1.1, 0.7, 1.2))
+    return hc
+
+
+def ship_watch(ctx, astronaut="frozen_red"):
+    _deep_space("#2A2A7A", "#0B5C7A", neb=0.13, seed=13.0)
+    lens = 30
+    campos = (0.10, -1.5, 0.04)
+    cam, tgt = B.camera(campos, (0.10, 10.0, 0.04), lens, fstop=None)
+    hc = _cockpit(ctx, campos)
+    S = 4.6
+    loc = (0.6, 25.0, 0.9)
+    b = make_bh(ctx, loc, S, "giant", roll=-8.0, cam=cam, tag="sw", open_deg=7.0, rout=4.2)
+    red = astronaut == "frozen_red"
+    mp = (loc[0] - S * 1.55, loc[1] - 3.5, loc[2] - S * 0.12)
+    mx = _max(ctx, expr="calm", pose="float", loc=(0, 0, 0), tint="#FF4A2A" if red else None, rot_z=-12.0)
+    piv = _pivot("frozen", mp, (0, -28, 0), 0.9)
+    B.parent(mx["root"], piv, keep=False)
+    mx["root"].location = (0, 0, -0.75)
+    B.sphere("halo", mp, 0.8, B.emit("halo_m", "#FF3A1A", 0.5), segs=24, rings=12)
+    B.area("mkey", (mp[0] - 1.5, mp[1] - 6.0, mp[2] + 2.0), mp, 900, "#FF7A50", 3.0)
+    B.area("mrim", (mp[0] + 3.0, mp[1] + 1.0, mp[2] + 1.5), mp, 700, "#FFB890", 2.0)
+    # warm light from the hole through the window onto the friend + frame
+    B.area("winglow", (0.3, 2.5, 0.2), hc, 380, "#FFB070", 1.4)
+    B.area("intfill", (-0.2, -1.8, 0.7), (-0.2, -0.3, -0.3), 18, ctx.col("fill", "#2A3B66"), 0.8)
+    B.area("winrim", (0.0, -0.6, 0.9), (0, -0.2, 0.0), 14, "#FFD9A8", 0.6)
+    glare = _glare_dict([b["shadow"]], 0.5, 1.0, 0.3)
+    return {"camera": cam, "target": tgt, "subject": (0.1, -0.2, 0.04), "move_scale": 0.9, "glare": glare,
+            "jitter_scale": 0.0, "light_jitter_scale": 0.0}
+
+
+def two_holes(ctx):
+    _deep_space("#2A2A7A", "#4A1E7A", neb=0.14, seed=15.0)
+    lens = 40
+    cam, tgt = B.camera((0, -5.0, 0.1), (0, 0, 0.1), lens, fstop=None)
+    cp = cam.location
+    # small blue-white hole, mid distance, lower left; giant golden hole, far, upper right (cropped)
+    sp_ = _ndc(cp, lens, -0.50, -0.06, 15.0)
+    gp_ = _ndc(cp, lens, 0.50, 0.36, 46.0)
+    bs = make_bh(ctx, sp_, 1.05, "small", roll=10.0, cam=cam, tag="th_s", open_deg=7.0)
+    bg = make_bh(ctx, gp_, 7.6, "giant", roll=-9.0, cam=cam, tag="th_g", open_deg=6.0, rout=3.6)
+    mx = _max(ctx, expr="awe", pose="float", loc=(0, 0, 0), head_tilt=7.0)
+    H = float(mx.get("height", 1.5))
+    piv = _pivot("thpiv", (0.0, 0.0, 0.0), (0, 0, 0), 1.0)
+    B.parent(mx["root"], piv, keep=False)
+    mx["root"].location = (0, 0, -H * 0.5)
+    B.area("blue", (-3.2, 3.0, 0.4), (0, 0, 0), 1100, "#9CCBFF", 1.8)
+    B.area("gold", (3.4, 4.5, 1.2), (0, 0, 0), 1500, "#FFB868", 2.4)
+    B.area("key", (-1.6, -4.0, 2.6), (0, 0, 0), 260, ctx.col("key", "#FFE3C4"), 1.6)
+    B.area("fill", (2.5, -3.0, -0.4), (0, 0, 0), 60, ctx.col("fill", "#2A3B66"), 3.0)
+    if ctx.native:
+        B.animate(piv, "location", (0, 0, -0.05), (0, 0, 0.07), 1, ctx.frames)
+        B.animate(piv, "rotation_euler", (R(-1.5), R(-3), R(1.5)), (R(1.5), R(3), R(-1.5)), 1, ctx.frames)
+    glare = _glare_dict([bs["shadow"], bg["shadow"]], 0.5, 1.0, 0.3)
+    return {"camera": cam, "target": tgt, "subject": (0, 0, 0), "move_scale": 4.0, "glare": glare,
+            "jitter_scale": 0.4, "light_jitter_scale": 0.3}

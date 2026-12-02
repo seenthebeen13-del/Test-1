@@ -1197,7 +1197,7 @@ def lookdev(ctx, outfit="hoodie", expr="neutral", pose=None, shot="bust", bg="st
             top_z = max(top_z, 1.6)
         hh = top_z - bot_z
         mid = (top_z + bot_z) / 2
-        dist = hh * 1.16 * lens / 36.0
+        dist = hh * (1.30 if float_pose else 1.18) * lens / 36.0
         tgt = Vector((0.0, 0.0, mid))
         focus = tuple(Vector((0, 0, mid)))
         cam_pos = Vector((0.0, -dist, mid + 0.10))

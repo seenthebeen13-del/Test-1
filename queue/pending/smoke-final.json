@@ -1,0 +1,7 @@
+{
+ "job_id": "smoke-final",
+ "script": "content/_tests/smoke/script.yaml",
+ "channel": "what-if-lab",
+ "profile": "final",
+ "created": "2026-12-02T10:04:14Z"
+}

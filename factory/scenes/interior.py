@@ -723,7 +723,7 @@ def _door(ctx, time, mood, open_deg=38, shadow=False, view="wide"):
     _box("hall_wr", (1.25, Y0 - 1.45, 1.3), (0.04, 2.8, 2.6), hw)
     _box("hall_ceil", (0.35, Y0 - 1.45, 2.6), (1.8, 2.8, 0.04), hw)
     lightcol = "#BFD2FF" if mood != "hallucination" else "#C8FFB0"
-    em = B.emit("hall_light", lightcol, 16.0 if shadow else 3.0)
+    em = B.emit("hall_light", lightcol, 7.0 if shadow else 3.0)
     _box("hall_window", (0.35, Y0 - 2.78, 1.45), (1.3, 0.04, 1.8), em)
     B.area("hall_fill", (0.35, Y0 - 2.4, 2.2), (0.35, Y0 + 1.2, 0.2), 45 if shadow else 40, lightcol, 1.2, 'RECTANGLE')
     if shadow:
@@ -740,11 +740,11 @@ def _shadow_figure(ctx, loc):
     nz.noise_dimensions = '4D'
     B.L(nt, mp.outputs[0], nz.inputs["Vector"])
     fr = B.N(nt, "ShaderNodeLayerWeight", (-500, -250), Blend=0.55)
-    mr = B.N(nt, "ShaderNodeMapRange", (-250, 0), From_Min=0.35, From_Max=0.65, To_Min=0.55, To_Max=0.97)
+    mr = B.N(nt, "ShaderNodeMapRange", (-250, 0), From_Min=0.35, From_Max=0.65, To_Min=0.82, To_Max=1.0)
     B.L(nt, nz.outputs["Fac"], mr.inputs["Value"])
     mix2 = B.N(nt, "ShaderNodeMath", (-50, -100), a_operation='MULTIPLY')
     B.L(nt, mr.outputs[0], mix2.inputs[0])
-    inv = B.N(nt, "ShaderNodeMapRange", (-250, -250), From_Min=0.0, From_Max=1.0, To_Min=1.0, To_Max=0.45)
+    inv = B.N(nt, "ShaderNodeMapRange", (-250, -250), From_Min=0.0, From_Max=1.0, To_Min=1.0, To_Max=0.7)
     B.L(nt, fr.outputs["Facing"], inv.inputs["Value"])
     B.L(nt, inv.outputs[0], mix2.inputs[1])
     tr = B.N(nt, "ShaderNodeBsdfTransparent", (100, 100))
@@ -759,7 +759,7 @@ def _shadow_figure(ctx, loc):
     parts.append(B.sphere("sf_torso", (x, y, z + 1.45), 0.22, m, scale=(0.75, 0.38, 1.35)))
     parts.append(B.sphere("sf_hips", (x, y, z + 1.05), 0.17, m, scale=(0.85, 0.5, 0.8)))
     for sx in (-1, 1):
-        parts.append(B.capsule("sf_arm", (x + sx * 0.2, y, z + 1.68), (x + sx * 0.3, y, z + 0.62), 0.032, m)[0])
+        parts.append(B.capsule("sf_arm", (x + sx * 0.2, y, z + 1.68), (x + sx * 0.26, y, z + 0.45), 0.026, m)[0])
         parts.append(B.capsule("sf_leg", (x + sx * 0.08, y, z + 1.0), (x + sx * 0.1, y, z + 0.0), 0.06, m)[0])
     for p in parts:
         p.visible_shadow = False
@@ -822,7 +822,7 @@ def bedroom(ctx, time="night", clock="11:59", max="awake_bed", warp=0.0, mood="n
         subject, ms = (BX + 0.05, 2.85, 0.62), 3.4
     if night:
         gl = {"kind": "Bloom", "strength": 0.55, "threshold": 0.9, "size": 0.7}
-        expo = 0.6 if not hall else 0.15
+        expo = 0.6 if not hall else 0.0
     else:
         gl = {"kind": "Bloom", "strength": 0.45, "threshold": 1.2, "size": 0.7}
         expo = -0.4
