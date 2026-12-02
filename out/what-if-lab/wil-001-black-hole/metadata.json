@@ -1,0 +1,180 @@
+{
+  "id": "wil-001-black-hole",
+  "channel": "what-if-lab",
+  "title": "What If You Fell Into a Black Hole?",
+  "duration_s": 27.25,
+  "seed": 152457352706805,
+  "hook": {
+    "text": "You fall into a black hole feet first. Why do your feet die before your head?",
+    "formula": "The Question",
+    "score": 62.8
+  },
+  "ai_label": true,
+  "made_for_kids": false,
+  "platforms": {
+    "youtube": {
+      "title": "What If You Fell Into a Black Hole?",
+      "description": "What happens if you fall into a black hole? A small one stretches you into spaghetti (spaghettification); a giant one lets you cross the edge in one piece.\nAnimated science explainer: tidal forces, the event horizon, and what your friends outside would see.\n\nSources: NASA black hole basics; Hawking, A Brief History of Time (1988); Thorne, Black Holes & Time Warps (1994); GRAVITY Collaboration (2019) on Sagittarius A*.\nVisuals and narration are AI-assisted (Blender 3D animation, synthetic voice).\n\n\n#shorts #science #space #blackhole #whatif",
+      "hashtags": [
+        "#shorts",
+        "#science",
+        "#space",
+        "#blackhole",
+        "#whatif"
+      ],
+      "categoryId": "28",
+      "made_for_kids": false,
+      "contains_synthetic_media": true
+    },
+    "tiktok": {
+      "caption": "Small black hole or giant one: which would you jump into? \ud83d\udd73\ufe0f #science #space #blackhole #whatif #learnontiktok",
+      "hashtags": [
+        "#science",
+        "#space",
+        "#blackhole",
+        "#whatif",
+        "#learnontiktok"
+      ],
+      "ai_generated_content": true
+    }
+  },
+  "fact_warnings": [
+    {
+      "line": 2,
+      "text": "Start with a small one: ten Suns heavy.",
+      "warn": "Stellar-mass black holes are typically ~5-20 solar masses (10 is typical) | NASA black hole overview https://science.nasa.gov/universe/black-holes/ ; X-ray binary mass census (Ozel et al. 2010)"
+    },
+    {
+      "line": 3,
+      "text": "Gravity pulls your feet harder than your head.",
+      "warn": "Tidal force = difference in gravity between feet and head | NASA https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/"
+    },
+    {
+      "line": 5,
+      "text": "Scientists actually call it spaghettification.",
+      "warn": "Term popularised (not coined: Calder 1977 earlier) by Hawking, A Brief History of Time (1988), p.256 | https://en.wikipedia.org/wiki/Spaghettification ; https://wordorigins.org/big-list-entries/spaghettify-spaghettification"
+    },
+    {
+      "line": 6,
+      "text": "Now try a giant: four million Suns.",
+      "warn": "Sagittarius A* = 4.297 +/- 0.012 million solar masses (rounds to 4 million) | GRAVITY Collaboration, https://www.mpe.mpg.de/7968905/news20231025"
+    },
+    {
+      "line": 7,
+      "text": "The stretch at its edge is gentle.",
+      "warn": "Horizon tidal acceleration ~ c^6 L/(4 G^2 M^2); for 4e6 Suns ~1e-3 m/s^2 across 2 m (own calculation) | Taylor & Wheeler, Exploring Black Holes; NASA https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/"
+    },
+    {
+      "line": 8,
+      "text": "You float across the edge in one piece.",
+      "warn": "No local signature at the horizon of a supermassive hole; tidal stretching only becomes lethal deeper inside | Taylor & Wheeler; NASA https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/"
+    },
+    {
+      "line": 10,
+      "text": "You slow down, turn red, and fade.",
+      "warn": "Distant observers see infalling objects slow, redshift, dim and appear frozen at the horizon | NASA https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/"
+    },
+    {
+      "line": 11,
+      "text": "To them, you never fall in.",
+      "warn": "Outside observers never see the crossing; image freezes and fades (idealised; in practice vanishes in a very short time) | NASA https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/ ; Thorne 1994"
+    }
+  ],
+  "qa": {
+    "pass": true,
+    "failed": []
+  },
+  "render": {
+    "profile": "draft",
+    "device": "CPU",
+    "render_seconds": 1559.2,
+    "shots_native": 0,
+    "shots_still": 13,
+    "build_seconds": 928.4,
+    "notes": "cost_usd is filled by factory.cloud.up for pod renders; local renders cost $0",
+    "hook_scores": [
+      {
+        "hook": "You fall into a black hole feet first. Why do your feet die before your head?",
+        "total": 62.8,
+        "base_verdict": 63,
+        "band": "WORKABLE",
+        "formula": "The Question",
+        "parts": {
+          "SPECIFICITY": 40,
+          "ADDRESS": 100,
+          "STAKES": 74,
+          "CURIOSITY": 76,
+          "BREVITY": 100
+        },
+        "first_line_words": 8,
+        "index": 0
+      },
+      {
+        "hook": "You fall into a black hole feet first. Why would a giant one never kill you?",
+        "total": 57.2,
+        "base_verdict": 57,
+        "band": "WORKABLE",
+        "formula": "The Question",
+        "parts": {
+          "SPECIFICITY": 40,
+          "ADDRESS": 96,
+          "STAKES": 48,
+          "CURIOSITY": 59,
+          "BREVITY": 100
+        },
+        "first_line_words": 8,
+        "index": 1
+      },
+      {
+        "hook": "Never fall into a small black hole. Pick the giant one. Here's why.",
+        "total": 43.2,
+        "base_verdict": 42,
+        "band": "WEAK",
+        "formula": "The Impossible Claim",
+        "parts": {
+          "SPECIFICITY": 46,
+          "ADDRESS": 26,
+          "STAKES": 48,
+          "CURIOSITY": 41,
+          "BREVITY": 100
+        },
+        "first_line_words": 7,
+        "index": 2
+      },
+      {
+        "hook": "You just fell into a black hole. Your feet are already being stretched.",
+        "total": 37.5,
+        "base_verdict": 42,
+        "band": "WEAK",
+        "formula": "Unclassified",
+        "parts": {
+          "SPECIFICITY": 35,
+          "ADDRESS": 96,
+          "STAKES": 22,
+          "CURIOSITY": 24,
+          "BREVITY": 100
+        },
+        "first_line_words": 7,
+        "index": 3
+      },
+      {
+        "hook": "Bigger black holes are safer to fall into. Here's why you'd survive the giant one.",
+        "total": 32.7,
+        "base_verdict": 39,
+        "band": "WEAK",
+        "formula": "Unclassified",
+        "parts": {
+          "SPECIFICITY": 40,
+          "ADDRESS": 46,
+          "STAKES": 22,
+          "CURIOSITY": 41,
+          "BREVITY": 100
+        },
+        "first_line_words": 8,
+        "index": 4
+      }
+    ]
+  },
+  "cost": null,
+  "suggested_publish_time": "2026-12-02T17:00:00-05:00"
+}

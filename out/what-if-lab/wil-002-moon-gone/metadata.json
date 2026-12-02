@@ -1,0 +1,159 @@
+{
+  "id": "wil-002-moon-gone",
+  "channel": "what-if-lab",
+  "title": "What If the Moon Disappeared Tonight?",
+  "duration_s": 24.716666666666665,
+  "seed": 11013906719057,
+  "hook": {
+    "text": "Tonight, you lose the Moon. Why do your oceans feel it first?",
+    "formula": "The Question",
+    "score": 64.8
+  },
+  "ai_label": true,
+  "made_for_kids": false,
+  "platforms": {
+    "youtube": {
+      "title": "What If the Moon Disappeared Tonight?",
+      "description": "What would happen if the Moon disappeared? Tides shrink by about half, nights go dark, and over millions of years Earth's tilt could wander far more.\nAnimated science explainer about Earth without the Moon: tides, coral spawning, axial tilt and seasons.\n\nSources: NOAA Tides & Currents; NASA Lunar Laser Ranging (3.8 cm/year); Laskar, Joutel & Robutel (1993, Nature); Babcock et al. (1986) on coral spawning.\nVisuals and narration are AI-assisted (Blender 3D animation, synthetic voice).\n\n\n#shorts #science #space #moon #whatif",
+      "hashtags": [
+        "#shorts",
+        "#science",
+        "#space",
+        "#moon",
+        "#whatif"
+      ],
+      "categoryId": "28",
+      "made_for_kids": false,
+      "contains_synthetic_media": true
+    },
+    "tiktok": {
+      "caption": "Would you even notice the tides first? \ud83c\udf19 #science #moon #space #whatif #learnontiktok",
+      "hashtags": [
+        "#science",
+        "#moon",
+        "#space",
+        "#whatif",
+        "#learnontiktok"
+      ],
+      "ai_generated_content": true
+    }
+  },
+  "fact_warnings": [
+    {
+      "line": 2,
+      "text": "The Moon drives most of your tides.",
+      "warn": "Sun's tidal force ~46% of Moon's (Moon ~2.2x) | NOAA https://oceanservice.noaa.gov/education/tutorial_tides/tides06_variations.html ; NASA https://science.nasa.gov/moon/tides"
+    },
+    {
+      "line": 3,
+      "text": "Without it, tides shrink by about half.",
+      "warn": "Sun-only tide is ~46% of lunar; ~31% of spring range but ~46% (about half) of the average range, so 'a third' is spring-only | NOAA https://oceanservice.noaa.gov/education/tutorial_tides/tides06_variations.html; NASA https://science.nasa.gov/moon/tides"
+    },
+    {
+      "line": 4,
+      "text": "Coral timed by moonlight loses a cue.",
+      "warn": "Mass spawning is lunar-timed and moonlight is an important cue, but not the only one (sunset time, temperature, tides) | Kaniewska et al. 2015 eLife https://elifesciences.org/articles/09991 ; Babcock et al. 1986"
+    },
+    {
+      "line": 8,
+      "text": "The Moon helps keep Earth's tilt steady.",
+      "warn": "Moon stabilises obliquity (Laskar et al. 1993 Nature 361:615) but later work finds a moonless Earth stays bounded | Lissauer, Barnes & Chambers 2012 Icarus 217:77 (cited https://ntrs.nasa.gov/citations/20040068133)"
+    },
+    {
+      "line": 9,
+      "text": "Without it, the tilt could wander far more.",
+      "warn": "Laskar 1993: 0-85 deg chaotic; Lissauer et al. 2012 direct integrations: variations confined and 'not catastrophic'; changes are over millions of years | https://www.osti.gov/biblio/22365549-spin-axis-dynamics-moonless-earth ; https://ntrs.nasa.gov/citations/20040068133"
+    },
+    {
+      "line": 10,
+      "text": "Seasons could grow far more extreme.",
+      "warn": "Not supported as stated: Lissauer 2012 concludes climate variations from a moonless Earth are not catastrophic | https://ntrs.nasa.gov/citations/20040068133"
+    },
+    {
+      "line": 11,
+      "text": "And the Moon drifts away right now.",
+      "warn": "Moon recedes ~3.8 cm/yr, measured by Apollo retroreflector laser ranging | NASA https://www.jpl.nasa.gov/news/earth-moon-system/ ; https://www.nasa.gov/missions/lro/laser-beams-reflected-between-earth-and-moon-boost-science/"
+    }
+  ],
+  "qa": {
+    "pass": true,
+    "failed": []
+  },
+  "render": {
+    "profile": "draft",
+    "device": "CPU",
+    "render_seconds": 267.0,
+    "shots_native": 0,
+    "shots_still": 13,
+    "build_seconds": 443.4,
+    "notes": "cost_usd is filled by factory.cloud.up for pod renders; local renders cost $0",
+    "hook_scores": [
+      {
+        "hook": "Tonight, you lose the Moon. Why do your oceans feel it first?",
+        "total": 64.8,
+        "base_verdict": 60,
+        "band": "WORKABLE",
+        "formula": "The Question",
+        "parts": {
+          "SPECIFICITY": 46,
+          "ADDRESS": 96,
+          "STAKES": 48,
+          "CURIOSITY": 59,
+          "BREVITY": 100
+        },
+        "first_line_words": 5,
+        "index": 0
+      },
+      {
+        "hook": "Tonight, the Moon just vanishes. Your oceans feel it first.",
+        "total": 38.9,
+        "base_verdict": 40,
+        "band": "WEAK",
+        "formula": "Unclassified",
+        "parts": {
+          "SPECIFICITY": 41,
+          "ADDRESS": 76,
+          "STAKES": 22,
+          "CURIOSITY": 24,
+          "BREVITY": 100
+        },
+        "first_line_words": 5,
+        "index": 1
+      },
+      {
+        "hook": "You look up. The Moon is gone. Here's what breaks first.",
+        "total": 39.2,
+        "base_verdict": 44,
+        "band": "WEAK",
+        "formula": "Unclassified",
+        "parts": {
+          "SPECIFICITY": 52,
+          "ADDRESS": 76,
+          "STAKES": 22,
+          "CURIOSITY": 41,
+          "BREVITY": 100
+        },
+        "first_line_words": 7,
+        "index": 2
+      },
+      {
+        "hook": "Delete the Moon for one night. Earth would never be the same.",
+        "total": 41.9,
+        "base_verdict": 39,
+        "band": "WEAK",
+        "formula": "The Impossible Claim",
+        "parts": {
+          "SPECIFICITY": 46,
+          "ADDRESS": 26,
+          "STAKES": 48,
+          "CURIOSITY": 24,
+          "BREVITY": 100
+        },
+        "first_line_words": 6,
+        "index": 3
+      }
+    ]
+  },
+  "cost": null,
+  "suggested_publish_time": "2026-12-02T17:00:00-05:00"
+}

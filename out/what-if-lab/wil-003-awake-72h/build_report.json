@@ -1,0 +1,102 @@
+{
+ "video_id": "wil-003-awake-72h",
+ "profile": "draft",
+ "started": "2026-12-02T12:42:22",
+ "steps": {
+  "tts_s": 3.2,
+  "render_s": 0.0,
+  "audio_s_1": 8.1,
+  "compose_s_1": 131.5
+ },
+ "qa_pass": true,
+ "device": "CPU",
+ "render_seconds": 0,
+ "shots_native": 0,
+ "shots_still": 12,
+ "hook_scores": [
+  {
+   "hook": "You skip sleep for 3 days. Why do you lose time before you notice?",
+   "total": 78.9,
+   "base_verdict": 76,
+   "band": "STRONG",
+   "formula": "I Tried It",
+   "parts": {
+    "SPECIFICITY": 62,
+    "ADDRESS": 100,
+    "STAKES": 88,
+    "CURIOSITY": 76,
+    "BREVITY": 100
+   },
+   "first_line_words": 6,
+   "index": 0
+  },
+  {
+   "hook": "You stay awake for 72 hours. Why does your brain lose time first?",
+   "total": 72.1,
+   "base_verdict": 69,
+   "band": "STRONG",
+   "formula": "The Question",
+   "parts": {
+    "SPECIFICITY": 62,
+    "ADDRESS": 96,
+    "STAKES": 62,
+    "CURIOSITY": 59,
+    "BREVITY": 100
+   },
+   "first_line_words": 6,
+   "index": 1
+  },
+  {
+   "hook": "You skip sleep for 72 hours. Why do you never notice the blackouts?",
+   "total": 72.1,
+   "base_verdict": 69,
+   "band": "STRONG",
+   "formula": "The Question",
+   "parts": {
+    "SPECIFICITY": 62,
+    "ADDRESS": 96,
+    "STAKES": 62,
+    "CURIOSITY": 59,
+    "BREVITY": 100
+   },
+   "first_line_words": 6,
+   "index": 2
+  },
+  {
+   "hook": "You stay awake 72 hours. Why are you legally drunk by hour 24?",
+   "total": 63.9,
+   "base_verdict": 59,
+   "band": "WORKABLE",
+   "formula": "The Question",
+   "parts": {
+    "SPECIFICITY": 84,
+    "ADDRESS": 96,
+    "STAKES": 36,
+    "CURIOSITY": 59,
+    "BREVITY": 100
+   },
+   "first_line_words": 5,
+   "index": 3
+  },
+  {
+   "hook": "Hour 24 awake, you're legally drunk. And you haven't had a single drink.",
+   "total": 44.8,
+   "base_verdict": 48,
+   "band": "WEAK",
+   "formula": "Unclassified",
+   "parts": {
+    "SPECIFICITY": 62,
+    "ADDRESS": 96,
+    "STAKES": 36,
+    "CURIOSITY": 24,
+    "BREVITY": 100
+   },
+   "first_line_words": 6,
+   "index": 4
+  }
+ ],
+ "build_seconds": 168.3,
+ "cost_usd": null,
+ "notes": "cost_usd is filled by factory.cloud.up for pod renders; local renders cost $0",
+ "finished": "2026-12-02T12:45:11"
+}

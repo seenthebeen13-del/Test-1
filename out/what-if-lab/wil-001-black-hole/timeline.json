@@ -1,0 +1,1138 @@
+{
+ "video_id": "wil-001-black-hole",
+ "channel": "what-if-lab",
+ "fps": 60,
+ "width": 1080,
+ "height": 1920,
+ "duration": 27.25,
+ "frames": 1635,
+ "lines": [
+  {
+   "i": 0,
+   "text": "You fall into a black hole feet first.",
+   "onscreen": "You fall into a black hole feet first.",
+   "start": 0.0,
+   "end": 1.95,
+   "voice_start": 0.0,
+   "voice_end": 1.9144375,
+   "wav": "/home/user/Test-1/cache/tts/f9b204d8a89fff3b.wav",
+   "words": [
+    {
+     "w": "You",
+     "t0": 0.0,
+     "t1": 0.08,
+     "num": false
+    },
+    {
+     "w": "fall",
+     "t0": 0.08,
+     "t1": 0.24,
+     "num": false
+    },
+    {
+     "w": "into",
+     "t0": 0.24,
+     "t1": 0.42,
+     "num": false
+    },
+    {
+     "w": "a",
+     "t0": 0.42,
+     "t1": 0.56,
+     "num": false
+    },
+    {
+     "w": "black",
+     "t0": 0.56,
+     "t1": 0.74,
+     "num": false
+    },
+    {
+     "w": "hole",
+     "t0": 0.74,
+     "t1": 1.04,
+     "num": false
+    },
+    {
+     "w": "feet",
+     "t0": 1.04,
+     "t1": 1.32,
+     "num": false
+    },
+    {
+     "w": "first.",
+     "t0": 1.32,
+     "t1": 1.62,
+     "num": false
+    }
+   ],
+   "label": null,
+   "hook": true,
+   "warn": null
+  },
+  {
+   "i": 1,
+   "text": "Why do your feet die before your head?",
+   "onscreen": "Why do your feet die before your head?",
+   "start": 1.95,
+   "end": 3.65,
+   "voice_start": 1.95,
+   "voice_end": 3.5986458333333333,
+   "wav": "/home/user/Test-1/cache/tts/b8e97c317e3aa39a.wav",
+   "words": [
+    {
+     "w": "Why",
+     "t0": 1.95,
+     "t1": 2.09,
+     "num": false
+    },
+    {
+     "w": "do",
+     "t0": 2.09,
+     "t1": 2.19,
+     "num": false
+    },
+    {
+     "w": "your",
+     "t0": 2.19,
+     "t1": 2.29,
+     "num": false
+    },
+    {
+     "w": "feet",
+     "t0": 2.29,
+     "t1": 2.49,
+     "num": false
+    },
+    {
+     "w": "die",
+     "t0": 2.49,
+     "t1": 2.75,
+     "num": false
+    },
+    {
+     "w": "before",
+     "t0": 2.75,
+     "t1": 3.05,
+     "num": false
+    },
+    {
+     "w": "your",
+     "t0": 3.05,
+     "t1": 3.23,
+     "num": false
+    },
+    {
+     "w": "head?",
+     "t0": 3.23,
+     "t1": 3.41,
+     "num": false
+    }
+   ],
+   "label": null,
+   "hook": true,
+   "warn": null
+  },
+  {
+   "i": 2,
+   "text": "Start with a small one: ten Suns heavy.",
+   "onscreen": "Start with a small one: ten Suns heavy.",
+   "start": 3.65,
+   "end": 5.933333333333334,
+   "voice_start": 3.65,
+   "voice_end": 5.819645833333333,
+   "wav": "/home/user/Test-1/cache/tts/d5640a91356f7acc.wav",
+   "words": [
+    {
+     "w": "Start",
+     "t0": 3.65,
+     "t1": 3.87,
+     "num": false
+    },
+    {
+     "w": "with",
+     "t0": 3.87,
+     "t1": 4.03,
+     "num": false
+    },
+    {
+     "w": "a",
+     "t0": 4.03,
+     "t1": 4.09,
+     "num": false
+    },
+    {
+     "w": "small",
+     "t0": 4.09,
+     "t1": 4.31,
+     "num": false
+    },
+    {
+     "w": "one:",
+     "t0": 4.31,
+     "t1": 4.55,
+     "num": false
+    },
+    {
+     "w": "ten",
+     "t0": 4.85,
+     "t1": 5.01,
+     "num": true
+    },
+    {
+     "w": "Suns",
+     "t0": 5.01,
+     "t1": 5.39,
+     "num": false
+    },
+    {
+     "w": "heavy.",
+     "t0": 5.39,
+     "t1": 5.55,
+     "num": false
+    }
+   ],
+   "label": "10 SUNS",
+   "hook": false,
+   "warn": "Stellar-mass black holes are roughly 5-20 solar masses; 10 is typical | NASA black hole basics"
+  },
+  {
+   "i": 3,
+   "text": "Gravity pulls your feet harder than your head.",
+   "onscreen": "Gravity pulls your feet harder than your head.",
+   "start": 5.933333333333334,
+   "end": 8.116666666666667,
+   "voice_start": 5.933333333333334,
+   "voice_end": 7.997958333333333,
+   "wav": "/home/user/Test-1/cache/tts/abb967616cfdcada.wav",
+   "words": [
+    {
+     "w": "Gravity",
+     "t0": 5.9333,
+     "t1": 6.2533,
+     "num": false
+    },
+    {
+     "w": "pulls",
+     "t0": 6.2533,
+     "t1": 6.5533,
+     "num": false
+    },
+    {
+     "w": "your",
+     "t0": 6.5533,
+     "t1": 6.7933,
+     "num": false
+    },
+    {
+     "w": "feet",
+     "t0": 6.7933,
+     "t1": 7.0133,
+     "num": false
+    },
+    {
+     "w": "harder",
+     "t0": 7.0133,
+     "t1": 7.3333,
+     "num": false
+    },
+    {
+     "w": "than",
+     "t0": 7.3333,
+     "t1": 7.5533,
+     "num": false
+    },
+    {
+     "w": "your",
+     "t0": 7.5533,
+     "t1": 7.6533,
+     "num": false
+    },
+    {
+     "w": "head.",
+     "t0": 7.6533,
+     "t1": 7.8333,
+     "num": false
+    }
+   ],
+   "label": null,
+   "hook": false,
+   "warn": "Tidal force = difference in gravity between head and feet | any GR textbook / NASA"
+  },
+  {
+   "i": 4,
+   "text": "That difference rips you into a noodle.",
+   "onscreen": "That difference rips you into a noodle.",
+   "start": 8.116666666666667,
+   "end": 10.033333333333333,
+   "voice_start": 8.116666666666667,
+   "voice_end": 9.909354166666667,
+   "wav": "/home/user/Test-1/cache/tts/b88bf29116c092f2.wav",
+   "words": [
+    {
+     "w": "That",
+     "t0": 8.1167,
+     "t1": 8.2167,
+     "num": false
+    },
+    {
+     "w": "difference",
+     "t0": 8.2167,
+     "t1": 8.4967,
+     "num": false
+    },
+    {
+     "w": "rips",
+     "t0": 8.4967,
+     "t1": 9.0167,
+     "num": false
+    },
+    {
+     "w": "you",
+     "t0": 9.0167,
+     "t1": 9.1567,
+     "num": false
+    },
+    {
+     "w": "into",
+     "t0": 9.1567,
+     "t1": 9.3567,
+     "num": false
+    },
+    {
+     "w": "a",
+     "t0": 9.3567,
+     "t1": 9.4767,
+     "num": false
+    },
+    {
+     "w": "noodle.",
+     "t0": 9.4767,
+     "t1": 9.8167,
+     "num": false
+    }
+   ],
+   "label": null,
+   "hook": false,
+   "warn": null
+  },
+  {
+   "i": 5,
+   "text": "Scientists actually call it spaghettification.",
+   "onscreen": "Scientists actually call it spaghettification.",
+   "start": 10.033333333333333,
+   "end": 12.633333333333333,
+   "voice_start": 10.033333333333333,
+   "voice_end": 12.512083333333333,
+   "wav": "/home/user/Test-1/cache/tts/41b673271da352d2.wav",
+   "words": [
+    {
+     "w": "Scientists",
+     "t0": 10.0333,
+     "t1": 10.4333,
+     "num": false
+    },
+    {
+     "w": "actually",
+     "t0": 10.4333,
+     "t1": 10.8733,
+     "num": false
+    },
+    {
+     "w": "call",
+     "t0": 10.8733,
+     "t1": 11.3333,
+     "num": false
+    },
+    {
+     "w": "it",
+     "t0": 11.3333,
+     "t1": 11.4533,
+     "num": false
+    },
+    {
+     "w": "spaghettification.",
+     "t0": 11.4533,
+     "t1": 12.0533,
+     "num": false
+    }
+   ],
+   "label": "SPAGHETTIFICATION",
+   "hook": false,
+   "warn": "Term popularised by Stephen Hawking, A Brief History of Time (1988) | Hawking 1988"
+  },
+  {
+   "i": 6,
+   "text": "Now try a giant: four million Suns.",
+   "onscreen": "Now try a giant: four million Suns.",
+   "start": 12.633333333333333,
+   "end": 15.066666666666666,
+   "voice_start": 12.633333333333333,
+   "voice_end": 14.9578125,
+   "wav": "/home/user/Test-1/cache/tts/6ec3987d7a4e544e.wav",
+   "words": [
+    {
+     "w": "Now",
+     "t0": 12.6333,
+     "t1": 12.7733,
+     "num": false
+    },
+    {
+     "w": "try",
+     "t0": 12.7733,
+     "t1": 12.9933,
+     "num": false
+    },
+    {
+     "w": "a",
+     "t0": 12.9933,
+     "t1": 13.1533,
+     "num": false
+    },
+    {
+     "w": "giant:",
+     "t0": 13.1533,
+     "t1": 13.5133,
+     "num": false
+    },
+    {
+     "w": "four",
+     "t0": 13.8333,
+     "t1": 14.0133,
+     "num": true
+    },
+    {
+     "w": "million",
+     "t0": 14.0133,
+     "t1": 14.3133,
+     "num": true
+    },
+    {
+     "w": "Suns.",
+     "t0": 14.3133,
+     "t1": 14.6133,
+     "num": false
+    }
+   ],
+   "label": "4,000,000 SUNS",
+   "hook": false,
+   "warn": "Sagittarius A* ~4.3 million solar masses | GRAVITY Collaboration 2019; EHT 2022"
+  },
+  {
+   "i": 7,
+   "text": "The stretch at its edge is gentle.",
+   "onscreen": "The stretch at its edge is gentle.",
+   "start": 15.066666666666666,
+   "end": 16.783333333333335,
+   "voice_start": 15.066666666666666,
+   "voice_end": 16.6568125,
+   "wav": "/home/user/Test-1/cache/tts/a8d5dcdc632aa210.wav",
+   "words": [
+    {
+     "w": "The",
+     "t0": 15.0667,
+     "t1": 15.1267,
+     "num": false
+    },
+    {
+     "w": "stretch",
+     "t0": 15.1267,
+     "t1": 15.3467,
+     "num": false
+    },
+    {
+     "w": "at",
+     "t0": 15.3467,
+     "t1": 15.5467,
+     "num": false
+    },
+    {
+     "w": "its",
+     "t0": 15.5467,
+     "t1": 15.6667,
+     "num": false
+    },
+    {
+     "w": "edge",
+     "t0": 15.6667,
+     "t1": 15.9067,
+     "num": false
+    },
+    {
+     "w": "is",
+     "t0": 15.9067,
+     "t1": 16.0867,
+     "num": false
+    },
+    {
+     "w": "gentle.",
+     "t0": 16.0867,
+     "t1": 16.3667,
+     "num": false
+    }
+   ],
+   "label": null,
+   "hook": false,
+   "warn": "Tidal force at the horizon scales as 1/M^2: weak for supermassive holes | Taylor & Wheeler, Exploring Black Holes"
+  },
+  {
+   "i": 8,
+   "text": "You float across the edge in one piece.",
+   "onscreen": "You float across the edge in one piece.",
+   "start": 16.783333333333335,
+   "end": 18.783333333333335,
+   "voice_start": 16.783333333333335,
+   "voice_end": 18.661520833333334,
+   "wav": "/home/user/Test-1/cache/tts/eba679a246452a38.wav",
+   "words": [
+    {
+     "w": "You",
+     "t0": 16.7833,
+     "t1": 16.8633,
+     "num": false
+    },
+    {
+     "w": "float",
+     "t0": 16.8633,
+     "t1": 17.0233,
+     "num": false
+    },
+    {
+     "w": "across",
+     "t0": 17.0233,
+     "t1": 17.3233,
+     "num": false
+    },
+    {
+     "w": "the",
+     "t0": 17.3233,
+     "t1": 17.5233,
+     "num": false
+    },
+    {
+     "w": "edge",
+     "t0": 17.5233,
+     "t1": 17.7233,
+     "num": false
+    },
+    {
+     "w": "in",
+     "t0": 17.7233,
+     "t1": 17.9233,
+     "num": false
+    },
+    {
+     "w": "one",
+     "t0": 17.9233,
+     "t1": 18.1033,
+     "num": false
+    },
+    {
+     "w": "piece.",
+     "t0": 18.1033,
+     "t1": 18.3433,
+     "num": false
+    }
+   ],
+   "label": null,
+   "hook": false,
+   "warn": "Nothing local marks the event horizon of a supermassive hole | Taylor & Wheeler"
+  },
+  {
+   "i": 9,
+   "text": "But your friends outside see something stranger.",
+   "onscreen": "But your friends outside see something stranger.",
+   "start": 18.783333333333335,
+   "end": 21.233333333333334,
+   "voice_start": 18.783333333333335,
+   "voice_end": 21.122187500000003,
+   "wav": "/home/user/Test-1/cache/tts/a74568c04a4e9e78.wav",
+   "words": [
+    {
+     "w": "But",
+     "t0": 18.7833,
+     "t1": 18.8433,
+     "num": false
+    },
+    {
+     "w": "your",
+     "t0": 18.8433,
+     "t1": 18.9633,
+     "num": false
+    },
+    {
+     "w": "friends",
+     "t0": 18.9633,
+     "t1": 19.2033,
+     "num": false
+    },
+    {
+     "w": "outside",
+     "t0": 19.2033,
+     "t1": 19.4633,
+     "num": false
+    },
+    {
+     "w": "see",
+     "t0": 19.4633,
+     "t1": 20.0633,
+     "num": false
+    },
+    {
+     "w": "something",
+     "t0": 20.0633,
+     "t1": 20.3233,
+     "num": false
+    },
+    {
+     "w": "stranger.",
+     "t0": 20.3233,
+     "t1": 20.7033,
+     "num": false
+    }
+   ],
+   "label": null,
+   "hook": false,
+   "warn": null
+  },
+  {
+   "i": 10,
+   "text": "You slow down, turn red, and fade.",
+   "onscreen": "You slow down, turn red, and fade.",
+   "start": 21.233333333333334,
+   "end": 23.35,
+   "voice_start": 21.233333333333334,
+   "voice_end": 23.21875,
+   "wav": "/home/user/Test-1/cache/tts/61ee1ef915dc0f96.wav",
+   "words": [
+    {
+     "w": "You",
+     "t0": 21.2333,
+     "t1": 21.2933,
+     "num": false
+    },
+    {
+     "w": "slow",
+     "t0": 21.2933,
+     "t1": 21.4733,
+     "num": false
+    },
+    {
+     "w": "down,",
+     "t0": 21.4733,
+     "t1": 21.8133,
+     "num": false
+    },
+    {
+     "w": "turn",
+     "t0": 22.0933,
+     "t1": 22.2733,
+     "num": false
+    },
+    {
+     "w": "red,",
+     "t0": 22.2733,
+     "t1": 22.5533,
+     "num": false
+    },
+    {
+     "w": "and",
+     "t0": 22.5533,
+     "t1": 22.7133,
+     "num": false
+    },
+    {
+     "w": "fade.",
+     "t0": 22.7133,
+     "t1": 22.9133,
+     "num": false
+    }
+   ],
+   "label": null,
+   "hook": false,
+   "warn": "Distant observers see infalling objects slow, redshift and dim (gravitational time dilation) | NASA / Thorne"
+  },
+  {
+   "i": 11,
+   "text": "To them, you never fall in.",
+   "onscreen": "To them, you never fall in.",
+   "start": 23.35,
+   "end": 24.933333333333334,
+   "voice_start": 23.35,
+   "voice_end": 24.823333333333334,
+   "wav": "/home/user/Test-1/cache/tts/210c3c0ef5e2edf8.wav",
+   "words": [
+    {
+     "w": "To",
+     "t0": 23.35,
+     "t1": 23.47,
+     "num": false
+    },
+    {
+     "w": "them,",
+     "t0": 23.47,
+     "t1": 23.63,
+     "num": false
+    },
+    {
+     "w": "you",
+     "t0": 23.93,
+     "t1": 24.01,
+     "num": false
+    },
+    {
+     "w": "never",
+     "t0": 24.01,
+     "t1": 24.17,
+     "num": false
+    },
+    {
+     "w": "fall",
+     "t0": 24.17,
+     "t1": 24.45,
+     "num": false
+    },
+    {
+     "w": "in.",
+     "t0": 24.45,
+     "t1": 24.65,
+     "num": false
+    }
+   ],
+   "label": null,
+   "hook": false,
+   "warn": "Outside observers never see the crossing; the image freezes and fades at the horizon | Thorne, Black Holes & Time Warps"
+  },
+  {
+   "i": 12,
+   "text": "So which black hole would you jump into?",
+   "onscreen": "So which black hole would you jump into?",
+   "start": 24.933333333333334,
+   "end": 27.25,
+   "voice_start": 24.933333333333334,
+   "voice_end": 26.772229166666666,
+   "wav": "/home/user/Test-1/cache/tts/edec492619fa603e.wav",
+   "words": [
+    {
+     "w": "So",
+     "t0": 24.9333,
+     "t1": 25.0733,
+     "num": false
+    },
+    {
+     "w": "which",
+     "t0": 25.0733,
+     "t1": 25.1733,
+     "num": false
+    },
+    {
+     "w": "black",
+     "t0": 25.1733,
+     "t1": 25.4333,
+     "num": false
+    },
+    {
+     "w": "hole",
+     "t0": 25.4333,
+     "t1": 25.7733,
+     "num": false
+    },
+    {
+     "w": "would",
+     "t0": 25.7733,
+     "t1": 25.9933,
+     "num": false
+    },
+    {
+     "w": "you",
+     "t0": 25.9933,
+     "t1": 26.0933,
+     "num": false
+    },
+    {
+     "w": "jump",
+     "t0": 26.0933,
+     "t1": 26.3133,
+     "num": false
+    },
+    {
+     "w": "into?",
+     "t0": 26.3133,
+     "t1": 26.5133,
+     "num": false
+    }
+   ],
+   "label": null,
+   "hook": false,
+   "warn": null
+  }
+ ],
+ "shots": [
+  {
+   "i": 0,
+   "line": 0,
+   "start": 0.0,
+   "end": 1.95,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/1a5debfa0bbc4b77e277/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "push_in",
+    "amount": 0.12
+   },
+   "move3d": null,
+   "punch": true,
+   "scene": "space.black_hole",
+   "render": {
+    "seconds_per_frame": 119.006,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 1,
+   "line": 1,
+   "start": 1.95,
+   "end": 3.65,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/9f5adfe8f9f67f5d1cfc/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "slide_left",
+    "amount": 0.06
+   },
+   "move3d": null,
+   "punch": true,
+   "scene": "space.astronaut_fall",
+   "render": {
+    "seconds_per_frame": 128.15,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 2,
+   "line": 2,
+   "start": 3.65,
+   "end": 5.933333333333334,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/feceff95307609e0dff6/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "pull_out",
+    "amount": 0.12
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.black_hole",
+   "render": {
+    "seconds_per_frame": 107.996,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 3,
+   "line": 3,
+   "start": 5.933333333333334,
+   "end": 8.116666666666667,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/9d52550102c6ba1ee8e6/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "slide_right",
+    "amount": 0.06
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.astronaut_fall",
+   "render": {
+    "seconds_per_frame": 105.557,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 4,
+   "line": 4,
+   "start": 8.116666666666667,
+   "end": 10.033333333333333,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/a1ab1d3d0442f6f99fa4/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "push_in",
+    "amount": 0.12
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.astronaut_fall",
+   "render": {
+    "seconds_per_frame": 101.932,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 5,
+   "line": 5,
+   "start": 10.033333333333333,
+   "end": 12.633333333333333,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/aeaeb5532549d8529809/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "slide_right",
+    "amount": 0.06
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.noodle_spiral",
+   "render": {
+    "seconds_per_frame": 115.836,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 6,
+   "line": 6,
+   "start": 12.633333333333333,
+   "end": 15.066666666666666,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/e7613569b5a82065497d/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "pull_out",
+    "amount": 0.12
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.black_hole",
+   "render": {
+    "seconds_per_frame": 105.612,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 7,
+   "line": 7,
+   "start": 15.066666666666666,
+   "end": 16.783333333333335,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/bc027deb211aed7d3a7b/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "drift_up",
+    "amount": 0.05
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.astronaut_fall",
+   "render": {
+    "seconds_per_frame": 118.6,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 8,
+   "line": 8,
+   "start": 16.783333333333335,
+   "end": 18.783333333333335,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/7bba2aa5ee6ae79b06cd/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "push_in",
+    "amount": 0.12
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.horizon_cross",
+   "render": {
+    "seconds_per_frame": 94.92,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 9,
+   "line": 9,
+   "start": 18.783333333333335,
+   "end": 21.233333333333334,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/6ef12bfdf26fed72641d/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "slide_left",
+    "amount": 0.06
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.ship_watch",
+   "render": {
+    "seconds_per_frame": 197.478,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 10,
+   "line": 10,
+   "start": 21.233333333333334,
+   "end": 23.35,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/c50ea1acf0d136b8682d/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "pull_out",
+    "amount": 0.12
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.astronaut_fall",
+   "render": {
+    "seconds_per_frame": 122.02,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 11,
+   "line": 11,
+   "start": 23.35,
+   "end": 24.933333333333334,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/48cbd07db02827e86c06/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "slide_left",
+    "amount": 0.06
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.black_hole",
+   "render": {
+    "seconds_per_frame": 110.795,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  },
+  {
+   "i": 12,
+   "line": 12,
+   "start": 24.933333333333334,
+   "end": 27.25,
+   "kind": "still",
+   "src": "/home/user/Test-1/cache/renders/8e74cadd62bb48b2b25d/still.png",
+   "nframes": 1,
+   "move": {
+    "type": "push_in",
+    "amount": 0.12
+   },
+   "move3d": null,
+   "punch": false,
+   "scene": "space.two_holes",
+   "render": {
+    "seconds_per_frame": 131.298,
+    "device": "CPU",
+    "samples": 24,
+    "res": [
+     1080,
+     1920
+    ],
+    "backend": null
+   }
+  }
+ ],
+ "cuts": [
+  1.95,
+  3.65,
+  5.933333333333334,
+  8.116666666666667,
+  10.033333333333333,
+  12.633333333333333,
+  15.066666666666666,
+  16.783333333333335,
+  18.783333333333335,
+  21.233333333333334,
+  23.35,
+  24.933333333333334
+ ],
+ "label_times": [
+  3.6999999999999997,
+  10.083333333333334,
+  12.683333333333334
+ ],
+ "hook_end": 3.65,
+ "seed": 152457352706805,
+ "palette": {
+  "bg": "#04091D",
+  "primary": "#23BAFF",
+  "accent": "#FFCE36",
+  "danger": "#FF4C50",
+  "skin": "#EEBC91"
+ }
+}

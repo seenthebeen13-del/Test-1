@@ -1,0 +1,86 @@
+{
+ "video_id": "wil-002-moon-gone",
+ "profile": "draft",
+ "started": "2026-12-02T12:34:59",
+ "steps": {
+  "tts_s": 14.8,
+  "render_s": 268.8,
+  "audio_s_1": 7.2,
+  "compose_s_1": 120.7
+ },
+ "qa_pass": true,
+ "device": "CPU",
+ "render_seconds": 267.0,
+ "shots_native": 0,
+ "shots_still": 13,
+ "hook_scores": [
+  {
+   "hook": "Tonight, you lose the Moon. Why do your oceans feel it first?",
+   "total": 64.8,
+   "base_verdict": 60,
+   "band": "WORKABLE",
+   "formula": "The Question",
+   "parts": {
+    "SPECIFICITY": 46,
+    "ADDRESS": 96,
+    "STAKES": 48,
+    "CURIOSITY": 59,
+    "BREVITY": 100
+   },
+   "first_line_words": 5,
+   "index": 0
+  },
+  {
+   "hook": "Tonight, the Moon just vanishes. Your oceans feel it first.",
+   "total": 38.9,
+   "base_verdict": 40,
+   "band": "WEAK",
+   "formula": "Unclassified",
+   "parts": {
+    "SPECIFICITY": 41,
+    "ADDRESS": 76,
+    "STAKES": 22,
+    "CURIOSITY": 24,
+    "BREVITY": 100
+   },
+   "first_line_words": 5,
+   "index": 1
+  },
+  {
+   "hook": "You look up. The Moon is gone. Here's what breaks first.",
+   "total": 39.2,
+   "base_verdict": 44,
+   "band": "WEAK",
+   "formula": "Unclassified",
+   "parts": {
+    "SPECIFICITY": 52,
+    "ADDRESS": 76,
+    "STAKES": 22,
+    "CURIOSITY": 41,
+    "BREVITY": 100
+   },
+   "first_line_words": 7,
+   "index": 2
+  },
+  {
+   "hook": "Delete the Moon for one night. Earth would never be the same.",
+   "total": 41.9,
+   "base_verdict": 39,
+   "band": "WEAK",
+   "formula": "The Impossible Claim",
+   "parts": {
+    "SPECIFICITY": 46,
+    "ADDRESS": 26,
+    "STAKES": 48,
+    "CURIOSITY": 24,
+    "BREVITY": 100
+   },
+   "first_line_words": 6,
+   "index": 3
+  }
+ ],
+ "build_seconds": 443.4,
+ "cost_usd": null,
+ "notes": "cost_usd is filled by factory.cloud.up for pod renders; local renders cost $0",
+ "finished": "2026-12-02T12:42:22"
+}

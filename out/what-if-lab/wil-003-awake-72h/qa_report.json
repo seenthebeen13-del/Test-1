@@ -1,0 +1,103 @@
+{
+ "pass": true,
+ "checks": [
+  {
+   "check": "video codec h264",
+   "pass": true,
+   "value": "h264",
+   "limit": "h264"
+  },
+  {
+   "check": "profile High",
+   "pass": true,
+   "value": "High",
+   "limit": "High"
+  },
+  {
+   "check": "pix_fmt yuv420p",
+   "pass": true,
+   "value": "yuv420p",
+   "limit": "yuv420p"
+  },
+  {
+   "check": "colour tags bt709",
+   "pass": true,
+   "value": "bt709/bt709/bt709/tv",
+   "limit": "bt709 x3, tv"
+  },
+  {
+   "check": "resolution",
+   "pass": true,
+   "value": "1080x1920",
+   "limit": "1080x1920"
+  },
+  {
+   "check": "frame rate 60/1",
+   "pass": true,
+   "value": "r=60/1 avg=60/1",
+   "limit": "60/1"
+  },
+  {
+   "check": "frame count",
+   "pass": true,
+   "value": "1527 frames, duration 25.4500s -> 1527.0, timeline 1527",
+   "limit": "|n - dur*60| <= 1"
+  },
+  {
+   "check": "audio aac 48 kHz stereo",
+   "pass": true,
+   "value": "aac 48000 Hz 2 ch",
+   "limit": "aac 48000 2"
+  },
+  {
+   "check": "audio/video length",
+   "pass": true,
+   "value": "a=25.450s v=25.450s",
+   "limit": "<= 50 ms"
+  },
+  {
+   "check": "loudness",
+   "pass": true,
+   "value": "-14.0 LUFS",
+   "limit": "-14.0 +/- 1"
+  },
+  {
+   "check": "true peak",
+   "pass": true,
+   "value": "-1.5 dBTP",
+   "limit": "<= -1.0"
+  },
+  {
+   "check": "no black frames",
+   "pass": true,
+   "value": "0 segment(s) []",
+   "limit": "0 (> 0.1 s)"
+  },
+  {
+   "check": "no freeze",
+   "pass": true,
+   "value": "0 segment(s) []",
+   "limit": "none > 1.0 s"
+  },
+  {
+   "check": "duplicate frames",
+   "pass": true,
+   "value": "0.00 % (0 of 1527)",
+   "limit": "<= 0.5 % (max pixel diff <= 2)"
+  },
+  {
+   "check": "caption safe zone",
+   "pass": true,
+   "value": "80 boxes, 0 outside",
+   "limit": "y 288-1344, x 86-994"
+  },
+  {
+   "check": "caption words never touch",
+   "pass": true,
+   "value": "0 overlapping word pairs, tightest gap 6.0 px",
+   "limit": "0 overlaps (every frame)"
+  }
+ ],
+ "contact_sheet": "out/what-if-lab/wil-003-awake-72h/contact_sheet.jpg",
+ "mp4": "/home/user/Test-1/out/what-if-lab/wil-003-awake-72h/video.mp4"
+}

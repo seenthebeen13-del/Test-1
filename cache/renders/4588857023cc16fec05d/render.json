@@ -1,0 +1,23 @@
+{
+ "scene": "space.black_hole",
+ "frames": 1,
+ "seconds_total": 937.49,
+ "seconds_build": 1.31,
+ "seconds_per_frame": 937.495,
+ "frame_times": [
+  937.477
+ ],
+ "device": "CPU",
+ "backend": null,
+ "gpus": [],
+ "samples": 512,
+ "threshold": 0.004999999888241291,
+ "res": [
+  1620,
+  2880
+ ],
+ "denoiser": "OPENIMAGEDENOISE",
+ "look": "AgX - Punchy",
+ "view": "AgX",
+ "blender": "5.3.0"
+}

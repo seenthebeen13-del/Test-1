@@ -1,0 +1,102 @@
+{
+ "video_id": "wil-001-black-hole",
+ "profile": "draft",
+ "started": "2026-12-02T10:58:24",
+ "steps": {
+  "tts_s": 8.7,
+  "render_s": 811.1,
+  "audio_s_1": 8.1,
+  "compose_s_1": 77.1
+ },
+ "qa_pass": true,
+ "device": "CPU",
+ "render_seconds": 1559.2,
+ "shots_native": 0,
+ "shots_still": 13,
+ "hook_scores": [
+  {
+   "hook": "You fall into a black hole feet first. Why do your feet die before your head?",
+   "total": 62.8,
+   "base_verdict": 63,
+   "band": "WORKABLE",
+   "formula": "The Question",
+   "parts": {
+    "SPECIFICITY": 40,
+    "ADDRESS": 100,
+    "STAKES": 74,
+    "CURIOSITY": 76,
+    "BREVITY": 100
+   },
+   "first_line_words": 8,
+   "index": 0
+  },
+  {
+   "hook": "You fall into a black hole feet first. Why would a giant one never kill you?",
+   "total": 57.2,
+   "base_verdict": 57,
+   "band": "WORKABLE",
+   "formula": "The Question",
+   "parts": {
+    "SPECIFICITY": 40,
+    "ADDRESS": 96,
+    "STAKES": 48,
+    "CURIOSITY": 59,
+    "BREVITY": 100
+   },
+   "first_line_words": 8,
+   "index": 1
+  },
+  {
+   "hook": "Never fall into a small black hole. Pick the giant one. Here's why.",
+   "total": 43.2,
+   "base_verdict": 42,
+   "band": "WEAK",
+   "formula": "The Impossible Claim",
+   "parts": {
+    "SPECIFICITY": 46,
+    "ADDRESS": 26,
+    "STAKES": 48,
+    "CURIOSITY": 41,
+    "BREVITY": 100
+   },
+   "first_line_words": 7,
+   "index": 2
+  },
+  {
+   "hook": "You just fell into a black hole. Your feet are already being stretched.",
+   "total": 37.5,
+   "base_verdict": 42,
+   "band": "WEAK",
+   "formula": "Unclassified",
+   "parts": {
+    "SPECIFICITY": 35,
+    "ADDRESS": 96,
+    "STAKES": 22,
+    "CURIOSITY": 24,
+    "BREVITY": 100
+   },
+   "first_line_words": 7,
+   "index": 3
+  },
+  {
+   "hook": "Bigger black holes are safer to fall into. Here's why you'd survive the giant one.",
+   "total": 32.7,
+   "base_verdict": 39,
+   "band": "WEAK",
+   "formula": "Unclassified",
+   "parts": {
+    "SPECIFICITY": 40,
+    "ADDRESS": 46,
+    "STAKES": 22,
+    "CURIOSITY": 41,
+    "BREVITY": 100
+   },
+   "first_line_words": 8,
+   "index": 4
+  }
+ ],
+ "build_seconds": 928.4,
+ "cost_usd": null,
+ "notes": "cost_usd is filled by factory.cloud.up for pod renders; local renders cost $0",
+ "finished": "2026-12-02T11:13:52"
+}

@@ -1,0 +1,81 @@
+{
+ "scene": "space.noodle_spiral",
+ "params": {},
+ "style": {
+  "seed": 7101,
+  "palette": {
+   "bg": "#04091D",
+   "primary": "#23BAFF",
+   "accent": "#FFCE36",
+   "danger": "#FF4C50",
+   "skin": "#EEBC91"
+  },
+  "hue_jitter_deg": 8,
+  "camera": {
+   "moves": [
+    "push_in",
+    "pull_out",
+    "orbit_left",
+    "orbit_right",
+    "drift_up",
+    "slide_left",
+    "slide_right",
+    "crane_down"
+   ],
+   "angle_jitter_deg": 10,
+   "lens_close": 50,
+   "lens_wide": 24
+  },
+  "lighting": {
+   "key": "#FFE7CD",
+   "rim": "#54C4F6",
+   "fill": "#2F3C6B",
+   "light_angle_jitter_deg": 20
+  },
+  "characters": {
+   "hero": "max"
+  },
+  "caption_variant": "pop",
+  "music": {
+   "mood": "cinematic_mystery",
+   "bpm": [
+    84,
+    100
+   ],
+   "keys": [
+    "D",
+    "E",
+    "F",
+    "A",
+    "C"
+   ],
+   "scale": "minor"
+  },
+  "video_seed": 152457352706805
+ },
+ "seed": 83267456256931,
+ "profile": {
+  "device": "CPU",
+  "gpu_backend": "OPTIX",
+  "samples": 512,
+  "adaptive_threshold": 0.005,
+  "denoiser": "OPENIMAGEDENOISE",
+  "max_bounces": 12,
+  "light_tree": true,
+  "view_transform": "AgX",
+  "look": "AgX - Punchy",
+  "oversize": 1.5,
+  "motion_blur": true,
+  "shutter": 0.5,
+  "volumetrics": true,
+  "motion_mode": "native"
+ },
+ "width": 1080,
+ "height": 1920,
+ "fps": 60,
+ "frames": 1,
+ "move": null,
+ "quality": "final",
+ "threads": 2,
+ "out": "/home/user/Test-1/cache/renders/26f491186f5b0a82fb2d"
+}

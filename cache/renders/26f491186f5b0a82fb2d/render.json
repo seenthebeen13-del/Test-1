@@ -1,0 +1,23 @@
+{
+ "scene": "space.noodle_spiral",
+ "frames": 1,
+ "seconds_total": 1990.73,
+ "seconds_build": 0.3,
+ "seconds_per_frame": 1990.732,
+ "frame_times": [
+  1990.729
+ ],
+ "device": "CPU",
+ "backend": null,
+ "gpus": [],
+ "samples": 512,
+ "threshold": 0.004999999888241291,
+ "res": [
+  1620,
+  2880
+ ],
+ "denoiser": "OPENIMAGEDENOISE",
+ "look": "AgX - Punchy",
+ "view": "AgX",
+ "blender": "5.3.0"
+}

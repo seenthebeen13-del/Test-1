@@ -1,0 +1,5 @@
+00:01.642  cycles           | WARNING CUEW initialization failed: Error opening the library
+15:39.130  render           | Saved: '/home/user/Test-1/cache/renders/4588857023cc16fec05d/still.png'
+RENDER_OK {"seconds_total": 937.49, "seconds_per_frame": 937.495, "device": "CPU", "res": [1620, 2880]}
+
+--- stderr ---
