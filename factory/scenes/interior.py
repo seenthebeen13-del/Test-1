@@ -806,7 +806,9 @@ def bedroom(ctx, time="night", clock=None, max="awake_bed", warp=0.0, mood="norm
     mx = None
     if max in ("awake_bed", "asleep"):
         mx = _max(ctx, outfit="pajamas", expr="tired" if max == "awake_bed" else "asleep", pose="lie", look=(0, 0),
-                  loc=(BX, 2.0, bed["top"]), rot_z=0.0)
+                  loc=(BX, 2.0, bed["top"]), rot_z=0.0, lids=(0.12, 0.12) if max == "awake_bed" else None)
+        if view == "bedside" and max == "awake_bed":
+            _turn_head(mx, 68.0)
         mx["root"].location = (BX, 2.60, bed["top"])
     if view == "bedside" and ns.get("clock"):
         _bedside_clock(ctx, ns)
@@ -817,7 +819,7 @@ def bedroom(ctx, time="night", clock=None, max="awake_bed", warp=0.0, mood="norm
         _halluc_fx(ctx, warp)
     # camera
     if view == "bedside":
-        pos, tgt, lens = (1.62, 3.28, 0.84), (0.15, 3.27, 0.75), 28
+        pos, tgt, lens = (1.62, 3.28, 0.84), (0.15, 3.27, 0.68), 28
         cam, t = B.camera(pos, tgt, lens, fstop=2.0, focus=(0.15, 3.23, 0.86))
         subject, ms = (0.15, 3.27, 0.8), 0.9
         gl = {"kind": "Bloom", "strength": 0.55, "threshold": 0.9, "size": 0.7}
@@ -841,6 +843,23 @@ def bedroom(ctx, time="night", clock=None, max="awake_bed", warp=0.0, mood="norm
         expo = -0.5
     return {"camera": cam, "target": t, "subject": subject, "move_scale": ms, "glare": gl,
             "jitter_scale": 0.5 if view == "wide" else 0.15, "light_jitter_scale": 0.0, "exposure": expo}
+
+
+def _turn_head(mx, deg):
+    """Yaw Max's head about the body axis so his face turns towards +X (the bedside camera / clock)."""
+    he = bpy.data.objects.get("Max_head")
+    mk = (mx.get("markers") or {})
+    if he is None or "eyes" not in mk:
+        return
+    best = None
+    for sgn in (1, -1):
+        he.rotation_euler.z = R(sgn * deg)
+        bpy.context.view_layer.update()
+        ex = mk["eyes"].matrix_world.translation.x - mk["head"].matrix_world.translation.x
+        if best is None or ex > best[0]:
+            best = (ex, sgn)
+    he.rotation_euler.z = R(best[1] * deg)
+    bpy.context.view_layer.update()
 
 
 def _bedside_clock(ctx, ns):

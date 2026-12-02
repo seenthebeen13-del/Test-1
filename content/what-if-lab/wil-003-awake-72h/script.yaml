@@ -15,7 +15,7 @@ hooks:
   - ["Hour 24 awake, you're legally drunk.", "And you haven't had a single drink."]
 lines:
   - text: "You skip sleep for 3 days."
-    shot: {scene: interior.bedroom, params: {time: night, clock: "11:59", max: awake_bed, view: wide}, move: push_in}
+    shot: {scene: interior.bedroom, params: {time: night, clock: "11:59", max: awake_bed, view: bedside}, move: push_in}
   - text: "Why do you lose time before you notice?"
     shot: {scene: interior.clock, params: {text: "3:47", glitch: true}, move: orbit_left}
   - text: "Hour 17: you react like you're tipsy."
