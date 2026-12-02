@@ -8,25 +8,29 @@ format: what_if_pov_timeline
 title: What If the Moon Disappeared Tonight?
 hook_lines: 2
 hooks:
-  - ["You lose the Moon tonight.", "Why would your seasons never recover?"]
   - ["Tonight, you lose the Moon.", "Why do your oceans feel it first?"]
   - ["Tonight, the Moon just vanishes.", "Your oceans feel it first."]
   - ["You look up. The Moon is gone.", "Here's what breaks first."]
   - ["Delete the Moon for one night.", "Earth would never be the same."]
 lines:
-  - text: "You lose the Moon tonight."
+  - text: "Tonight, you lose the Moon."
     shot: {scene: earth.night_coast, params: {moon: true, moon_fade: true, max: look_up, tide: high}, move: push_in}
-  - text: "Why would your seasons never recover?"
-    shot: {scene: space_earth.earth, params: {view: wide, axis: true, tilt: 23.4, climate: normal}, move: orbit_left}
+  - text: "Why do your oceans feel it first?"
+    shot: {scene: space_earth.earth, params: {view: close, axis: false, climate: normal}, move: orbit_left}
   - text: "The Moon drives most of your tides."
-    warn: "Moon's tidal force is about 2.2x the Sun's | NOAA Tides & Currents"
+    warn: "Sun's tidal force ~46% of Moon's (Moon ~2.2x) | NOAA https://oceanservice.noaa.gov/education/tutorial_tides/tides06_variations.html ; NASA https://science.nasa.gov/moon/tides"
+    checked: true
     shot: {scene: space_earth.earth_moon, params: {bulge: true}, move: slide_right}
-  - text: "Without it, tides shrink to about a third."
-    label: "TIDES: 1/3"
-    warn: "Solar tides ~46% of lunar; Sun-only range ~1/3 of today's spring range | NOAA"
+  - text: "Without it, tides shrink by about half."
+    label: "TIDES: 1/2"
+    # REWORD: a third only holds versus spring tides; label TILES/'TIDES: 1/3' should become 'TIDES: 1/2'. Also update youtube.description 'about a third'.
+    warn: "Sun-only tide is ~46% of lunar; ~31% of spring range but ~46% (about half) of the average range, so 'a third' is spring-only | NOAA https://oceanservice.noaa.gov/education/tutorial_tides/tides06_variations.html; NASA https://science.nasa.gov/moon/tides"
+    checked: true
     shot: {scene: earth.night_coast, params: {moon: false, max: none, tide: low}, move: drift_down}
-  - text: "Coral that spawns by moonlight loses its clock."
-    warn: "Great Barrier Reef mass spawning is timed by the lunar cycle | AIMS; Babcock et al. 1986"
+  - text: "Coral timed by moonlight loses a cue."
+    # REWORD: 'its clock' overclaims; moonlight is one key cue.
+    warn: "Mass spawning is lunar-timed and moonlight is an important cue, but not the only one (sunset time, temperature, tides) | Kaniewska et al. 2015 eLife https://elifesciences.org/articles/09991 ; Babcock et al. 1986"
+    checked: true
     shot: {scene: earth.reef, params: {spawning: true, moonlight: false}, move: push_in}
   - text: "Your nights go truly dark."
     shot: {scene: earth.night_coast, params: {moon: false, max: flashlight, tide: high, stars: 1.6}, move: pull_out}
@@ -34,19 +38,26 @@ lines:
     shot: {scene: earth.night_sky, params: {milky_way: true}, move: crane_down}
   - text: "But the real danger is slower."
     shot: {scene: space_earth.earth, params: {view: lonely, axis: false, climate: normal}, move: push_in}
-  - text: "The Moon keeps Earth's tilt steady."
+  - text: "The Moon helps keep Earth's tilt steady."
     label: "TILT: 23.4°"
-    warn: "The Moon stabilises Earth's obliquity | Laskar, Joutel & Robutel 1993 (Nature)"
+    # REWORD: 'keeps' is too absolute.
+    warn: "Moon stabilises obliquity (Laskar et al. 1993 Nature 361:615) but later work finds a moonless Earth stays bounded | Lissauer, Barnes & Chambers 2012 Icarus 217:77 (cited https://ntrs.nasa.gov/citations/20040068133)"
+    checked: true
     shot: {scene: space_earth.earth_moon, params: {axis: true, orbit_ring: true}, move: orbit_right}
-  - text: "Without it, the tilt could swing wildly."
-    warn: "Without the Moon obliquity could vary chaotically (0-85 deg) over millions of years | Laskar et al. 1993; later work suggests smaller swings"
+  - text: "Without it, the tilt could wander far more."
+    # REWORD: 'swing wildly' contradicted by Lissauer 2012; also update youtube.description.
+    warn: "Laskar 1993: 0-85 deg chaotic; Lissauer et al. 2012 direct integrations: variations confined and 'not catastrophic'; changes are over millions of years | https://www.osti.gov/biblio/22365549-spin-axis-dynamics-moonless-earth ; https://ntrs.nasa.gov/citations/20040068133"
+    checked: true
     shot: {scene: space_earth.earth, params: {view: close, axis: true, tilt: 52, wobble: true, climate: normal}, move: slide_left}
-  - text: "Ice ages. Scorching summers. Seasons gone wild."
-    warn: "Large obliquity swings drive extreme seasonal climate | Laskar et al. 1993"
+  - text: "Seasons could grow far more extreme."
+    # UNSUPPORTED: specific ice-age/scorching claims have no good source.
+    warn: "Not supported as stated: Lissauer 2012 concludes climate variations from a moonless Earth are not catastrophic | https://ntrs.nasa.gov/citations/20040068133"
+    checked: true
     shot: {scene: space_earth.earth, params: {view: close, axis: false, climate: split}, move: orbit_left}
   - text: "And the Moon drifts away right now."
     label: "3.8 CM / YEAR"
-    warn: "Lunar recession ~3.8 cm/yr measured by Apollo laser ranging | NASA LLR"
+    warn: "Moon recedes ~3.8 cm/yr, measured by Apollo retroreflector laser ranging | NASA https://www.jpl.nasa.gov/news/earth-moon-system/ ; https://www.nasa.gov/missions/lro/laser-beams-reflected-between-earth-and-moon-boost-science/"
+    checked: true
     shot: {scene: space_earth.earth_moon, params: {recede: true}, move: pull_out}
   - text: "So look up tonight, while it's there."
     shot: {scene: earth.night_coast, params: {moon: true, moon_fade: false, max: look_up, tide: high}, move: drift_up}
@@ -54,7 +65,7 @@ loop_line_checked: true      # "...while it's there." -> "You lose the Moon toni
 youtube:
   title: "What If the Moon Disappeared Tonight?"
   description: |
-    What would happen if the Moon disappeared? Tides shrink to about a third, nights go dark, and Earth's tilt could swing wildly over millions of years.
+    What would happen if the Moon disappeared? Tides shrink by about half, nights go dark, and over millions of years Earth's tilt could wander far more.
     Animated science explainer about Earth without the Moon: tides, coral spawning, axial tilt and seasons.
 
     Sources: NOAA Tides & Currents; NASA Lunar Laser Ranging (3.8 cm/year); Laskar, Joutel & Robutel (1993, Nature); Babcock et al. (1986) on coral spawning.
@@ -63,7 +74,7 @@ youtube:
 tiktok:
   caption: "Would you even notice the tides first? 🌙"
 cover:                       # /yt-package: <= 3 words, never repeats the title
-  text: "SEASONS GO WILD"
+  text: "TIDES HALVED"
   shot: 1                    # 1-based line whose frame is used
   brief: "Max on the night beach looking up at the vanishing Moon; moonlit water path gives a bright diagonal against the dark sky. 'WILD' in accent amber."
 hashtags:                    # 3-5 per platform, topic-specific (overrides channel defaults)

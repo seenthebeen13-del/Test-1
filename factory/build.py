@@ -9,6 +9,8 @@
 --recompose  redo compose + QA + package from cached renders and mix (caption/edit changes)
 --retime     re-align caption word timings to the narration (faster-whisper), then recompose
 --rerender-lines 1,4  re-render only those lines' shots (current scene code), swap into the timeline, recompose
+--reuse-renders [--fresh-lines 2,5]  rebuild voice/timing/audio/edit but keep this video's existing shot renders
+           for unchanged shots (after wording or fact fixes); --fresh-lines forces those lines to re-render
 --quick    tiny 8-spp renders at 1/4 size: tests the whole pipeline in minutes (never for review)
 
 Steps (factory/CONTRACTS.md): validate script -> pick hook (deterministic) -> TTS per line -> timeline ->
@@ -93,7 +95,7 @@ def make_timeline(s, lines, tts, cfg, style, video_id):
 
 
 def build(script_path, profile="draft", out=None, cpu=False, stills=False, parallel=None, force_render=False,
-          quick=False):
+          quick=False, reuse=False, fresh_lines=()):
     t_all = time.time()
     s = S.load(script_path)
     cfg = C.load(s["channel"])
@@ -146,10 +148,30 @@ def build(script_path, profile="draft", out=None, cpu=False, stills=False, paral
                      "width": tl["width"], "height": tl["height"], "fps": tl["fps"], "frames": nfr,
                      "move": {"type": mv, "amount": 1.0} if native else None,
                      "quality": "final" if profile == "final" else "draft", "threads": 0})
+    # --reuse-renders: keep this video's existing shot renders where the shot itself did not change (same scene and,
+    # when recorded, same params), e.g. after a wording/fact fix that only changes the voice and timing.
+    reused = {}
+    old_p = os.path.join(out, "timeline.json")
+    if reuse and os.path.exists(old_p):
+        old = json.load(open(old_p))
+        if len(old.get("shots", [])) == len(jobs):
+            for i, (osh, j) in enumerate(zip(old["shots"], jobs)):
+                same = osh.get("scene") == j["scene"] and ("params" not in osh or osh["params"] == j["params"])
+                if same and (i + 1) not in fresh_lines and osh.get("kind") == ("still" if j["frames"] <= 1 else "frames") \
+                        and os.path.exists(osh["src"]):
+                    reused[i] = {"kind": osh["kind"], "src": osh["src"], "nframes": osh["nframes"], "cached": True,
+                                 "render": dict(osh.get("render") or {})}
+        log(f"  reusing {len(reused)} of {len(jobs)} existing shot renders")
     t0 = time.time()
     results = []
     par = parallel or (1 if prof.get("device") == "GPU" else 2)
-    if par > 1 and not deadline:
+    if reused:
+        todo = [j for i, j in enumerate(jobs) if i not in reused]
+        for j in todo:
+            j["threads"] = max(1, (os.cpu_count() or 4) // par)
+        done = iter(RN.render_many(todo, parallel=par, log=log) if todo else [])
+        results = [reused[i] if i in reused else next(done) for i in range(len(jobs))]
+    elif par > 1 and not deadline:
         for j in jobs:
             j["threads"] = max(1, (os.cpu_count() or 4) // par)
         results = RN.render_many(jobs, parallel=par, log=log)
@@ -173,7 +195,7 @@ def build(script_path, profile="draft", out=None, cpu=False, stills=False, paral
                             "src": r["src"], "nframes": r["nframes"],
                             "move": {"type": m2, "amount": AMOUNT_2D[m2]} if r["kind"] == "still" else None,
                             "move3d": mv if r["kind"] == "frames" else None,
-                            "punch": bool(ln["hook"]), "scene": jobs[i]["scene"],
+                            "punch": bool(ln["hook"]), "scene": jobs[i]["scene"], "params": jobs[i]["params"],
                             "render": {k: r["render"].get(k) for k in ("seconds_per_frame", "device", "samples", "res", "backend")}})
     json.dump(tl, open(os.path.join(out, "timeline.json"), "w"), indent=1)
 
@@ -314,7 +336,9 @@ def main():
         rerender_lines(a[0], [int(x) for x in opt("--rerender-lines").split(",")], opt("--profile", "draft"),
                        opt("--out"), cpu="--cpu" in a); return
     build(a[0], profile=opt("--profile", "draft"), out=opt("--out"), cpu="--cpu" in a, stills="--stills" in a,
-          parallel=int(opt("--parallel", 0)) or None, force_render="--force-render" in a, quick="--quick" in a)
+          parallel=int(opt("--parallel", 0)) or None, force_render="--force-render" in a, quick="--quick" in a,
+          reuse="--reuse-renders" in a,
+          fresh_lines=tuple(int(x) for x in opt("--fresh-lines", "").split(",") if x))
 
 
 if __name__ == "__main__":

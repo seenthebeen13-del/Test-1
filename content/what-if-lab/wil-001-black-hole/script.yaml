@@ -20,34 +20,42 @@ lines:
     shot: {scene: space.astronaut_fall, params: {expr: worried, stretch: 1.0, bh: giant, view: front}, move: orbit_left}
   - text: "Start with a small one: ten Suns heavy."
     label: "10 SUNS"
-    warn: "Stellar-mass black holes are roughly 5-20 solar masses; 10 is typical | NASA black hole basics"
+    warn: "Stellar-mass black holes are typically ~5-20 solar masses (10 is typical) | NASA black hole overview https://science.nasa.gov/universe/black-holes/ ; X-ray binary mass census (Ozel et al. 2010)"
+    checked: true
     shot: {scene: space.black_hole, params: {size: small, view: close, astronaut: none}, move: pull_out}
   - text: "Gravity pulls your feet harder than your head."
-    warn: "Tidal force = difference in gravity between head and feet | any GR textbook / NASA"
+    warn: "Tidal force = difference in gravity between feet and head | NASA https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/"
+    checked: true
     shot: {scene: space.astronaut_fall, params: {expr: scared, stretch: 1.3, bh: small, view: side, arrows: true}, move: slide_right}
   - text: "That difference rips you into a noodle."
     shot: {scene: space.astronaut_fall, params: {expr: shock, stretch: 2.8, bh: small, view: side}, move: push_in}
   - text: "Scientists actually call it spaghettification."
     label: "SPAGHETTIFICATION"
-    warn: "Term popularised by Stephen Hawking, A Brief History of Time (1988) | Hawking 1988"
+    warn: "Term popularised (not coined: Calder 1977 earlier) by Hawking, A Brief History of Time (1988), p.256 | https://en.wikipedia.org/wiki/Spaghettification ; https://wordorigins.org/big-list-entries/spaghettify-spaghettification"
+    checked: true
     shot: {scene: space.noodle_spiral, params: {}, move: orbit_right}
   - text: "Now try a giant: four million Suns."
     label: "4,000,000 SUNS"
-    warn: "Sagittarius A* ~4.3 million solar masses | GRAVITY Collaboration 2019; EHT 2022"
+    warn: "Sagittarius A* = 4.297 +/- 0.012 million solar masses (rounds to 4 million) | GRAVITY Collaboration, https://www.mpe.mpg.de/7968905/news20231025"
+    checked: true
     shot: {scene: space.black_hole, params: {size: giant, view: wide, astronaut: tiny}, move: pull_out}
   - text: "The stretch at its edge is gentle."
-    warn: "Tidal force at the horizon scales as 1/M^2: weak for supermassive holes | Taylor & Wheeler, Exploring Black Holes"
+    warn: "Horizon tidal acceleration ~ c^6 L/(4 G^2 M^2); for 4e6 Suns ~1e-3 m/s^2 across 2 m (own calculation) | Taylor & Wheeler, Exploring Black Holes; NASA https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/"
+    checked: true
     shot: {scene: space.astronaut_fall, params: {expr: calm, stretch: 1.0, bh: giant, view: front}, move: drift_up}
   - text: "You float across the edge in one piece."
-    warn: "Nothing local marks the event horizon of a supermassive hole | Taylor & Wheeler"
+    warn: "No local signature at the horizon of a supermassive hole; tidal stretching only becomes lethal deeper inside | Taylor & Wheeler; NASA https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/"
+    checked: true
     shot: {scene: space.horizon_cross, params: {}, move: push_in}
   - text: "But your friends outside see something stranger."
     shot: {scene: space.ship_watch, params: {astronaut: frozen_red}, move: slide_left}
   - text: "You slow down, turn red, and fade."
-    warn: "Distant observers see infalling objects slow, redshift and dim (gravitational time dilation) | NASA / Thorne"
+    warn: "Distant observers see infalling objects slow, redshift, dim and appear frozen at the horizon | NASA https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/"
+    checked: true
     shot: {scene: space.astronaut_fall, params: {expr: calm, stretch: 1.0, bh: giant, view: front, tint: "#FF4A2A", fade: 0.55}, move: pull_out}
   - text: "To them, you never fall in."
-    warn: "Outside observers never see the crossing; the image freezes and fades at the horizon | Thorne, Black Holes & Time Warps"
+    warn: "Outside observers never see the crossing; image freezes and fades (idealised; in practice vanishes in a very short time) | NASA https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/ ; Thorne 1994"
+    checked: true
     shot: {scene: space.black_hole, params: {size: giant, view: wide, astronaut: frozen_red, ship: true}, move: orbit_left}
   - text: "So which black hole would you jump into?"
     shot: {scene: space.two_holes, params: {}, move: push_in}
