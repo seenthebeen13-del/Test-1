@@ -199,6 +199,18 @@ Notes
 - Premise-level risk (most important): the video's thesis, "much less happens than people expect", treats gravity only as the force holding you against a spinning ground. But Earth's air, oceans and rock are all compressed by gravity and held in balance by it. Switch gravity off and the pressure gradients are suddenly unbalanced: air accelerates upward at ~g, and compressed rock rebounds (the unloading wave moves at several km/s, so in 5 s the top few tens of km are affected). Plausibly the ground itself would heave upward at meters per second, not 40 cm of gentle drifting. I found no source that settles this for 5 s (SciAm's Overduin says contents "would drift apart or even fly apart"), so treat the 40 cm result as the answer to a narrower question ("you versus the spinning ground, ignoring pressure"). Either say that in the video ("ignoring pressure") or choose a different title/premise.
 - Hook 4 ("You're moving 1,670 km/h") has the same equator-only problem as line 5.
 - If lines 4, 8, 9 and 13 are reworded as above, line 12 still reads fine.
+- Follow-up, 2026-12-02 evening (derived, no source; needs one before any version ships): the pressure argument above
+  reaches the ground under your feet too. Air, sea and near-surface rock are all squeezed by their own weight, so with
+  gravity off each layer is pushed outward by that squeeze at about 1 g, and neighbouring layers move together (the
+  "unsqueeze" signal from deep inside, where the push differs, needs minutes to reach the surface). If that holds, for
+  the whole 5 s the ground keeps pressing on you with your normal weight: you would not float, cars would not rise, and
+  the surface itself would heave outward (~120 m, ~49 m/s by second 5) and keep coasting after gravity returns. So the
+  current shots (Max floating, cars lifting) may show the wrong answer, not just an over-simple one.
+  Two honest reframes for the owner to pick from:
+  (a) "What if gravity stopped pulling on YOU for 5 seconds?" Only you lose weight: lines 2, 3, 7, 8 (under half a
+  metre), 10 and the floating shots become right; drop the cars/oceans lines (4, 12, 13).
+  (b) Make the twist the point: "You wouldn't even notice. Earth's own squeeze lifts you at exactly 1 g."
+  wil-009 is on hold and was not rendered.
 
 ---
 

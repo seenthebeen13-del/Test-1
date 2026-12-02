@@ -20,34 +20,41 @@ lines:
     label: "SECOND 1"
     shot: {scene: earth.street, params: {time: night, power: off, view: street, max: stand}, move: pull_out}
   - text: "Traffic lights die. Every junction is a gamble."
-    warn: "Dark signals are treated as all-way stops, but many drivers don't know it | US DOT FHWA"
+    warn: "A dark signal is an all-way stop under US state law (e.g. Washington RCW 46.61.183); UK: treat it as an unmarked junction | RCW 46.61.183; UK Highway Code rule 176"
+    checked: true
     shot: {scene: earth.street, params: {time: night, power: off, view: street, focus: car}, move: slide_left}
   - text: "Second two: your fridge and Wi-Fi stop."
     label: "SECOND 2"
     shot: {scene: interior.kitchen, params: {power: off, glass: full}, move: orbit_right}
-  - text: "Computers without backup battery reboot instantly."
-    warn: "Desktops without a UPS lose power and restart; unsaved data is lost | IEEE / UPS manufacturer docs"
+  - text: "Desktops without backup power shut off instantly."
+    warn: "A desktop without a UPS shuts off within milliseconds (ATX PSU hold-up ~16 ms) and loses unsaved work; laptops run on battery | ATX PSU design guide hold-up spec"
+    checked: true
     shot: {scene: interior.clock, params: {text: "00:00", glitch: true}, move: push_in}
   - text: "Hospitals and planes carry on. They have backups."
-    warn: "Hospitals must start emergency generators within 10 s (NFPA 99); aircraft generate power from their own engines | NFPA 99 / FAA"
+    warn: "Hospital emergency generators must carry essential loads within 10 s (NFPA 110 Type 10), UPS covers the gap; aircraft make their own power | NFPA 110; FAA"
+    checked: true
     shot: {scene: character.lookdev, params: {outfit: hoodie, expr: calm, shot: bust, bg: night}, move: drift_up}
-  - text: "Lifts and trains stop where they are."
+  - text: "Lifts stall. Electric trains coast to a halt."
     shot: {scene: earth.street, params: {time: night, power: off, view: skyline, focus: none}, move: crane_down}
   - text: "Second five: power comes back. It's not over."
     label: "SECOND 5"
     shot: {scene: earth.street, params: {time: night, power: on, view: skyline, max: stand}, move: slide_right}
   - text: "The grid must match supply and demand constantly."
     warn: "Grid frequency must be balanced second-by-second or protection systems trip | NERC / DOE grid basics"
+    checked: true
     shot: {scene: interior.gauge, params: {value: 0.2, label: "GRID BALANCE"}, move: orbit_left}
-  - text: "Flip everything back at once, and it trips."
+  - text: "Everything switching on at once trips it again."
     warn: "Sudden demand surges can trip protection and cascade | NERC / US-Canada Power System Outage Task Force 2004"
+    checked: true
     shot: {scene: interior.gauge, params: {value: 0.95, label: "GRID SURGE"}, move: push_in}
-  - text: "In 2003, one fault darkened 50 million people."
+  - text: "A cascade in 2003 darkened 50 million people."
     label: "50,000,000 PEOPLE"
-    warn: "August 2003 Northeast blackout affected ~50 million people in US and Canada | US-Canada Power System Outage Task Force 2004"
+    warn: "August 2003 Northeast blackout: ~50 million people in 8 US states and Ontario; a cascade from line faults plus alarm failures | US-Canada Power System Outage Task Force final report (2004)"
+    checked: true
     shot: {scene: earth.street, params: {time: night, power: off, view: skyline, max: none}, move: pull_out}
   - text: "Restarting a dead grid takes hours or days."
     warn: "Black-start recovery takes hours to days depending on scale | DOE / NERC"
+    checked: true
     shot: {scene: interior.bedroom, params: {time: night, max: awake_bed, view: wide, mood: normal}, move: drift_down}
   - text: "Five seconds. A whole night in the dark."
     shot: {scene: earth.street, params: {time: night, power: off, view: skyline, max: stand}, move: orbit_right}

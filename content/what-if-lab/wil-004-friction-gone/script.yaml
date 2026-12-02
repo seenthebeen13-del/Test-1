@@ -19,30 +19,37 @@ lines:
   - text: "Second one: your feet slide away."
     label: "SECOND 1"
     warn: "Walking relies on friction between shoe and ground pushing you forward | any physics textbook (Newton's laws, friction)"
+    checked: true
     shot: {scene: character.lookdev, params: {outfit: hoodie, expr: shock, shot: full, bg: studio}, move: slide_left}
   - text: "You can't walk. Every push just slides."
     shot: {scene: earth.street, params: {time: day, friction: zero, view: street, max: slip, focus: shoe}, move: orbit_left}
   - text: "Cars keep rolling. They can't brake or steer."
     warn: "Tyre grip (friction) is what brakes and steering use | NHTSA / physics textbook"
+    checked: true
     shot: {scene: earth.street, params: {time: day, friction: zero, view: street, focus: car}, move: drift_up}
   - text: "Second two: screws and nails lose their grip."
     label: "SECOND 2"
     warn: "Screws, nails and bolts are held by friction against the material | mechanical engineering handbook"
+    checked: true
     shot: {scene: earth.street, params: {time: day, friction: zero, view: street, focus: screw}, move: push_in}
   - text: "Your shoelaces slip open. Knots hold by friction."
-    warn: "Knots hold only because of friction between the rope's fibres | Warner/Ashley knot physics; physics textbook"
+    warn: "Knots hold only because of friction between the rope's fibres | Bayman, Am. J. Phys. 45, 185 (1977); Maddocks & Keller, SIAM J. Appl. Math. (1987)"
+    checked: true
     shot: {scene: earth.street, params: {time: day, friction: zero, view: street, focus: knot}, move: slide_right}
   - text: "Thread and fabric are friction too."
     warn: "Yarn and woven cloth are held together by fibre-to-fibre friction | textile engineering texts"
+    checked: true
     shot: {scene: character.lookdev, params: {outfit: hoodie, expr: worried, shot: medium, bg: warm}, move: pull_out}
   - text: "Anything on a slope starts sliding downhill."
     shot: {scene: earth.street, params: {time: day, friction: zero, view: slope, max: slip}, move: crane_down}
   - text: "Second four: nothing you push ever slows."
     label: "SECOND 4"
     warn: "With no friction, a moving object keeps its speed (Newton's first law) | any physics textbook"
+    checked: true
     shot: {scene: earth.street, params: {time: day, friction: zero, view: street, focus: car}, move: slide_left}
   - text: "Your atoms stay together. That's not friction."
     warn: "Chemical and molecular bonds are electromagnetic, not friction | chemistry textbook"
+    checked: true
     shot: {scene: character.lookdev, params: {outfit: hoodie, expr: awe, shot: bust, bg: studio}, move: orbit_right}
   - text: "Second five: friction snaps back. Everything jams."
     label: "SECOND 5"

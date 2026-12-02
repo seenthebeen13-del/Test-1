@@ -1,5 +1,7 @@
 # What If Lab #009: What If Gravity Turned Off for 5 Seconds?
 # Script bank hook 69. Scope: Earth's gravity only, for 5 s. The honest result is surprising: much less happens than people expect.
+# HOLD (2026-12-02): not rendered. Premise-level physics risk, see business/FACTCHECK_BATCH2.md (wil-009 notes,
+# follow-up). Choose a reframe with the owner before rendering.
 status: draft_for_review
 id: wil-009-gravity-off
 channel: what-if-lab

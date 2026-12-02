@@ -1100,3 +1100,10 @@ def night_sky(ctx, milky_way=True):
     else:
         tgt.location = (0.0, 80.0, 2.6 + 80.0 * math.tan(R(22.0)))
     return res
+
+
+# ------------------------------------------------------------------ city street (factory/scenes/street.py)
+def street(ctx, **kw):
+    """City street day/night with friction, gravity and power switches; see street.py for the parameters."""
+    from factory.scenes import street as ST
+    return ST.street(ctx, **kw)

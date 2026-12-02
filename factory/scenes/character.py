@@ -88,6 +88,9 @@ POSES = {
     "lie": dict(arm_abd=(9, 9), arm_fwd=(0, 0), elbow=(8, 8), leg_abd=(3, 3), thigh=(0, 0), knee=(0, 0),
                 head_pitch=18),
     "bust": dict(arm_abd=(7, 7), arm_fwd=(0, 0), elbow=(10, 10), leg_abd=(2, 2), thigh=(0, 0), knee=(0, 0)),
+    # feet shooting out on a slick surface: one leg kicked forward, arms thrown out for balance
+    "slip": dict(arm_abd=(96, 72), arm_fwd=(-18, 38), elbow=(38, 62), leg_abd=(14, 9), thigh=(52, -18), knee=(22, 8),
+                 body_pitch=-8, head_pitch=8),
 }
 
 
@@ -305,9 +308,49 @@ _TORSO = [  # z, rx, ry, cy
 ]
 
 
+class _Pchip:
+    """Pure-Python PCHIP with SciPy's derivative rules (Fritsch-Carlson interior, shape-preserving ends), used when
+    scipy is missing (e.g. Blender's bundled Python for local previews). Same curve as scipy.interpolate."""
+
+    def __init__(self, x, y):
+        self.x, self.y = list(map(float, x)), list(map(float, y))
+        n = len(x)
+        h = [self.x[k + 1] - self.x[k] for k in range(n - 1)]
+        m = [(self.y[k + 1] - self.y[k]) / h[k] for k in range(n - 1)]
+        sg = lambda v: (v > 0) - (v < 0)
+        d = [0.0] * n
+        for k in range(1, n - 1):
+            if sg(m[k - 1]) != sg(m[k]) or m[k - 1] == 0 or m[k] == 0:
+                d[k] = 0.0
+            else:
+                w1, w2 = 2 * h[k] + h[k - 1], h[k] + 2 * h[k - 1]
+                d[k] = (w1 + w2) / (w1 / m[k - 1] + w2 / m[k])
+
+        def edge(h0, h1, m0, m1):
+            e = ((2 * h0 + h1) * m0 - h0 * m1) / (h0 + h1)
+            if sg(e) != sg(m0):
+                return 0.0
+            if sg(m0) != sg(m1) and abs(e) > 3 * abs(m0):
+                return 3 * m0
+            return e
+        d[0] = edge(h[0], h[1], m[0], m[1])
+        d[-1] = edge(h[-1], h[-2], m[-1], m[-2])
+        self.h, self.d = h, d
+
+    def __call__(self, v):
+        x, y, h, d = self.x, self.y, self.h, self.d
+        k = max(0, min(len(h) - 1, next((i for i in range(len(h)) if v <= x[i + 1]), len(h) - 1)))
+        t = (v - x[k]) / h[k]
+        return ((2 * t ** 3 - 3 * t ** 2 + 1) * y[k] + (t ** 3 - 2 * t ** 2 + t) * h[k] * d[k]
+                + (-2 * t ** 3 + 3 * t ** 2) * y[k + 1] + (t ** 3 - t ** 2) * h[k] * d[k + 1])
+
+
 class Torso:
     def __init__(self, kx=1.0, ky=1.0):
-        from scipy.interpolate import PchipInterpolator
+        try:
+            from scipy.interpolate import PchipInterpolator
+        except ImportError:
+            PchipInterpolator = _Pchip
         z = [t[0] for t in _TORSO]
         self.z0, self.z1 = z[0], z[-1]
         self.fx = PchipInterpolator(z, [t[1] * kx for t in _TORSO])
