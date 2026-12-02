@@ -11,8 +11,16 @@
    /opt/sv/bin/python -m factory.cloud.up --yes       # 3 pods, capped at $10 total; pods delete themselves
    ```
 2. **Review batch 1** (3 videos below) and say approve / change. Nothing is posted anywhere.
-3. **Check the fact flags.** Every factual claim carries a source to check (22 in batch 1); they stay WARN until you
-   or a fact-check pass marks them `checked: true`.
+3. **Spot-check the facts (optional).** A fact-check pass verified all 22 claims in batch 1 against NASA, NOAA, JPL
+   and peer-reviewed sources (URLs are in each script's `warn:` field). Six lines were corrected and re-voiced:
+   - Moon: tides shrink by about **half** (a third only vs spring tides).
+   - Moon: coral loses **a cue**.
+   - Moon: the Moon **helps** keep the tilt steady.
+   - Moon: the tilt could **wander far more** (Lissauer 2012).
+   - Moon: seasons could grow **far more extreme**.
+   - Sleep: you **may** not notice microsleeps.
+
+   Together with the reworded lines, the Moon hook became "Why do your oceans feel it first?".
 4. **Create the What If Lab YouTube channel and TikTok account** (needs your login; kit in CHANNEL_SETUP.md).
 5. **Review batch 2:** 7 more scripts in `what-if/batch2_scripts.md` (best hooks 71-77). They need 5 new scenes,
    which I build once you approve the scripts.
@@ -53,8 +61,18 @@ and `contact_sheet.jpg`.
 RunPod: **$0.00** (no pod ever started: account balance $0). vidIQ / ElevenLabs / paid APIs: **$0** (not used).
 GitHub: everything is pushed to branch `claude/confident-ramanujan-dxnud0` (no PR opened).
 
-## Known weak spots (fixing next)
-- Moon video, "tides shrink to a third": the low-tide beach is still dark at phone size.
-- Sleep video: the opening shot is wide (Max is small), and the label badges overlap Max's hair in close-ups.
+## Improvements made after the first renders (all three videos re-checked, QA PASS)
+- **Captions follow the real voice.** Word timings now come from the narration audio (faster-whisper). Before, the
+  estimate lagged by 0.15 s on average (max 0.47 s).
+- **Captions break at natural phrases** ("WHY DO YOUR FEET | DIE BEFORE YOUR HEAD?"). Only real numbers are amber.
+- **Sleep hook:** now a bedside close-up with Max wide awake beside the glowing 11:59 (was a wide room).
+- **Moon low tide:** lit by town lights on the far shore, with a stranded boat and a pier (was too dark).
+- **Flagship:** real crew in the ship-window shot; the "4 million Suns" hole now overflows the frame.
+- **Metadata:** topic-specific hashtags per video (no more #space on the sleep video); bigger short cover texts.
+- **Tooling:** the render cache is keyed per scene module, and `--rerender-lines` / `--reuse-renders` let a fix
+  re-render one shot instead of a whole video.
+
+## Known weak spots
+- Label badges overlap Max's hair in the sleep video's close-ups (readable, but busy).
 - Max: faint dark rings around the eyes, and mitten hands at full-body distance.
 - Audio was verified by measurement only (loudness, peaks, clicks), not by ear. Please listen to the voice and music.
